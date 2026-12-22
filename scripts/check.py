@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
@@ -50,10 +51,73 @@ def check_links():
             clean = target.split("#", 1)[0].split("?", 1)[0]
             if not clean:
                 continue
-            resolved = os.path.normpath(os.path.join(os.path.dirname(page), clean))
+            if clean.startswith("/"):
+                resolved = os.path.normpath(os.path.join(ROOT, clean.lstrip("/")))
+            else:
+                resolved = os.path.normpath(os.path.join(os.path.dirname(page), clean))
             if not os.path.exists(resolved):
                 broken.append("%s -> %s" % (rel_page, target))
     return len(pages), broken
+
+
+def check_seo():
+    errors = []
+    for req in ("robots.txt", "sitemap.xml", "404.html", os.path.join("img", "og-card.png")):
+        if not os.path.isfile(os.path.join(ROOT, req)):
+            errors.append("missing SEO asset: " + req)
+    pages = sorted(glob.glob(os.path.join(ROOT, "**", "*.html"), recursive=True))
+    titles = {}
+    indexable = 0
+    for page in pages:
+        rel = os.path.relpath(page, ROOT).replace(os.sep, "/")
+        if rel.startswith("build/") or rel == "404.html":
+            continue
+        indexable += 1
+        s = open(page, encoding="utf-8").read()
+        mt = re.search(r"<title>(.*?)</title>", s, re.S)
+        md = re.search(r'<meta name="description" content="([^"]+)"', s)
+        if not mt or not mt.group(1).strip():
+            errors.append("missing <title>: " + rel)
+        else:
+            t = mt.group(1).strip()
+            if t in titles:
+                errors.append("duplicate <title> %r: %s and %s" % (t, titles[t], rel))
+            titles[t] = rel
+        if not md:
+            errors.append("missing meta description: " + rel)
+        for needle in ('rel="canonical"', 'property="og:title"', 'property="og:image"', 'name="twitter:card"'):
+            if needle not in s:
+                errors.append("missing %s in %s" % (needle, rel))
+        mld = re.search(r'<script type="application/ld\+json">(.*?)</script>', s, re.S)
+        if not mld:
+            errors.append("missing JSON-LD in " + rel)
+        else:
+            try:
+                json.loads(mld.group(1))
+            except ValueError as e:
+                errors.append("invalid JSON-LD in %s: %s" % (rel, e))
+    sm_path = os.path.join(ROOT, "sitemap.xml")
+    if os.path.isfile(sm_path):
+        try:
+            tree = ET.parse(sm_path)
+            ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+            locs = [el.text.strip() for el in tree.findall("s:url/s:loc", ns) if el.text]
+            if len(locs) != indexable:
+                errors.append("sitemap.xml has %d URLs, expected %d" % (len(locs), indexable))
+            for loc in locs:
+                if not loc.startswith("https://tork-lang.org/"):
+                    errors.append("bad sitemap URL: " + loc)
+                    continue
+                path_part = loc[len("https://tork-lang.org/"):]
+                if not path_part or path_part.endswith("/"):
+                    path_part += "index.html"
+                if not os.path.isfile(os.path.join(ROOT, path_part)):
+                    errors.append("sitemap URL missing on disk: " + loc)
+        except ET.ParseError as e:
+            errors.append("invalid sitemap.xml: " + str(e))
+    if not errors:
+        print("seo ok: %d indexable pages, unique titles, OG/Twitter/JSON-LD, robots.txt, sitemap.xml" % indexable)
+    return errors
 
 
 def check_stale():
@@ -191,6 +255,8 @@ def main():
         failures.extend(["stale ref: " + s for s in stale])
     else:
         print("stale refs ok: 0 matches")
+
+    failures.extend(check_seo())
 
     failures.extend(check_wasm(version))
 
