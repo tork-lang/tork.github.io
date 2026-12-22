@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deinitialization · Tork docs</title>
+<meta name="description" content="Learn how Tork runs class deinitializers, handles inheritance and supports explicit cleanup.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/deinit">
+<main class="wrap docs"><article class="prose">
+<h1>Deinitialization</h1>
+<p class="lead">A class can declare one <code>deinit</code> body to run when an instance is finalized. Each instance is finalized at most once.</p>
+<h2>Finalization</h2>
+<p>When the collector finds an instance unreachable, its finalizer is queued and run later at a safe point. Closing the Tork state also runs remaining finalizers, including those for instances that are still reachable.</p>
+<p>In this example, the command closes its state after the program finishes, which runs the remaining finalizer:</p>
+<pre class="code" data-run>
+class Connection {
+    var id: Double
+    init(id: Double) { self.id = id }
+    deinit { print(&quot;closed&quot;, id) }
+}
+let c = Connection(id: 7)
+print(&quot;live&quot;, c.id)
+</pre>
+<pre class="output">
+live	7
+closed	7
+</pre>
+
+<p><code>deinit</code> runs outside the collector, with the interrupt and sandbox in effect. It can call functions, allocate or raise an error. An error is sent to the host's finalizer error handler and does not stop other finalizers.</p>
+<p>If a finalizer makes <code>self</code> reachable again, the instance remains alive, but its <code>deinit</code> will not run a second time.</p>
+<h2>Inheritance</h2>
+<p>A subclass inherits its parent's <code>deinit</code> if it does not declare one. If it has its own, Tork automatically runs the parent's body after the subclass's body:</p>
+<pre class="code" data-run>
+class A {
+    deinit { print(&quot;A&quot;) }
+}
+class B: A {
+    deinit { print(&quot;B&quot;) }
+}
+let _b = B()
+print(&quot;live&quot;)
+</pre>
+<pre class="output">
+live
+B
+A
+</pre>
+<p>A subclass without its own <code>deinit</code> uses the inherited one:</p>
+<pre class="code" data-run>
+class Resource {
+    deinit { print("resource released") }
+}
+
+class Archive: Resource { }
+
+let _archive = Archive()
+print("archive ready")
+</pre>
+<pre class="output">
+archive ready
+resource released
+</pre>
+
+<h2>Release resources explicitly</h2>
+<p>Finalization timing depends on collection and the host, so use an explicit method when a resource needs to be released at a particular time. The method can be called from <code>deinit</code> as a fallback. Make it safe to call more than once:</p>
+<pre class="code" data-run>
+class Session {
+    var name: String
+    var closed = false
+
+    func close() {
+        if !closed {
+            closed = true
+            print("released", name)
+        }
+    }
+
+    deinit { close() }
+}
+
+let session = Session(name: "demo")
+session.close()
+print("finished")
+</pre>
+<pre class="output">
+released	demo
+finished
+</pre>
+<p>Here <code>close()</code> runs before <code>finished</code>. When the state closes, <code>deinit</code> calls it again, but the flag prevents duplicate cleanup.</p>
+
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Class with a declared or inherited <code>deinit</code></td><td>Its instances are registered for finalization</td><td>One list insertion per instance</td></tr>
+<tr><td>Class without a finalizer</td><td>No finalizer registration</td><td>Parity</td></tr>
+<tr><td>Subclass <code>deinit</code></td><td>The subclass body followed by the parent's finalizer</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="type-checks.html">Type checks and casts →</a></li>
+  <li><a href="classes.html">Classes</a></li>
+  <li><a href="../internals/gc.html">Garbage collector</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

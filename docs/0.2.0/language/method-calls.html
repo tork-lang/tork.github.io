@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method calls · Tork docs</title>
+<meta name="description" content="Understand when Tork passes a receiver as self and when it makes a plain function call.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/method-calls">
+<main class="wrap docs"><article class="prose">
+<h1>Method calls</h1>
+<p class="lead">Tork uses dot syntax for both method calls and plain function calls. A method call passes its receiver as <code>self</code>; a plain call does not.</p>
+<h2>How calls are resolved</h2>
+<p>The compiler chooses a call convention using the names it can see. A call through a value is generally a method call; the table lists the cases that use a plain call.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>Kind</th></tr></thead>
+<tbody>
+<tr><td><code>value.m(args)</code> in the general case</td><td>Method call: <code>value</code> is passed as <code>self</code>.</td></tr>
+<tr><td><code>Math.floor(x)</code> after <code>import Math</code></td><td>Ordinary plain call to an imported battery function.</td></tr>
+<tr><td><code>String.format(...)</code></td><td>Plain call to a standard type-value function. Eligible unmodified builtins can use a fast call.</td></tr>
+<tr><td><code>Vec2.dot(a, b)</code>, with a type name in scope</td><td>Plain call to a static function.</td></tr>
+<tr><td><code>Physics.step(dt)</code>, with a name bound by <code>import</code></td><td>Plain call to a module function.</td></tr>
+<tr><td><code>step(dt)</code> after <code>import Physics.step</code></td><td>Plain call, as for <code>Physics.step(dt)</code>.</td></tr>
+<tr><td><code>_G.f(x)</code></td><td>Plain call.</td></tr>
+<tr><td><code>utils.clamp(x)</code>, declared in this file with <code>func utils.clamp</code> without <code>self</code>, where <code>utils</code> is never reassigned</td><td>Plain call.</td></tr>
+<tr><td><code>(obj.callback)(x)</code> or <code>obj[&quot;callback&quot;](x)</code></td><td>Plain call of the function stored in the field.</td></tr>
+</tbody></table></div>
+
+<p>Selective imports preserve the qualified expression's convention: after <code>import Module.Type</code>, <code>Type.method()</code> has the same receiver behavior as <code>Module.Type.method()</code>.</p>
+<p>For a method call on a table, Tork looks for the member in the table, then through its metatable, then among the table methods. A plain field read does not use the table-method fallback.</p>
+
+<h2>Call an instance method</h2>
+<p>Calling <code>counter.incrementTwice()</code> passes <code>counter</code> as <code>self</code>. Inside the class, the bare calls to <code>increment()</code> also use <code>self</code>. The static call <code>Counter.starting(at:)</code> is a plain call.</p>
+<pre class="code" data-run>
+class Counter {
+    var value = 0
+
+    func increment() { value += 1 }
+    func incrementTwice() {
+        increment()
+        increment()
+    }
+
+    static func starting(at value: Double) -&gt; Counter {
+        return Counter(value: value)
+    }
+}
+
+let counter = Counter.starting(at: 3)
+counter.incrementTwice()
+print(counter.value)
+</pre>
+<pre class="output">
+5
+</pre>
+
+<h2>Call a stored function</h2>
+<p>To call a function stored in a field without passing the table as a receiver, use parentheses around the field read or use bracket access:</p>
+<pre class="code" data-run>
+let callbacks = [greet: { (name: String) -&gt; String in
+    return "Hello, \(name)!"
+}]
+
+print((callbacks.greet)("Ada"))
+print(callbacks["greet"]("Bo"))
+</pre>
+<pre class="output">
+Hello, Ada!
+Hello, Bo!
+</pre>
+
+<h2>Group plain functions</h2>
+<p>A table can hold plain utility functions. When the compiler can see the declaration and the table name is not reassigned, it recognizes <code>utils.clamp(...)</code> as a plain call:</p>
+<pre class="code" data-run>
+import Math
+var utils = [:]
+
+func utils.clamp(_ value: Double, _ low: Double, _ high: Double) -&gt; Double {
+    if value &lt; low { return low }
+    if value &gt; high { return high }
+    return value
+}
+
+print(utils.clamp(12, 0, 10))
+print(Math.floor(3.7))
+</pre>
+<pre class="output">
+10
+3
+</pre>
+<p>You can also group static functions in a caseless enum. A call through the type name is a plain call:</p>
+<pre class="code" data-run>
+enum MathUtil {
+    static func lerp(_ a: Double, _ b: Double, _ t: Double) -&gt; Double {
+        a + (b - a) * t
+    }
+}
+print(MathUtil.lerp(0, 10, 0.5))
+</pre>
+<pre class="output">
+5
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Choosing a call convention</td><td>Resolved from names the compiler can see</td><td>No runtime cost for the decision</td></tr>
+<tr><td>Method call</td><td>The receiver is passed as <code>self</code></td><td>Parity</td></tr>
+<tr><td>Eligible call to an unmodified standard library</td><td>A builtin call</td><td>Faster than a generic call</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="../language/throwing.html">Throwing errors →</a></li>
+  <li><a href="table-functions.html">Functions in tables</a></li>
+  <li><a href="classes.html">Classes</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

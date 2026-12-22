@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driving tasks · Tork docs</title>
+<meta name="description" content="The host calls tk_taskstep. Tork does not own the clock.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="embedding/tasks">
+<main class="wrap docs"><article class="prose">
+<h1>Driving tasks</h1>
+<p class="lead">The optional task library lets the host drive cooperative tasks. Call <code>tk_taskstep</code> with the current time and a time budget.</p>
+<p>In this fragment, <code>host_now()</code> represents the host's clock:</p>
+<pre class="code" data-lang="c" data-title="c">
+double now = host_now();
+int left = tk_taskstep(L, now, 0.002);
+double when = tk_tasknext(L);   /* 0 ready, seconds until a timer, or -1 */
+</pre>
+
+<p>The return value is the number of unfinished tasks. <code>tk_tasknext</code> reports 0 when work is ready, a delay in seconds until the next timer, or -1 when no task can run without the host.</p>
+<p>A host operation can retain the current task with <code>tk_taskcurrent</code> and suspend with <code>tk_yield</code>. On completion, call <code>tk_taskresume</code> with the results or <code>tk_taskfail</code> with an error. Each consumes the task reference; a return of 0 means the task no longer waits.</p>
+<p>A host with its own scheduler can omit the <code>task</code> library and drive coroutines with <code>tk_resume</code>. Task handles, <code>Task</code> and <code>async let</code> use the task library.</p>
+<h2>Run a ready task</h2>
+<p>After opening the libraries and running a chunk that creates a task, step the scheduler. A zero budget imposes no time limit:</p>
+<pre class="code" data-lang="c" data-title="tasks.c">
+#include &lt;stdio.h&gt;
+#include &quot;tork.h&quot;
+
+int main(void) {
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    tk_openlibs(L);
+    int status = tk_dostring(L, &quot;Task { print(\&quot;task ran\&quot;) }&quot;);
+    if (status != TK_OK) {
+        tk_close(L);
+        return 1;
+    }
+    int pending = tk_taskstep(L, 0.0, 0.0);
+    printf(&quot;pending: %d\n&quot;, pending);
+    tk_close(L);
+    return 0;
+}
+</pre>
+<pre class="output">task ran
+pending: 0</pre>
+<h2>Use a frame budget</h2>
+<p>In a frame loop, supply the host’s current time and a budget such as <code>0.002</code> seconds. The scheduler checks the budget between tasks; it cannot preempt a task that keeps running without suspending. Use interrupts when the host needs to stop long-running code.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>A scheduler step moves due timers to the ready queue and resumes tasks that were ready at the start. Tasks queued during the step run on a later step.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="configuration.html">Building and configuration →</a></li>
+  <li><a href="../library/task.html">Task</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

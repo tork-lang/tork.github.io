@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variables and scope · Tork docs</title>
+<meta name="description" content="Learn how Tork bindings, scopes, constant tables and globals work.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/variables">
+<main class="wrap docs"><article class="prose">
+<h1>Variables and scope</h1>
+<p class="lead">Use <code>let</code> for a binding that cannot be reassigned and <code>var</code> for one that can. Where you declare a name determines where it is visible.</p>
+<h2>let and var</h2>
+<p>A <code>let</code> declaration requires a value. A <code>var</code> binding can be reassigned. You can also bind several returned values at once:</p>
+<pre class="code" data-run>
+let maxHp = 100
+var hp = maxHp
+hp -= 30
+print(hp)
+
+func ends() -&gt; (Double, Double) { return (1, 9) }
+let (lo, hi) = ends()
+print(lo, hi)
+</pre>
+<pre class="output">
+70
+1	9
+</pre>
+
+<p>Declare multiple names in one statement with <code>var a = 1, b = 2</code>. Type annotations, such as <code>var x: Double = 0</code>, are optional and erased by the compiler.</p>
+<h2>Constant tables</h2>
+<p>When you bind a table literal directly with <code>let</code>, the table is read-only, as are table literals nested inside it. Use <code>var</code> if you need to change the table. A module-level <code>let</code> table can be filled by the module's top-level code and becomes read-only when the module finishes loading.</p>
+<p>A <code>let</code> bound to an existing object or a function result prevents reassignment of the binding, but does not by itself make that object read-only.</p>
+<pre class="code" data-run>
+func demo() {
+    let months = [&quot;Jan&quot;, &quot;Feb&quot;]
+    var seen = [:]
+    seen[&quot;Jan&quot;] = true
+    let (ok, _) = pcall({ (months as Any)[1] = &quot;x&quot; })
+    print(ok, seen.count())
+}
+demo()
+</pre>
+<pre class="output">
+false	1
+</pre>
+<p>Here, <code>pcall</code> catches the failed attempt to change <code>months</code>, so <code>ok</code> is <code>false</code>. The table declared with <code>var</code> can be changed.</p>
+
+<h2>Blocks</h2>
+<p>Each <code>{ }</code> block creates a scope. An inner declaration can shadow a name from an outer scope, but declaring the same name twice in one scope is an error.</p>
+<pre class="code" data-run>
+let x = 1
+if true {
+    let x = 2
+    print(x)
+}
+print(x)
+</pre>
+<pre class="output">
+2
+1
+</pre>
+
+<h2>Globals</h2>
+<p>Reading an undeclared name looks it up in the environment, where globals such as <code>print</code>, <code>Int</code> and <code>Vector</code> live. Assigning to an undeclared name writes to that environment. <code>_G</code> refers to the global table:</p>
+<pre class="code" data-run>
+score = 4
+print(score, _G.score)
+</pre>
+<pre class="output">
+4	4
+</pre>
+
+<p>Battery imports create module-local bindings. For example, <code>import Math</code> makes <code>Math</code> available in that module without creating a <code>Math</code> global.</p>
+<p>Scripts cannot read or replace a function's environment. The host can set environments using <code>tk_setfenv</code> and <code>tk_sandboxthread</code>; see <a href="../embedding/sandbox.html">Sandbox</a>.</p>
+<h2>self and module scope</h2>
+<p>Inside a method or initializer, Tork resolves a bare name in this order: locals and parameters, the type's stored properties and methods, module locals, then globals. Properties added by an <code>extension</code> in another module must be written with <code>self</code>.</p>
+<p>Module-level declarations are visible inside functions throughout the file, so functions can call one another regardless of declaration order. Top-level code cannot use a name before its declaration runs.</p>
+<pre class="code" data-run>
+class Counter {
+    var n = 0
+    func bump() {
+        n += 1
+        print(n)
+    }
+}
+Counter().bump()
+</pre>
+<pre class="output">
+1
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>var</code></td><td>A local register, or an upvalue when captured by a closure</td><td>Parity</td></tr>
+<tr><td><code>let</code></td><td>A non-reassignable local; constant values can be folded into their uses and captured by value</td><td>Parity or faster</td></tr>
+<tr><td><code>let (a, b) = f()</code></td><td>A call with two results</td><td>Parity</td></tr>
+<tr><td>Assignment to an undeclared name</td><td>A write to the environment</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="numbers.html">Numbers →</a></li>
+  <li><a href="functions.html">Defining functions</a></li>
+  <li><a href="../embedding/sandbox.html">Sandbox</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

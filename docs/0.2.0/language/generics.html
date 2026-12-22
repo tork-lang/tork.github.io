@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generics · Tork docs</title>
+<meta name="description" content="Use generic type parameters, protocol constraints and parameter-pack syntax in Tork.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/generics">
+<main class="wrap docs"><article class="prose">
+<h1>Generics</h1>
+<p class="lead">Generic type parameters let you describe functions that work with more than one type. The optional type checker infers the types at each call; the compiler erases the generic annotations.</p>
+<h2>Write a generic function</h2>
+<p>This function accepts an array of <code>T</code> and returns an optional <code>T</code>. The same function can be called with numbers or strings:</p>
+<pre class="code" data-run>
+func first&lt;T&gt;(_ xs: [T]) -&gt; T? { xs[1] }
+print(first([4, 5]) ?? 0)
+print(first([&quot;a&quot;, &quot;b&quot;]) ?? &quot;none&quot;)
+</pre>
+<pre class="output">
+4
+a
+</pre>
+
+<p>The checker infers <code>T</code> from the arguments. Here is a second example that preserves the type of the value passed in:</p>
+<pre class="code" data-run>
+func identity&lt;T&gt;(_ value: T) -&gt; T {
+    return value
+}
+
+let count: Double = identity(3)
+let label: String = identity("lamp")
+print(count, label)
+</pre>
+<pre class="output">
+3	lamp
+</pre>
+
+<h2>Constrain a type parameter</h2>
+<p>Use <code>&lt;T: Protocol&gt;</code> when a generic function needs members required by a protocol. The checker can then validate calls to those members:</p>
+<pre class="code" data-run>
+protocol Describable {
+    func describe() -&gt; String
+}
+
+class Lamp: Describable {
+    var name: String
+    func describe() -&gt; String { "Lamp: \(name)" }
+}
+
+func show&lt;T: Describable&gt;(_ item: T) {
+    print(item.describe())
+}
+
+show(Lamp(name: "desk"))
+</pre>
+<pre class="output">
+Lamp: desk
+</pre>
+
+<h2>Parameter-pack syntax</h2>
+<p>A generic parameter pack uses <code>each</code>. This example declares a pack in a function type and calls the function with one argument:</p>
+<pre class="code" data-run>
+func call&lt;each A, R&gt;(_ f: (each A) -&gt; R, _ args: each A) -&gt; R {
+    f(args)
+}
+
+func double(_ value: Double) -&gt; Double { value * 2 }
+print(call(double, 4))
+</pre>
+<pre class="output">
+8
+</pre>
+
+<div class="callout note"><p><strong>Parameter packs and runtime arguments</strong>In the current checker, the <code>args</code> parameter in this example is treated as one argument; passing several produces <code>E1022</code>. The annotation does not create a runtime variadic parameter. For functions that accept multiple runtime arguments, see <a href="varargs.html">Variadic functions</a>.</p></div>
+<p><code>each</code> is a contextual keyword: it has special meaning in a generic parameter list and can be used as an ordinary name elsewhere. Generic parameters, constraints and protocols have no runtime representation; <code>inout</code> is not available.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;T&gt;</code> and <code>&lt;T: Protocol&gt;</code></td><td>Type parameters and constraints erased by the compiler</td><td>No runtime cost</td></tr>
+<tr><td><code>each A</code></td><td>Parameter-pack annotation erased by the compiler</td><td>No runtime cost</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="special-types.html">Special types →</a></li>
+  <li><a href="annotations.html">Type annotations</a></li>
+  <li><a href="protocols.html">Protocols</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

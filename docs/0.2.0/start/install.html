@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing Tork · Tork docs</title>
+<meta name="description" content="Build Tork from source, make the tork command available in your shell, and set up your editor.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="start/install">
+<main class="wrap docs"><article class="prose">
+<h1>Installing Tork</h1>
+<p class="lead">Install a prebuilt <code>tork</code> binary or build from source, then set up your editor.</p>
+
+<h2>Install a prebuilt binary</h2>
+<p>Prebuilt archives for macOS (arm64, x64), Linux (x64, arm64), and Windows (x64) are published on <a href="https://github.com/tork-lang/tork/releases">GitHub Releases</a> with <code>SHA256SUMS.txt</code> verification.</p>
+<p><strong>macOS &amp; Linux:</strong></p>
+<pre class="code" data-lang="shell">
+curl -fsSL https://raw.githubusercontent.com/tork-lang/tork/main/scripts/install.sh | sh
+</pre>
+<p><strong>Windows (PowerShell):</strong></p>
+<pre class="code" data-lang="shell">
+irm https://raw.githubusercontent.com/tork-lang/tork/main/scripts/install.ps1 | iex
+</pre>
+<p>Verify the installation:</p>
+<pre class="code" data-lang="shell">
+tork --version
+</pre>
+<p>You can pin a release with <code>TORK_VERSION=v0.2.0</code> or choose a custom target folder with <code>TORK_INSTALL_DIR</code>. GitHub Releases also include the two-file <code>libtork</code> amalgamation (<code>tork.c</code> + <code>tork.h</code>).</p>
+
+<h2>Requirements (building from source)</h2>
+<ul>
+  <li>Git to download the source.</li>
+  <li>A C99 compiler, such as Clang, GCC, or MSVC.</li>
+  <li><code>make</code>, or CMake 3.16 or later (recommended on Windows).</li>
+</ul>
+<div class="callout note"><p><strong>Platforms</strong>Tork is built and tested on macOS (arm64, x64), Linux (x64, arm64), and Windows (x64).</p></div>
+
+<h2>Build from source</h2>
+<p>Clone the repository and build it with <code>make</code>:</p>
+<pre class="code" data-lang="shell">
+git clone https://github.com/tork-lang/tork.git
+cd tork
+make
+</pre>
+<p>This builds the core, batteries and <code>tork</code> command under <code>build/</code>. Check the command by printing its version:</p>
+<pre class="code" data-lang="shell">
+build/make/toolchain/tork --version
+</pre>
+<p>The command prints its version, for example <code>tork 0.2.0</code>.</p>
+
+<h2>Put tork on your PATH</h2>
+<p>There is no install step yet. From the repository directory, add the command's build folder to your <code>PATH</code> for the current shell session:</p>
+<pre class="code" data-lang="shell">
+export PATH="$(pwd)/build/make/toolchain:$PATH"
+tork --version
+</pre>
+<p>To keep it available in new sessions, add an equivalent <code>export PATH</code> line to your shell's profile, replacing <code>$(pwd)</code> with the absolute path to your clone. The rest of these docs assume you can run the command as <code>tork</code>.</p>
+
+<h2>Build with CMake</h2>
+<p>To build with CMake instead, run the following from the repository directory:</p>
+<pre class="code" data-lang="shell">
+cmake -S . -B build/cmake
+cmake --build build/cmake
+</pre>
+<p>The CMake build uses <code>build/cmake/</code>. The <code>PATH</code> example above points to the separate <code>make</code> build.</p>
+
+<h2>Run the tests</h2>
+<p>To check the project, run the unit, conformance, toolchain and battery tests, along with the examples. This requires Python 3 and a compiler with AddressSanitizer and UBSan support:</p>
+<pre class="code" data-lang="shell">
+make test
+</pre>
+
+<h2>Set up your editor</h2>
+<p>The official VS Code extension (<a href="https://github.com/tork-lang/tork-vscode"><code>tork-lang/tork-vscode</code></a>) adds syntax highlighting, diagnostics, completion, formatting, debugging, test discovery and more:</p>
+<pre class="code" data-lang="shell">
+git clone https://github.com/tork-lang/tork-vscode.git
+cd tork-vscode
+./install.sh
+</pre>
+<p>The extension uses the <code>tork</code> executable on your <code>PATH</code> (or configured via <code>tork.path</code>). Other editors can use <code>tork lsp</code>; see <a href="../toolchain/editors.html">Editors and the LSP</a>.</p>
+
+<h2>Embed Tork</h2>
+<p>To embed the core in your own program, you can generate an amalgamation: one C source file and one header. This step requires Python 3:</p>
+<pre class="code" data-lang="shell">
+make dist        # writes build/dist/tork.c and build/dist/tork.h
+</pre>
+<p>For this and other ways to add Tork to a host, see <a href="../embedding/index.html">Embedding</a>.</p>
+
+<ul class="see-also">
+  <li><a href="first-program.html">Your first program →</a></li>
+  <li><a href="../toolchain/index.html">The tork command</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

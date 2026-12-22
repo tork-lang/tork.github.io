@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building and configuration · Tork docs</title>
+<meta name="description" content="One amalgamation, and macros that leave parts out.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="embedding/configuration">
+<main class="wrap docs"><article class="prose">
+<h1>Building and configuration</h1>
+<p class="lead">Build libtork as C99, using either the source tree or the generated amalgamation. Compile-time options let a host omit parts it does not need.</p>
+<pre class="code" data-lang="shell">
+make dist
+cc -std=c99 -O2 -c build/dist/tork.c -o build/dist/tork.o
+</pre>
+
+<p>Configure core macros in <code>torkconf.h</code> or on the command line. Battery-specific settings belong to the battery build and its public header:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Macro</th><th>Effect</th></tr></thead><tbody>
+<tr><td><code>TORK_NO_COMPILER</code></td><td>Omits the compiler; the host can load Tork bytecode.</td></tr>
+<tr><td><code>TORK_NO_TASK</code></td><td>Omits the task scheduler; coroutines remain available and Concurrency cannot load.</td></tr>
+<tr><td><code>TORK_NO_LIB_&lt;NAME&gt;</code></td><td>Omits the named standard library, for example <code>TORK_NO_LIB_DEBUG</code>.</td></tr>
+<tr><td><code>TORK_NO_LIB_MATH</code></td><td>Disables Math battery loading; Math imports fail, as do Foundation and Testing imports that depend on it.</td></tr>
+<tr><td><code>TORK_MATH_UTAG</code></td><td>Sets Math's three consecutive userdata tags (default 100, 101, 102). Define it consistently when compiling the Math battery and its host.</td></tr>
+<tr><td><code>TORK_USE_COMPUTED_GOTO</code></td><td>Selects computed-goto dispatch where supported; set it to 0 for the portable fallback.</td></tr>
+<tr><td><code>TORK_ASSERT</code></td><td>Enables internal consistency checks for testing.</td></tr>
+<tr><td><code>TORK_PROFILE_HEADER</code></td><td>Names a build-profile header emitted by <code>tork build --profile</code> to diversify the VM’s bytecode encoding and decrypt protected bundles at load time.</td></tr>
+</tbody></table></div>
+
+<h2>Build without the compiler or scheduler</h2>
+<p>Define options when compiling the amalgamation. This produces an object file for a host that loads bytecode and does not use the task library:</p>
+<pre class="code" data-lang="shell">
+cc -std=c99 -O2 -DTORK_NO_COMPILER -DTORK_NO_TASK \
+  -c build/dist/tork.c -o build/tork-runtime.o
+</pre>
+<p>Use the same configuration when compiling code against the headers. Functions that depend on omitted components are unavailable.</p>
+
+<h2 id="build-profiles">Build profiles and encrypted bundles</h2>
+<p>When shipping hardened bytecode built with <code>tork build --profile</code> (and optionally <code>--encrypt</code>), build <code>libtork</code> with the matching profile header so the VM shares the per-build opcode, constant-tag, builtin, bit-lane and magic encoding:</p>
+<pre class="code" data-lang="shell">
+python3 libtork/amalgamate.py --profile build/game_profile.h build/dist-profile
+cc -std=c99 -O2 -DTORK_NO_COMPILER \
+  -c build/dist-profile/tork.c -o build/tork-profile.o
+</pre>
+<p>When building from the source tree instead of the amalgamation, pass <code>TORK_PROFILE_HEADER="path/to/profile.h"</code> to Make or CMake (<code>-DTORK_PROFILE_HEADER=...</code>). Bytecode built for a different profile is rejected at load time. Hosts that prefer to supply or derive the 32-byte ChaCha20 decryption key at runtime can set <code>tk_Config.bytecode_key</code> when calling <code>tk_newstate</code> (see <a href="c-api.html">The C API</a>).</p>
+<h2>Build the normal host</h2>
+<p>For the complete source-loading example, use the compile command on <a href="first-host.html">Your first host</a>. The amalgamation’s generated <code>tork.h</code> contains the public declarations.</p>
+
+<h2 id="link-batteries">Link batteries</h2>
+<p>The standard archive and amalgamation contain no Math or Concurrency implementation, module loader or embedded source. <code>tk_openlibs</code> opens only stdlib. Link a battery archive and register its loader before importing it; the <code>tork</code> command registers all batteries for programs.</p>
+<p>This complete host supplies a <code>require</code> that resolves registered modules. Foundation depends on Math, so it links and registers both. Concurrency requires open Base, table and Task libraries, which the normal <code>tk_openlibs</code> call opens.</p>
+<pre class="code" data-lang="c" data-title="build/battery-host.c">
+#include &lt;stdio.h&gt;
+#include "tork_lib.h"
+#include "tork_math.h"
+#include "tork_concurrency.h"
+#include "tork_foundation.h"
+
+static int requiremodule(tk_State *L) {
+    const char *name = tkL_checkstring(L, 1);
+    if (!tkL_findmodule(L, name))
+        tkL_error(L, "no module named %s", name);
+    return 1;
+}
+
+int main(void) {
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    tk_openlibs(L);
+    tk_pushcfunction(L, requiremodule, "require");
+    tk_setglobal(L, "require");
+    tork_open_math(L);
+    tork_open_concurrency(L);
+    tork_open_foundation(L);
+    tk_sandbox(L);
+
+    int status = tk_dostring(L,
+        "import Math\n"
+        "import Concurrency\n"
+        "import Foundation\n"
+        "print(Math.sqrt(9))\n");
+    if (status != TK_OK) {
+        const char *message = tk_tostring(L, -1);
+        fprintf(stderr, "%s\n", message ? message : "Tork error");
+    }
+    tk_close(L);
+    return status == TK_OK ? 0 : 1;
+}
+</pre>
+<p>Save the example as <code>build/battery-host.c</code>. From the repository root:</p>
+<pre class="code" data-lang="shell">
+make
+cc -std=c99 -O2 -Ilibtork/include \
+  -Ibatteries/math/include -Ibatteries/concurrency/include \
+  -Ibatteries/foundation/include build/battery-host.c \
+  build/make/batteries/libtork_foundation.a \
+  build/make/batteries/libtork_math.a \
+  build/make/batteries/libtork_concurrency.a \
+  build/make/libtork/libtork.a -lm -o build/battery-host
+./build/battery-host
+</pre>
+<pre class="output">3</pre>
+<p>Registration stores loaders without creating Math or Concurrency globals. The first import initializes and caches each module per state; later imports share it. A failed import publishes no module and can be retried. Batteries embed bytecode at build time, so their loaders also work in hosts built with <code>TORK_NO_COMPILER</code>. Those hosts load precompiled application bytecode instead of calling <code>tk_dostring</code>.</p>
+<p>Testing also depends on Math. Its hosts link <code>libtork_testing.a</code> and <code>libtork_math.a</code> and register <code>tork_open_testing</code> and <code>tork_open_math</code>. Battery sources use only the public C API.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Build options control which components are compiled. Omitting an unused component can reduce the size of the host binary.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="../internals/index.html">Internals →</a></li>
+  <li><a href="https://github.com/tork-lang/tork/blob/main/docs/contributing.md">Contributing</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

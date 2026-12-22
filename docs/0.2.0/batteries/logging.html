@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logging · Tork docs</title>
+<meta name="description" content="Levels, metadata, and a handler.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="batteries/logging">
+<main class="wrap docs"><article class="prose">
+<h1>Logging</h1>
+<p class="lead">Logging records messages with a label, severity level and optional metadata. A handler decides how each enabled record is written.</p>
+<p>Levels run from <code>trace</code>, <code>debug</code>, <code>info</code> and <code>notice</code> to <code>warning</code>, <code>error</code> and <code>critical</code>. The default threshold is <code>info</code>. The default handler prints a UTC timestamp, label, message and sorted metadata.</p>
+
+<h2>Write structured messages</h2>
+<p>A custom handler can select fields from each record. Per-call metadata is merged with the logger's metadata.</p>
+<pre class="code" data-run>
+import Logging
+let log = Logging.Logger(&quot;app&quot;)
+log.metadata = [service: &quot;maps&quot;]
+log.handler = { (record) in
+    print(record.level, record.label, record.message, record.metadata.service)
+}
+log.info(&quot;ready&quot;)
+</pre>
+<pre class="output">
+info	app	ready	maps
+</pre>
+
+<h2>Control the level</h2>
+<p>Messages below the threshold are skipped. Pass an expensive message as a function so it is evaluated only when logged.</p>
+<pre class="code" data-run>
+import Logging
+let log = Logging.Logger(&quot;app&quot;)
+var evaluations = 0
+log.debug({
+    evaluations += 1
+    return &quot;details&quot;
+})
+print(evaluations)
+</pre>
+<pre class="output">
+0
+</pre>
+
+<h2>Choose handlers for new loggers</h2>
+<p><code>LoggingSystem.bootstrap</code> sets the factory used by loggers created afterwards.</p>
+<pre class="code" data-run>
+import Logging
+Logging.LoggingSystem.bootstrap({ (label) in Logging.NoOpLogHandler(label) })
+let log = Logging.Logger(&quot;quiet&quot;)
+log.info(&quot;not printed&quot;)
+print(log.label)
+</pre>
+<pre class="output">
+quiet
+</pre>
+
+
+<h2>API reference</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>LogLevel</code></td><td>enum with cases <code>.trace</code>, <code>.debug</code>, <code>.info</code>, <code>.notice</code>, <code>.warning</code>, <code>.error</code>, <code>.critical</code> (plus <code>LogLevel.parse</code> and <code>LogLevel.rank</code>)</td></tr>
+<tr><td><code>Logger(label)</code></td><td>a logger with the handler the current factory makes for <code>label</code></td></tr>
+<tr><td><code>log.label</code></td><td>The label assigned when the logger was created.</td></tr>
+<tr><td><code>log.logLevel</code></td><td>the lowest <code>LogLevel</code> written; default <code>.info</code></td></tr>
+<tr><td><code>log.metadata</code></td><td>a table of fields added to every record (default empty)</td></tr>
+<tr><td><code>log.trace(message, metadata)</code>, <code>.debug</code>, <code>.info</code>, <code>.notice</code>, <code>.warning</code>, <code>.error</code>, <code>.critical</code></td><td>write a record when the level is at least <code>logLevel</code> (<code>@effect(Log)</code>)</td></tr>
+<tr><td><code>log.log(level, message, metadata)</code></td><td>the same with an explicit <code>LogLevel</code> (<code>@effect(Log)</code>)</td></tr>
+<tr><td><code>Logging.LoggingSystem.bootstrap(factory)</code></td><td><code>factory(label)</code> makes the handler of each logger created afterwards</td></tr>
+<tr><td><code>Logging.StreamLogHandler(label)</code></td><td>the default handler (<code>@effect(Console, Clock)</code>)</td></tr>
+<tr><td><code>Logging.MultiplexLogHandler(handlers)</code></td><td>a handler that calls each of a table of handlers</td></tr>
+<tr><td><code>Logging.NoOpLogHandler(label)</code></td><td>a handler that does nothing (<code>@pure @bounded</code>)</td></tr>
+</tbody></table></div>
+<p>Levels, lowest first: <code>.trace</code>, <code>.debug</code>, <code>.info</code>, <code>.notice</code>, <code>.warning</code>, <code>.error</code>, <code>.critical</code>. A level name that is not one of them is an error.</p>
+<p>A message is a string or a function returning one, called only when the record is written; anything else goes through <code>String(x)</code>. A handler is a function called with the record, a table with <code>level</code>, <code>label</code>, <code>message</code>, <code>metadata</code> (a fresh copy of the logger&#x27;s fields with the call&#x27;s on top), <code>time</code> (from <code>OS.time</code>), <code>file</code> and <code>line</code> (the caller&#x27;s).</p>
+<p>The default handler prints one line: <code>2026-10-20T12:00:00Z info app.net: connected host=h port=80</code>, with the time in UTC, the fields sorted by key, and ASCII control characters escaped so entries stay single-line.</p>
+<p>A call at a disabled level costs only the call: a disabled level&#x27;s method is an empty function, set when <code>logLevel</code> changes. The arguments are still evaluated, so an expensive message is passed as a function.</p>
+
+<h2>More examples</h2>
+<h3>Filter by severity</h3>
+<p>Changing the threshold enables messages at that level and above.</p>
+<pre class="code" data-run>
+import Logging
+let log = Logging.Logger(&quot;worker&quot;)
+log.handler = { (record) in print(record.level, record.message) }
+log.logLevel = .warning
+log.info(&quot;started&quot;)
+log.warning(&quot;retrying&quot;)
+</pre>
+<pre class="output">
+warning	retrying
+</pre>
+<h3>Override metadata for one message</h3>
+<p>Per-call metadata takes precedence over the logger’s fields with the same key.</p>
+<pre class="code" data-run>
+import Logging
+let log = Logging.Logger(&quot;worker&quot;)
+log.metadata = [job: &quot;default&quot;]
+log.handler = { (record) in print(record.metadata.job) }
+log.info(&quot;running&quot;, [job: &quot;backup&quot;])
+log.info(&quot;idle&quot;)
+</pre>
+<pre class="output">
+backup
+default
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Disabled levels use an empty method, but call arguments are still evaluated. The default handler writes through <code>print</code>.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="inspect.html">Inspect →</a></li>
+  <li><a href="../library/base.html">Global functions</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

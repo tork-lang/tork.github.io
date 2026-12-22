@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Coding Agents · Features · Tork</title>
+<meta name="description" content="Explore Tork's agent-friendly toolchain: machine-readable JSON diagnostics, explainable type proofs, effect and contract verification, in-memory patch checking, and SKILL.md.">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../" data-nav="features" data-subnav="agents">
+<main>
+
+<section class="sec-hero">
+  <div class="wrap sec-hero-in">
+    <p class="eyebrow">Built for Coding Agents</p>
+    <h1>Verify every edit.<br>Before it hits disk.</h1>
+    <p class="lead">Tork's toolchain speaks structured JSON and JSONL natively. Agents can query type proofs with <code>tork check --explain</code>, test candidate patches in memory with <code>--verify</code> or <code>--stdio</code>, enforce <code>@pure</code> / <code>@forbid</code> effect boundaries, and run contract-checked tests deterministically.</p>
+    <div class="sec-hero-stats">
+      <div class="sec-stat">
+        <strong>0 disk writes</strong>
+        <span>verify unified diffs or UTF-16 edits in memory via <code>--verify</code> &amp; <code>--stdio</code></span>
+      </div>
+      <div class="sec-stat">
+        <strong>JSON native</strong>
+        <span><code>check</code>, <code>explain</code>, <code>verify</code>, <code>test</code>, and <code>repl</code> all emit structured JSON</span>
+      </div>
+      <div class="sec-stat">
+        <strong>8 annotations</strong>
+        <span>checked attributes, effect capabilities, and executable contracts</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec-lab-band" id="agent-lab">
+  <div class="wrap">
+    <div class="sec-section-head">
+      <div>
+        <p class="eyebrow">Interactive Agent Verification Loop</p>
+        <h2>Watch Tork catch, explain, and verify an agent's edit.</h2>
+        <p class="muted">Every JSON payload below is real output captured directly from <code>tork check</code> and <code>tork test --check-contracts</code>. Pick a scenario to step through the loop.</p>
+      </div>
+    </div>
+
+    <div class="feat-tabs" role="tablist" aria-label="Agent verification scenarios">
+      <button type="button" class="feat-tab feat-tab-accent active" role="tab" aria-selected="true" data-agent-tab="nil">1. Nil Proof + Fix</button>
+      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-agent-tab="effect">2. Effect Boundary</button>
+      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-agent-tab="contracts">3. Runtime Contracts</button>
+      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-agent-tab="stdio">4. In-Memory Session</button>
+    </div>
+
+    <div class="sec-cli">
+      <span class="sec-cli-prompt" aria-hidden="true">$</span>
+      <code id="ag-cli">tork check --explain score.tork:3:16 --json</code>
+      <button type="button" class="btn btn-soft btn-sm" id="ag-copy">Copy</button>
+    </div>
+
+    <div class="feat-summary-strip">
+      <div><strong id="ag-title">Nil Safety &amp; Machine-Applicable Fix</strong> · <span class="muted" id="ag-sub">Explains why a dictionary read may be nil and returns an exact edit range</span></div>
+      <span class="metric-badge badge-good" id="ag-badge">exit 0 after verify</span>
+    </div>
+
+    <div class="feat-flow">
+      <div class="code-win">
+        <div class="code-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name" id="ag-p1-name">1. Candidate code</span>
+          <span class="feat-step-badge step-err" id="ag-p1-tag">Fails check</span>
+        </div>
+        <pre id="ag-p1-body"></pre>
+        <div class="feat-explain-bar" id="ag-p1-note"></div>
+      </div>
+
+      <div class="code-win">
+        <div class="code-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name" id="ag-p2-name">2. Real JSON output</span>
+          <span class="feat-step-badge step-json" id="ag-p2-tag">JSON</span>
+        </div>
+        <pre id="ag-p2-body" style="color:#d6e4f2"></pre>
+        <div class="feat-explain-bar" id="ag-p2-note"></div>
+      </div>
+
+      <div class="code-win">
+        <div class="code-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name" id="ag-p3-name">3. Verified fix</span>
+          <span class="feat-step-badge step-ok" id="ag-p3-tag">Verified</span>
+        </div>
+        <pre id="ag-p3-body" style="color:#b5e8b9"></pre>
+        <div class="feat-explain-bar" id="ag-p3-note"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec-section" id="contracts-grid">
+  <div class="wrap">
+    <div class="sec-section-head">
+      <div>
+        <p class="eyebrow">Attributes, Effects &amp; Contracts</p>
+        <h2>Machine-checkable guarantees right on the function.</h2>
+        <p class="muted">Enforce purity, effect isolation, bounded execution, and pre/postconditions statically in <code>tork check --effects=strict</code> or dynamically in <code>tork test --check-contracts</code>—with zero overhead in release bytecode.</p>
+      </div>
+      <a class="link-arrow" href="../docs/0.2.0/language/attributes-effects-contracts.html">Read the full guide</a>
+    </div>
+
+    <div class="feat-attr-grid">
+      <div class="feat-attr-card">
+        <span class="attr-kind">Purity</span>
+        <code class="attr-tag">@pure</code>
+        <p>Forbids side effects, global mutations, and calls to non-<code>@pure</code> functions. Safe for deterministic game rules and memoization.</p>
+      </div>
+      <div class="feat-attr-card">
+        <span class="attr-kind">Error safety</span>
+        <code class="attr-tag">@nothrow</code>
+        <p>Guarantees a function never raises an unhandled error; any throwing call inside must be handled with <code>do</code>/<code>catch</code>.</p>
+      </div>
+      <div class="feat-attr-card">
+        <span class="attr-kind">Termination</span>
+        <code class="attr-tag">@bounded</code>
+        <p>Documents and checks bounded loop / recursion discipline for frame-budgeted callbacks and host hooks.</p>
+      </div>
+      <div class="feat-attr-card">
+        <span class="attr-kind">Capabilities</span>
+        <code class="attr-tag">@effect(IORead)</code>
+        <p>Declares exact capabilities a function performs (such as <code>IORead</code>, <code>IOWrite</code>, <code>Random</code>, <code>System</code>, or custom host effects).</p>
+      </div>
+      <div class="feat-attr-card">
+        <span class="attr-kind">Sandbox policy</span>
+        <code class="attr-tag">@forbid(Random)</code>
+        <p>Rejects any transitive call path that performs forbidden effects—catch nondeterminism or filesystem writes at check time.</p>
+      </div>
+      <div class="feat-attr-card">
+        <span class="attr-kind">Precondition</span>
+        <code class="attr-tag">@requires(dt &gt; 0)</code>
+        <p>Declares caller assumptions checked at entry during <code>tork test --check-contracts</code> and surfaced in <code>tork check --explain</code>.</p>
+      </div>
+      <div class="feat-attr-card">
+        <span class="attr-kind">Postcondition</span>
+        <code class="attr-tag">@ensures(result &gt;= 0)</code>
+        <p>Asserts return-value guarantees automatically on every return path when contract checking is enabled.</p>
+      </div>
+      <div class="feat-attr-card">
+        <span class="attr-kind">Type invariant</span>
+        <code class="attr-tag">@invariant(hp &gt;= 0)</code>
+        <p>Guards class state across constructors and mutating methods so agents cannot break object invariants silently.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec-section" id="agent-skill">
+  <div class="wrap">
+    <div class="sec-section-head">
+      <div>
+        <p class="eyebrow">Drop-In Agent Skill</p>
+        <h2>Teach any coding agent idiomatic Tork in one file.</h2>
+        <p class="muted">Tork ships an official <code>SKILL.md</code> covering key Swift/Lua differences, exact CLI verification commands, package layout, and release hardening—ready for Claude Code, Cursor, Codex, and Antigravity.</p>
+      </div>
+      <a class="link-arrow" href="https://github.com/tork-lang/tork/blob/main/skills/tork/SKILL.md">View skills/tork/SKILL.md</a>
+    </div>
+
+    <div class="sec-host-grid">
+      <div class="code-win">
+        <div class="code-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name">Recommended agent verify loop</span>
+          <span class="sec-bar-tag">Shell</span>
+        </div>
+        <pre><code class="language-shell"># 1. Check with strict effect analysis (machine-readable JSON)
+tork check --json --effects=strict
+
+# 2. Explain any diagnostic, type, writes, or candidate fix
+tork check --explain Sources/App/main.tork:42:13 --json
+
+# 3. Verify a unified diff in memory before touching disk
+tork check --verify candidate.patch --json
+
+# 4. Or keep a persistent JSONL session over stdin/stdout
+tork check --stdio --effects=strict
+
+# 5. Apply safe lint fixes, format-check, and run contract tests
+tork lint --fix &amp;&amp; tork fmt --check
+tork test --check-contracts --json</code></pre>
+      </div>
+
+      <div class="code-win">
+        <div class="code-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name">skills/tork/SKILL.md (excerpt)</span>
+          <span class="sec-bar-tag">Agent Skill</span>
+        </div>
+        <pre style="color:#e6e1da">---
+name: tork
+description: Write, type-check, test, format, embed, and
+  release-harden Tork programs accurately.
+---
+
+## Critical Differences from Swift &amp; Lua
+- No `struct`: use `class` (automatic memberwise init).
+- `let` table literals are read-only (`E1168` on mutation).
+- 1-based indexing for arrays/strings; 0-based for Buffers.
+- `Int` literals end in `i` (`42i`); Int &amp; Double do not mix.
+- Dictionary reads return `V?` — unwrap with `if let`/`??`.
+- Batteries require `import` (`Math`, `IO`, `Foundation`...).</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script src="../js/nav.js?v=6"></script>
+<script src="../js/highlight.js"></script>
+<script src="../js/site.js?v=17"></script>
+<script src="../js/features-agents.js?v=1"></script>
+</body>
+</html>

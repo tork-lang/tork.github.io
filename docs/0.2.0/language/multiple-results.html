@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiple results · Tork docs</title>
+<meta name="description" content="Return multiple values from Tork functions and learn when call results expand.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/multiple-results">
+<main class="wrap docs"><article class="prose">
+<h1>Multiple results</h1>
+<p class="lead">A function can return multiple values, and a caller can bind them to separate names. These are multiple results, not an allocated tuple value.</p>
+<p>Here, <code>minmax</code> returns two numbers. The example binds both, collects them in an array, then uses parentheses to keep only the first result:</p>
+<pre class="code" data-run>
+func minmax(_ a: Double, _ b: Double) -&gt; (Double, Double) {
+    if a &lt; b { return (a, b) }
+    return (b, a)
+}
+let (lo, hi) = minmax(4, 1)
+print(lo, hi)
+let all = [minmax(4, 1)]
+print(#all, all[1], all[2])
+let one = (minmax(4, 1))
+print(one)
+</pre>
+<pre class="output">
+1	4
+2	1	4
+1
+</pre>
+
+<h2>When results expand</h2>
+<p>In a list of arguments, return expressions or array elements, a call expands to all its results only in the last position. A call in an earlier position contributes its first result.</p>
+<ul>
+  <li><code>let (a, b) = f()</code> binds the results to separate names.</li>
+  <li><code>draw(f())</code> passes all results because <code>f()</code> is the last argument.</li>
+  <li><code>[f()]</code> places all results at the end of the array.</li>
+  <li><code>(f())</code> keeps only the first result, even in a position that would otherwise expand.</li>
+</ul>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>return a, b</code> and <code>return (a, b)</code></td><td>Multiple return values without allocating a tuple</td><td>Parity</td></tr>
+<tr><td><code>-&gt; (A, B)</code></td><td>A result annotation used by the optional checker and erased by the compiler</td><td>No runtime cost</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="closures.html">Closures →</a></li>
+  <li><a href="varargs.html">Variadic functions</a></li>
+  <li><a href="functions.html">Defining functions</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

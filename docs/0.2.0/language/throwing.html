@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Throwing errors · Tork docs</title>
+<meta name="description" content="Raise errors in Tork, declare throwing functions and propagate failures with try.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/throwing">
+<main class="wrap docs"><article class="prose">
+<h1>Throwing errors</h1>
+<p class="lead">Use <code>throw</code> to raise an error and mark a function that can propagate errors with <code>throws</code>. A caller uses <code>try</code> when calling a known throwing function.</p>
+<h2>Declare a throwing function</h2>
+<p>This function returns a message for a valid depth and throws a <code>DigError</code> when the depth is too large:</p>
+<pre class="code" data-run>
+class DigError {
+    var reason: String
+}
+
+func dig(_ depth: Double) throws -&gt; String {
+    if depth &gt; 10 { throw DigError(reason: &quot;too deep&quot;) }
+    return &quot;dug \(depth) m&quot;
+}
+
+print(try dig(3))
+</pre>
+<pre class="output">
+dug 3 m
+</pre>
+
+<p><code>throw value</code> raises the value unchanged, like <code>error(value, 0)</code>. Any value can be thrown; use a class when callers need structured details such as <code>reason</code>.</p>
+<p><code>throws</code> and <code>try</code> are erased by the compiler. The optional <a href="../toolchain/check.html"><code>tork check</code></a> tool uses them to check known calls and error propagation. A function that is not declared <code>throws</code> must catch all errors from its own <code>throw</code> statements and <code>try</code> calls.</p>
+
+<h2>Propagate and handle an error</h2>
+<p>A throwing function can use <code>try</code> to call another throwing function and let its error propagate. The caller can handle a matching error with <code>do</code>/<code>catch</code>:</p>
+<pre class="code" data-run>
+class OrderError {
+    var message: String
+}
+
+func validate(_ quantity: Double) throws -&gt; Double {
+    if quantity &lt; 1 {
+        throw OrderError(message: "quantity must be positive")
+    }
+    return quantity
+}
+
+func total(_ quantity: Double, price: Double) throws -&gt; Double {
+    return try validate(quantity) * price
+}
+
+do {
+    print(try total(2, price: 10))
+    print(try total(0, price: 10))
+} catch let problem as OrderError {
+    print("Order failed: \(problem.message)")
+}
+</pre>
+<pre class="output">
+20
+Order failed: quantity must be positive
+</pre>
+<p>The second call skips the remaining work in <code>total</code> and transfers control to the matching <code>catch</code>. An error that does not match is re-raised; see <a href="catching.html">Handling errors</a>.</p>
+
+<h2>Throw another value</h2>
+<p>Errors don't have to be class instances. This function throws a string, and <code>pcall</code> returns a success flag and the thrown value:</p>
+<pre class="code" data-run>
+func lookup(_ name: String) throws -&gt; String {
+    if name == "lamp" { return "in stock" }
+    throw "item not found"
+}
+
+let (ok, result) = pcall({ try lookup("rope") })
+print(ok, result)
+</pre>
+<pre class="output">
+false	item not found
+</pre>
+<p>You can also call <code>error(message, level)</code> when you want an error message with a stack position.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>throw v</code></td><td>Raises <code>v</code></td><td>Parity with <code>error(v, 0)</code></td></tr>
+<tr><td><code>throws</code> and <code>try</code></td><td>Erased by the compiler</td><td>No runtime cost</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="catching.html">Handling errors →</a></li>
+  <li><a href="optionals.html">Optionals</a></li>
+  <li><a href="../library/base.html">Global functions</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

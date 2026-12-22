@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String UTF-8 · Tork docs</title>
+<meta name="description" content="Code points, offsets, and UTF-8 length.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/utf8">
+<main class="wrap docs"><article class="prose">
+<h1>String UTF-8</h1>
+<p class="lead">Tork strings store bytes. UTF-8 methods interpret those bytes as Unicode scalars, while byte positions remain 1-based. Invalid UTF-8 is counted one byte at a time.</p>
+<pre class="code" data-run>
+print(&quot;mole&quot;.count())
+print(&quot;A&quot;.unicodeScalars()[1])
+print(String(unicodeScalars: 65))
+</pre>
+<pre class="output">
+4
+65
+A
+</pre>
+
+<h3 class="fn" id="count">s.count() -&gt; Double</h3>
+<p>Returns the number of Unicode scalars. <code>#s</code> returns the number of bytes instead.</p>
+
+<h3 class="fn" id="unicodeScalars">s.unicodeScalars() -&gt; [Double]</h3>
+<p>Returns the Unicode code points as an array. The standard <code>characters()</code> method returns the scalars as strings. Both methods are available without an import.</p>
+
+<h3 class="fn" id="init">String(unicodeScalars: ...) -&gt; String</h3>
+<p>Encodes the supplied code points as a UTF-8 string.</p>
+
+<h3 class="fn" id="byteOffset">s.byteOffset(ofCharacter: n) -&gt; Double?</h3>
+<p>Returns the 1-based byte position where scalar <code>n</code> starts, or <code>nil</code> if it is not found. A negative position counts from the end.</p>
+
+<h2>Examples</h2>
+<h3>Bytes and Unicode scalars</h3>
+<p>A scalar may occupy more than one byte. These methods count scalars, not grapheme clusters.</p>
+<pre class="code" data-run>
+let word = &quot;café&quot;
+print(#word, word.count())
+print(word.byteOffset(ofCharacter: 4))
+</pre>
+<pre class="output">
+5	4
+4
+</pre>
+<h3>Match each UTF-8 character</h3>
+<p><code>String.characterPattern</code> matches one UTF-8 sequence.</p>
+<pre class="code" data-run>
+for character in &quot;hé&quot;.matches(of: String.characterPattern) {
+    print(character)
+}
+</pre>
+<pre class="output">
+h
+é
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>s.count()</code> and <code>s.byteOffset(ofCharacter:)</code></td><td>Walk the UTF-8 bytes</td><td>Work depends on the bytes examined</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="coroutine.html">Coroutine →</a></li>
+  <li><a href="string.html">String</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

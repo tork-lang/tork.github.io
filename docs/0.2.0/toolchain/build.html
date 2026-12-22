@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building · Tork docs</title>
+<meta name="description" content="Bytecode bundles, C arrays, release hardening and trace symbolication.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="toolchain/build">
+<main class="wrap docs"><article class="prose">
+<h1>Building</h1>
+<p class="lead">Compile a source file to bytecode or build a package’s products into bundles. You can emit C arrays for an embedding host, harden release bundles against static inspection, and symbolicate stripped crash traces.</p>
+<pre class="code" data-lang="shell" data-title="shell">
+tork build
+tork build --bytecode file.tork -O 1 -o file.tkb
+tork build --bytecode --c-array
+</pre>
+
+<ul>
+  <li><code>tork build --bytecode file.tork</code> writes the chunk <code>tk_load</code> takes, at optimization level 1 unless <code>-O</code> says otherwise.</li>
+  <li>By default, a package bundle is written to <code>.build/&lt;product&gt;.tkb</code>. It contains the reachable sources, library targets, root aliases and product entry point.</li>
+</ul>
+<h2>Build and run one file</h2>
+<p>Given a source file named <code>hello.tork</code>, compile it and run the resulting trusted bytecode:</p>
+<pre class="code" data-lang="shell">
+tork build --bytecode hello.tork -o hello.tkb
+tork run --bytecode hello.tkb
+</pre>
+<p>The <code>--bytecode</code> flag is required when running a bytecode file. Only load bytecode from sources you trust.</p>
+<h2>Choose a package output directory</h2>
+<p>From a package directory, write bytecode bundles or C arrays to a chosen directory:</p>
+<pre class="code" data-lang="shell">
+tork build -o artifacts
+tork build --c-array -o c-output
+</pre>
+<p>Each product gets a separate output file. A host can load a bundle without compiling its sources at runtime.</p>
+
+<h2 id="release-hardening">Release hardening</h2>
+<p><code>tork build</code> accepts optional release-hardening flags for shipping bytecode without AOT compilation:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>--strip</code></td><td>Omits prototype names (keeping <code>TK_PF_NAMED</code> label lists), line tables, local/upvalue debug info and bundle source paths; rewrites static package imports to opaque IDs (<code>m0</code>, <code>m1</code>, …). Stripped runtime errors report <code>&lt;chunk&gt;#&lt;bcid&gt;+&lt;pc&gt;</code>.</td></tr>
+<tr><td><code>--symbol-map &lt;file&gt;</code></td><td>Writes an off-device symbol map (module IDs, prototype names, <code>pc -&gt; line</code> tables and mangled-name mappings) for crash symbolication.</td></tr>
+<tr><td><code>--profile &lt;seed|auto&gt;</code></td><td>Diversifies opcodes, constant tags, builtin IDs, <code>word 0</code> bit-lanes and chunk/bundle magic bytes deterministically from a 64-bit hex seed (or a fresh random seed with <code>auto</code>).</td></tr>
+<tr><td><code>--profile-out &lt;header&gt;</code></td><td>Writes the matching pure-C99 <code>TORK_PROFILE_HEADER</code> file for building the host’s <code>libtork</code> (default <code>.build/&lt;product&gt;_profile.h</code>).</td></tr>
+<tr><td><code>--encrypt</code></td><td>Encrypts entire chunk bodies (strings, constant pools, prototypes, code words, call labels) and bundle container metadata at rest with ChaCha20 (requires <code>--profile</code>).</td></tr>
+<tr><td><code>--mangle[=safe|strict]</code></td><td>Runs whole-program checker analysis to mangle internal classes, properties, methods, enum cases, module exports and argument labels across the bundle. <code>safe</code> (default) pins members reachable across <code>Any</code> boundaries; <code>strict</code> fails on unpinned dynamic boundaries.</td></tr>
+<tr><td><code>--keep-symbols &lt;file&gt;</code></td><td>Allowlist of symbol or <code>Type.member</code> names (one per line, <code>#</code> comments) that <code>--mangle</code> preserves for host interop or serialization.</td></tr>
+</tbody></table></div>
+
+<p>A typical release build combines stripping, mangling, a per-build profile, encryption and an off-device symbol map:</p>
+<pre class="code" data-lang="shell">
+tork build --strip --mangle --keep-symbols keep.txt \
+  --profile auto --profile-out build/game_profile.h \
+  --encrypt --symbol-map build/game.map -o build/release
+</pre>
+<p>Build the host’s <code>libtork</code> with the emitted profile header by defining <code>-DTORK_PROFILE_HEADER="path/to/profile.h"</code> (or generating a profiled amalgamation with <code>amalgamate.py --profile</code>; see <a href="../embedding/configuration.html#build-profiles">Building and configuration</a>). A host can also supply a 32-byte key at runtime through <code>tk_Config.bytecode_key</code>.</p>
+
+<h2 id="symbolicating-stripped-traces">Symbolicating stripped traces</h2>
+<p>Keep the <code>.map</code> file off-device. When a stripped release build reports an error or stack trace containing <code>&lt;chunk&gt;#&lt;bcid&gt;+&lt;pc&gt;</code> frames or mangled names, decode it with <code>tork symbolicate</code>:</p>
+<pre class="code" data-lang="shell">
+tork symbolicate build/game.map crash.log
+cat crash.log | tork symbolicate build/game.map
+</pre>
+<p><code>tork symbolicate</code> restores the original file path, line number, prototype name and unmangled symbol names from the symbol map.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>A bytecode file stores compiled instructions and constants. A package bundle also records its modules, aliases and entry point. With <code>--strip</code>, static imports resolve to opaque module IDs (<code>'F'</code> and <code>'L'</code> records) and alias records are omitted. With <code>--profile</code> and <code>--encrypt</code>, bundle version 2 stores the profile fingerprint and protects container metadata and chunk payloads with ChaCha20 while keeping chunks encrypted until lazily loaded.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="test.html">Tests and benchmarks →</a></li>
+  <li><a href="../embedding/configuration.html#build-profiles">Build profiles in libtork</a></li>
+  <li><a href="../internals/bytecode-format.html">Bytecode format</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dictionaries · Tork docs</title>
+<meta name="description" content="Create Tork dictionaries and work with string, numeric and computed table keys.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/dictionaries">
+<main class="wrap docs"><article class="prose">
+<h1>Dictionaries</h1>
+<p class="lead">A dictionary is a table whose values are accessed by key. A table can hold different kinds of keys, including strings and numbers. Write an empty dictionary as <code>[:]</code>.</p>
+<p>Use brackets to read or write a key. A string key that is a valid identifier can also be read using dot notation:</p>
+<pre class="code" data-run>
+var stock = [&quot;pick&quot;: 2, &quot;lamp&quot;: 1]
+stock[&quot;rope&quot;] = 5
+print(stock[&quot;rope&quot;], stock[&quot;axe&quot;] ?? 0)
+print(stock.pick)
+
+let point = [x: 1, y: 2]
+print(point.x, point.y)
+</pre>
+<pre class="output">
+5	0
+2
+1	2
+</pre>
+<p>For a plain table, reading a missing key returns <code>nil</code>, so <code>??</code> can provide a default. Use <code>var</code> for a table literal you intend to change; a literal bound directly with <code>let</code> is read-only. Assigning <code>nil</code> to a key removes that entry.</p>
+
+<h2>Writing keys</h2>
+<p>Inside a table literal, the spelling of a key determines whether it is treated as a field name or evaluated as an expression:</p>
+<ul>
+  <li><code>[x: 1]</code> uses the string key <code>"x"</code>; it does not evaluate the identifier <code>x</code>.</li>
+  <li><code>[(x): 1]</code> evaluates <code>x</code> and uses its value as the key.</li>
+  <li><code>[42: "x"]</code> uses the number <code>42</code> as a key. Integer and double keys are distinct, so <code>t[1i]</code> and <code>t[1]</code> address different slots.</li>
+  <li><code>point.x</code> and <code>point["x"]</code> read the same field.</li>
+</ul>
+<pre class="code" data-run>
+let key = &quot;q&quot;
+let t = [(key): 9, z: 3]
+print(t[key], t.z)
+print(type(of: [:]))
+</pre>
+<pre class="output">
+9	3
+table
+</pre>
+
+<div class="callout important"><p><strong>Use brackets for tables</strong>Braces denote a block or closure. Use <code>[:]</code> for an empty dictionary or <code>[]</code> for an empty array; both create tables.</p></div>
+<p>To visit a table's entries, use <code>for (key, value) in table</code>. The order of hash keys is not guaranteed; see <a href="iterating.html">Iterating</a>.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Dictionary literal</td><td>A table; a constant shape is cloned from a template</td><td>Parity</td></tr>
+<tr><td>Field read <code>t.x</code></td><td>A table lookup using the string key <code>&quot;x&quot;</code></td><td>Parity</td></tr>
+<tr><td>Missing key on a plain table</td><td><code>nil</code></td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="iterating.html">Iterating →</a></li>
+  <li><a href="arrays.html">Arrays</a></li>
+  <li><a href="../internals/tables.html">Tables</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tables · Tork docs</title>
+<meta name="description" content="An array part for 1...n, and a hash part for everything else.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="internals/tables">
+<main class="wrap docs"><article class="prose">
+<h1>Tables</h1>
+<p class="lead">A table has an array part for eligible positive whole-number keys and a hash part for other keys. Array and dictionary syntax use this same table type.</p>
+<p>Eligible <code>Double</code> keys within array capacity use array slots; <code>Int</code> keys use the hash part. A metatable can supply <code>__index</code>, <code>__newindex</code> and operator behavior. A read-only flag prevents writes, and field instructions can cache string-key lookups.</p>
+<h2>Number and integer keys</h2>
+<p>A number key and an <code>Int</code> key are distinct, even when they represent the same mathematical value.</p>
+<pre class="code" data-run>
+var values = [:]
+values[1] = &quot;number&quot;
+values[1i] = &quot;integer&quot;
+print(values[1], values[1i])
+</pre>
+<pre class="output">
+number	integer
+</pre>
+<h2>Use a metatable for defaults</h2>
+<p>When a key is absent, <code>__index</code> can supply a value.</p>
+<pre class="code" data-lang="tork">
+let defaults = [score: 0]
+let player = setMetatable([:], [__index: defaults])
+print(player.score, rawGet(player, &quot;score&quot;))
+</pre>
+<pre class="output">
+0	nil
+</pre>
+<div class="callout note"><p><strong>Playground support</strong>The current Playground build does not yet provide <code>setMetatable</code> or <code>rawGet</code>. Run this example with the Tork command.</p></div>
+<h2>Read a string field</h2>
+<p>A field can be read by name or with its string key.</p>
+<pre class="code" data-run>
+var inventory = [lamp: 2]
+inventory[&quot;rope&quot;] = 1
+print(inventory.lamp, inventory[&quot;rope&quot;])
+</pre>
+<pre class="output">
+2	1
+</pre>
+<h2>Array and hash storage</h2>
+<p>Array storage is based on capacity, not a promise that every positive key is present. Key <code>0</code>, non-whole keys, <code>Int</code> keys and other values use the hash part. <code>#table</code> describes an array border, not the count of all dictionary keys.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>A table keeps its array and hash storage separately. Constant string-field accesses can cache a slot and fall back to a normal lookup on a miss.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="strings.html">Strings →</a></li>
+  <li><a href="../language/dictionaries.html">Dictionaries</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tests and benchmarks · Tork docs</title>
+<meta name="description" content="tork test and tork bench.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="toolchain/test">
+<main class="wrap docs"><article class="prose">
+<h1>Tests and benchmarks</h1>
+<p class="lead">Use <code>tork test</code> to run tests and <code>tork bench</code> to measure benchmarks. Both use the Testing battery.</p>
+<pre class="code" data-lang="shell" data-title="shell">
+tork test
+tork test Tests --filter adds
+tork test --json --list
+tork bench
+</pre>
+
+<p>In a package, <code>tork test</code> without paths runs every file in each test target. Each file gets a fresh state with battery loaders registered and Testing declarations available. Use imports to access other batteries. The command reports the results and exits 1 if a test fails or a file cannot load.</p>
+<p><code>--json</code> writes one event per line for editors, including test results and a final summary. With <code>--json --list</code>, the command lists tests without running their bodies. In JSON mode, output from the program goes to standard error. Pass <code>--check-contracts</code> to enable runtime enforcement of <code>@requires</code> and <code>@ensures</code> contracts during tests.</p>
+<p>In a package, <code>tork bench</code> runs files under <code>Benchmarks/</code>. Pass <code>--filter</code> to select benchmarks whose names contain the given text.</p>
+<h2>Write and run a test</h2>
+<p>Test files run with Testing’s declarations available as globals. Save this as <code>addition_test.tork</code>:</p>
+<pre class="code" data-lang="tork" data-title="addition_test.tork">
+test("addition") {
+    expectEqual(2 + 3, 5)
+}
+</pre>
+<pre class="code" data-lang="shell">
+tork test addition_test.tork
+tork test addition_test.tork --filter addition
+</pre>
+<p>Both commands run the matching test. Use <code>--json --list</code> to list test declarations without running test bodies.</p>
+<h2>Declare a benchmark</h2>
+<p>Put benchmark files under <code>Benchmarks/</code> in a package. This example specifies 10 iterations per sample:</p>
+<pre class="code" data-lang="tork" data-title="Benchmarks/small.tork">
+benchmark("addition", { let _ = 1 + 1 }, 10)
+</pre>
+<pre class="code" data-lang="shell">
+tork bench --filter addition
+</pre>
+<p>The report includes the iteration count, time and allocated bytes. Measurements vary between runs and machines.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Each test file gets a fresh state. The runner drives the scheduler, so a test can suspend while it runs.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="fmt.html">Formatter →</a></li>
+  <li><a href="../batteries/testing.html">Testing</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

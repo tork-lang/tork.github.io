@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strings · Tork docs</title>
+<meta name="description" content="Learn about Tork strings, interpolation, byte positions, escapes and raw literals.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/strings">
+<main class="wrap docs"><article class="prose">
+<h1>Strings</h1>
+<p class="lead">Strings are immutable sequences of bytes. Length is measured in bytes, positions start at 1, and negative positions count back from the end.</p>
+<h2>Interpolation and concatenation</h2>
+<p>Insert a value into a string with <code>\(x)</code>. Interpolation converts the value to text as <code>String(x)</code> does.</p>
+<p>Use <code>..</code> to concatenate strings. Unlike <code>+</code>, it is a concatenation operator; a chain such as <code>a .. b .. c</code> compiles to one concatenation.</p>
+<pre class="code" data-run>
+let hp = 70
+let maxHp = 100
+print(&quot;hp: \(hp)/\(maxHp)&quot;)
+print(&quot;Ada&quot;.uppercased())
+print(&quot;a&quot; .. &quot;b&quot; .. &quot;c&quot;)
+</pre>
+<pre class="output">
+hp: 70/100
+ADA
+abc
+</pre>
+
+<h2>Bytes</h2>
+<p><code>#s</code> gives the length in bytes. <code>s.substring(from: i, to: j)</code> returns bytes <code>i</code> through <code>j</code>, inclusive; <code>-1</code> refers to the last byte. <code>s.firstRange(of: text)</code> returns the start and end positions of the first occurrence.</p>
+<pre class="code" data-run>
+let s = &quot;mole&quot;
+let (a, b) = s.firstRange(of: &quot;ol&quot;)
+print(#s)
+print(a, b)
+print(s.substring(from: 1, to: 1), s.substring(from: -2, to: -1))
+</pre>
+<pre class="output">
+4
+2	3
+m	le
+</pre>
+<p>A UTF-8 character can occupy more than one byte. For operations on Unicode scalars, see <a href="../library/string.html#characters">string character methods</a> and the <a href="../library/utf8.html"><code>String</code> UTF-8 API</a>.</p>
+
+<h2>Raw and multi-line strings</h2>
+<p>A raw string such as <code>#"..."#</code> treats backslashes literally: it does not process escapes or interpolation. Use additional <code>#</code> characters around the string when its contents include <code>"#</code>.</p>
+<p>A triple-quoted string can span lines. The indentation determined by its closing delimiter is stripped at compile time. An ordinary quoted string cannot contain a literal newline.</p>
+<pre class="code" data-run>
+let raw = #&quot;raw \n stays&quot;#
+print(raw)
+let multi = &quot;&quot;&quot;
+    line one
+    line two
+    &quot;&quot;&quot;
+print(multi)
+</pre>
+<pre class="output">
+raw \n stays
+line one
+line two
+</pre>
+
+<p>Ordinary strings support escapes such as <code>\n</code> for a newline, <code>\t</code> for a tab, <code>\\</code> for a backslash and <code>\"</code> for a quote. They also support <code>\0</code>, <code>\'</code>, <code>\a</code>, <code>\b</code>, <code>\f</code>, <code>\v</code>, Unicode escapes such as <code>\u{1F600}</code>, byte escapes <code>\xXX</code> and <code>\ddd</code>, and <code>\z</code> to skip following whitespace. In a triple-quoted string, a backslash at the end of a line joins it with the next line.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>&quot;\(a) x \(b)&quot;</code></td><td>One interpolation instruction, <code>ICAT</code></td><td>Parity with conversion and concatenation, or faster</td></tr>
+<tr><td><code>a .. b .. c</code></td><td>One concatenation</td><td>Parity</td></tr>
+<tr><td><code>s.uppercased()</code></td><td>A method call through the string metatable, cached per instruction</td><td>Parity</td></tr>
+<tr><td>Triple-quoted string</td><td>Indentation stripped during compilation</td><td>No runtime cost for stripping indentation</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="booleans-and-nil.html">Booleans and nil →</a></li>
+  <li><a href="../library/string.html">String</a></li>
+  <li><a href="../library/patterns.html">String patterns</a></li>
+  <li><a href="lexical.html">Lexical structure</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

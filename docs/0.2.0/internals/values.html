@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Values and memory · Tork docs</title>
+<meta name="description" content="A 16-byte value, and an allocator that accounts every block.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="internals/values">
+<main class="wrap docs"><article class="prose">
+<h1>Values and memory</h1>
+<p class="lead">Tork represents each runtime value with a 16-byte tagged value. Numbers, integers, booleans and vectors can be stored directly; collectable values refer to objects.</p>
+<p>Collectable objects have a header containing GC and allocation information. Small allocations use pages, while larger blocks go to the host allocator. Memory categories support accounting, and a state can enforce a heap limit.</p>
+<p>The hash seed of the string table comes from <code>tk_Config</code> at <code>tk_newstate</code>. A host that runs untrusted scripts should pass a random seed.</p>
+<h2>Numbers and integers</h2>
+<p>A number and an <code>Int</code> can print alike while retaining different runtime types.</p>
+<pre class="code" data-run>
+print(3, 3i)
+print(type(of: 3), type(of: 3i))
+</pre>
+<pre class="output">
+3	3
+number	integer
+</pre>
+<h2>A vector value</h2>
+<p>Vectors store three floating-point components in the value.</p>
+<pre class="code" data-run>
+let direction = Vector(3, 4, 0)
+print(type(of: direction), Vector.magnitude(direction))
+</pre>
+<pre class="output">
+vector	5
+</pre>
+<h2>Set a memory limit</h2>
+<p>An embedding host can set <code>tk_Config.heap_limit</code> when creating a state. The limit is in bytes; zero means no limit. For untrusted source, provide a random <code>hash_seed</code> as well. See <a href="../embedding/sandbox.html">Sandbox and interrupts</a>.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>The payload and tag distinguish values without NaN-boxing. On a 64-bit host, a 16-byte value occupies two machine words.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="tables.html">Tables →</a></li>
+  <li><a href="../library/base.html">Global functions</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

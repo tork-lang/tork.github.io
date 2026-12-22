@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing · Tork docs</title>
+<meta name="description" content="Write tests, expectations and fixtures with the Testing battery and tork test.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="batteries/testing">
+<main class="wrap docs"><article class="prose">
+<h1>Testing</h1>
+<p class="lead">Testing provides test declarations, expectations, fixtures and benchmarks. The <code>tork test</code> command discovers and runs test files in fresh states.</p>
+<p>In files run by <code>tork test</code>, names such as <code>test</code> and <code>expectEqual</code> are available directly. The examples here call them through <code>Testing</code> and explicitly run the tests.</p>
+
+<p>Testing depends on <a href="math.html">Math</a> for benchmark calibration. Its loader captures the canonical module. Embedding hosts link both archives and register <code>tork_open_math</code> and <code>tork_open_testing</code>; the command does this automatically.</p>
+<h2>Write a test</h2>
+<p>An expectation records a failure when its condition is not met.</p>
+<pre class="code" data-run>
+import Testing
+Testing.test(&quot;addition&quot;) {
+    Testing.expectEqual(2 + 3, 5)
+}
+Testing.run()
+</pre>
+<pre class="output">
+✔ addition
+1 tests, 1 passed, 0 failed, 0 skipped
+</pre>
+
+<h2>Organize tests into a suite</h2>
+<p>A suite groups test names; its body declares tests immediately.</p>
+<pre class="code" data-run>
+import Testing
+Testing.suite(&quot;supplies&quot;) {
+    Testing.test(&quot;count&quot;) {
+        let supplies = [&quot;lamp&quot;, &quot;rope&quot;]
+        Testing.expectEqual(#supplies, 2)
+    }
+}
+let result = Testing.run(nil, [quiet: true])
+print(result.passed, result.failed)
+</pre>
+<pre class="output">
+1	0
+</pre>
+
+<h2>Check an error</h2>
+<p><code>expectThrows</code> can verify that an error message contains text.</p>
+<pre class="code" data-run>
+import Testing
+Testing.test(&quot;rejects invalid input&quot;) {
+    Testing.expectThrows({ error(&quot;invalid input&quot;, 0) }, &quot;invalid&quot;)
+}
+let result = Testing.run(nil, [quiet: true])
+print(result.passed, result.failed)
+</pre>
+<pre class="output">
+1	0
+</pre>
+
+<h2>Fixtures and async tests</h2><p>Use <code>beforeEach</code> and <code>afterEach</code> for setup and cleanup, <code>skip</code> to skip a test, and <code>benchmark</code> to declare a benchmark. A test body can suspend when <code>Testing.run</code> is called from a task; <code>tork test</code> drives the scheduler.</p>
+<h2>API reference</h2>
+<p>The following tables list the public members and their behavior.</p>
+<h2>Declaring tests</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>test(name, body)</code></td><td>declares a test</td></tr>
+<tr><td><code>suite(name, body)</code></td><td>declares a group; <code>body</code> runs at once and declares its tests and fixtures</td></tr>
+<tr><td><code>beforeEach(body)</code>, <code>afterEach(body)</code></td><td>run around every test of the current suite and its inner suites, outer first for <code>beforeEach</code> and last for <code>afterEach</code>; <code>afterEach</code> runs even when the test fails</td></tr>
+<tr><td><code>benchmark(name, body, iterations)</code></td><td>declares a benchmark: <code>body</code> runs <code>iterations</code> times (default: as many as fit in 0.2 s, at least 1) per sample, and the report gives the median time of 5 samples per iteration and, when the host counts allocations (<code>tork_testing_setcounter</code>), the bytes allocated per iteration, from one more untimed batch</td></tr>
+</tbody></table></div>
+<p>Names declared at the top of a file are in an unnamed root suite. A test&#x27;s full name joins its suites&#x27; names and its own with <code> / </code>. Each test keeps the line of its <code>test(...)</code> call.</p>
+<h2>Expectations</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>expect(condition, message)</code></td><td>records a failure when <code>condition</code> is false or nil; returns the condition as a boolean</td></tr>
+<tr><td><code>expectEqual(actual, expected, message)</code></td><td>records a failure unless the values are equal: <code>==</code>, or two tables with the same metatable whose keys and values are equal by the same rule (cycles compare by identity)</td></tr>
+<tr><td><code>expectThrows(body, matching)</code></td><td>calls <code>body</code> and records a failure if it does not throw; <code>matching</code> (optional) is a type table the error must be (<code>is</code>) or a string its message must contain; returns the error</td></tr>
+<tr><td><code>fail(message)</code></td><td>records a failure and ends the test</td></tr>
+<tr><td><code>skip(reason)</code></td><td>ends the test and reports it skipped</td></tr>
+</tbody></table></div>
+<p>A failure message names the test, the expectation&#x27;s file and line, and for <code>expectEqual</code> both values. A test that throws fails with the error. A failed expectation does not end the test (as Swift Testing&#x27;s <code>#expect</code>).</p>
+<p>A test body may suspend with <code>await</code> when <code>run</code> itself is called from a task.</p>
+<h2>Running</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Testing.run(filter, options)</code></td><td>runs every declared test (those whose full name contains <code>filter</code>, when given) and then the benchmarks, printing one line per test and a summary (nothing when <code>options.quiet</code> is true); calls <code>options.report</code> (when given) with <code>{name, line, status, seconds, message}</code> after each test, <code>status</code> being <code>&quot;passed&quot;</code>, <code>&quot;failed&quot;</code> or <code>&quot;skipped&quot;</code> and <code>message</code> the failures joined by newlines or the skip&#x27;s reason; returns <code>{passed, failed, skipped, failures, benchmarks}</code> where <code>failures</code> is a list of <code>{name, message}</code> and <code>benchmarks</code> a list of <code>{name, iterations, seconds, bytes}</code> (per iteration; <code>bytes</code> is nil without a host counter)</td></tr>
+<tr><td><code>Testing.list(filter)</code></td><td>the declared tests (those whose full name contains <code>filter</code>, when given) without running them, in order: a list of <code>{name, line}</code></td></tr>
+<tr><td><code>Testing.reset()</code></td><td>forgets every declaration</td></tr>
+<tr><td><code>Testing.environment(base)</code></td><td>a new table holding <code>test</code>, <code>suite</code>, <code>beforeEach</code>, <code>afterEach</code>, <code>benchmark</code>, <code>expect</code>, <code>expectEqual</code>, <code>expectThrows</code>, <code>fail</code> and <code>skip</code>, whose <code>__index</code> is <code>base</code> (default the globals). A runner loads a test file with it as the environment, so test files use the names directly</td></tr>
+</tbody></table></div>
+<p>Every function in Declaring tests and Expectations is also a member of the module (<code>Testing.test</code>). Results printed by <code>run</code> look like:</p>
+
+<h2>More examples</h2>
+<h3>Share setup between tests</h3>
+<p><code>beforeEach</code> runs before each test declared in its suite.</p>
+<pre class="code" data-run>
+import Testing
+var setups = 0
+Testing.suite(&quot;setup&quot;) {
+    Testing.beforeEach({ setups += 1 })
+    Testing.test(&quot;first&quot;) { Testing.expect(true) }
+    Testing.test(&quot;second&quot;) { Testing.expect(true) }
+}
+let result = Testing.run(nil, [quiet: true])
+print(setups, result.passed)
+</pre>
+<pre class="output">
+2	2
+</pre>
+<h3>List tests without running them</h3>
+<p><code>Testing.list</code> returns the names and source lines of declared tests.</p>
+<pre class="code" data-run>
+import Testing
+Testing.suite(&quot;inventory&quot;) {
+    Testing.test(&quot;adds an item&quot;) { }
+}
+let tests = Testing.list()
+print(tests[1].name)
+</pre>
+<pre class="output">
+inventory / adds an item
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Declarations are recorded first. <code>Testing.run</code> executes them and returns a summary; it can also filter tests or call a report handler.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="../toolchain/test.html">tork test →</a></li>
+  <li><a href="../language/catching.html">Handling errors</a></li>
+  <li><a href="logging.html">Logging</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

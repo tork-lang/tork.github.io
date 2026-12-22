@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Special types · Tork docs</title>
+<meta name="description" content="Understand Tork's Any, Unknown and Never types and checker-only type functions.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/special-types">
+<main class="wrap docs"><article class="prose">
+<h1>Special types</h1>
+<p class="lead"><code>Any</code>, <code>Unknown</code> and <code>Never</code> describe different situations for the optional type checker. Like other annotations, they are erased by the compiler and do not enforce types at runtime.</p>
+<ul>
+  <li><code>Any</code> accepts values of any type and permits unchecked operations.</li>
+  <li><code>Unknown</code> accepts any value. The checker requires narrowing for operations such as arithmetic that need a specific type.</li>
+  <li><code>Never</code> describes a value that cannot exist, such as the result of a function that never returns normally.</li>
+</ul>
+<p>Both values below can be passed to <code>print</code>, which accepts values of any type:</p>
+<pre class="code" data-run>
+let x: Any = &quot;mole&quot;
+let y: Unknown = 3
+print(x)
+print(y)
+</pre>
+<pre class="output">
+mole
+3
+</pre>
+
+<h2>Use Any</h2>
+<p><code>Any</code> is useful when a value's type is not known to the checker. Operations are still performed at runtime, where an incompatible value can raise an error. Here, <code>pcall</code> catches the failed length operation:</p>
+<pre class="code" data-run>
+func length(_ value: Any) -&gt; Double {
+    return #value
+}
+
+print(length("mole"))
+let (ok, _) = pcall({ length(42) })
+print(ok)
+</pre>
+<pre class="output">
+4
+false
+</pre>
+
+<h2>Narrow Unknown</h2>
+<p>Use a runtime test such as <code>is</code> to narrow an <code>Unknown</code> value before using it as a particular type. This function handles strings and doubles separately:</p>
+<pre class="code" data-run>
+func describe(_ value: Unknown) -&gt; String {
+    if value is String { return "text: " .. value }
+    if value is Double { return "number: " .. String(value) }
+    return "other"
+}
+
+print(describe("lamp"))
+print(describe(3))
+print(describe(true))
+</pre>
+<pre class="output">
+text: lamp
+number: 3
+other
+</pre>
+<p>Without narrowing, the checker reports <code>E1014</code> for the addition in this example:</p>
+<pre class="code" data-title="unnarrowed.tork" data-fragment>
+func increment(_ value: Unknown) -&gt; Double {
+    return value + 1
+}
+print(increment(3))
+</pre>
+<p>Running the file still prints <code>4</code>: the annotation does not enforce a type at runtime. Run <a href="../toolchain/check.html"><code>tork check</code></a> to see the diagnostic.</p>
+
+<h2>Functions that do not return</h2>
+<p>A function declared to return <code>Never</code> does not produce a normal result. This one always throws, and its caller catches the error:</p>
+<pre class="code" data-run>
+func fail(_ message: String) throws -&gt; Never {
+    throw message
+}
+
+do {
+    try fail("missing value")
+} catch {
+    print("failed:", error)
+}
+</pre>
+<pre class="output">
+failed:	missing value
+</pre>
+
+<h2>Type functions</h2>
+<p>A type function computes a type in the checker; it is not a function executed by the running program. <code>type</code> before <code>func</code> is a contextual keyword. This skeleton shows the declaration form:</p>
+<pre class="code" data-run>
+type func Example(_ t: Type) -&gt; Type {
+    // checker only
+}
+print(&quot;ready&quot;)
+</pre>
+<pre class="output">
+ready
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>Any</code>, <code>Unknown</code>, <code>Never</code></td><td>Erased annotations</td><td>No runtime cost</td></tr>
+<tr><td><code>type func</code></td><td>A checker-only type function</td><td>No runtime cost</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="lexical.html">Lexical structure →</a></li>
+  <li><a href="annotations.html">Type annotations</a></li>
+  <li><a href="../toolchain/check.html">Type checker</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

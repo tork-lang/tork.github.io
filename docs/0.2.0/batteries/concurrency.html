@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concurrency · Tork docs</title>
+<meta name="description" content="Channels, task groups, timers, and streams.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="batteries/concurrency">
+<main class="wrap docs"><article class="prose">
+<h1>Concurrency</h1>
+<p class="lead">Concurrency provides channels, task groups, timers and streams on the optional Task scheduler. Use <code>import Concurrency</code>; embedded bytecode works without the runtime compiler.</p>
+<p>Operations that wait must run inside a task. A host drives the scheduler; <code>tork run</code> does this after the main program. Tasks in one state interleave on a single thread.</p>
+
+<p>Hosts register the battery loader with <code>tork_open_concurrency</code> and link <code>libtork_concurrency.a</code>. Registration creates no global or module payload. Importing requires Base, table methods and Task. Math and Coroutine are not dependencies. See <a href="../embedding/configuration.html#link-batteries">Link batteries</a>. The module is cached per state; a failed import publishes no module and may be retried.</p>
+<h2>Send values through a channel</h2>
+<p>A channel holds up to its capacity. Closing it lets a receiver finish after the buffer is empty; a sent value cannot be <code>nil</code>.</p>
+<pre class="code" data-run>
+import Concurrency
+let channel = Concurrency.Channel(2)
+Task { () async in
+    try await channel.send(&quot;lamp&quot;)
+    try await channel.send(&quot;rope&quot;)
+    channel.close()
+}
+Task { () async in
+    while let item = await channel.receive() { print(item) }
+}
+</pre>
+<pre class="output">
+lamp
+rope
+</pre>
+
+<h2>Wait for a task group</h2>
+<p>A group starts child tasks and collects their first results in completion order.</p>
+<pre class="code" data-run>
+import Concurrency
+Task { () async in
+    let group = Concurrency.TaskGroup()
+    group.addTask({ 10 })
+    group.addTask({ 20 })
+    let results = try await group.waitForAll()
+    print(#results, results[1] + results[2])
+}
+</pre>
+<pre class="output">
+2	30
+</pre>
+
+<h2>Read a stream</h2>
+<p>An async stream buffers yielded values until they are read. Finish it to signal the end.</p>
+<pre class="code" data-run>
+import Concurrency
+let stream = Concurrency.AsyncStream({ (continuation) in
+    continuation.yield(&quot;ready&quot;)
+    continuation.finish()
+})
+Task { () async in
+    print(await stream.next())
+    print(await stream.next())
+}
+</pre>
+<pre class="output">
+ready
+nil
+</pre>
+
+
+<h2>API reference</h2>
+<p>The following tables list the public members and their behavior.</p>
+<h2>TaskGroup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Concurrency.TaskGroup()</code></td><td>an empty group</td></tr>
+<tr><td><code>g.addTask(body, ...)</code></td><td>starts <code>body(...)</code> as a child task, queued like <code>Task</code></td></tr>
+<tr><td><code>g.next() async throws</code></td><td>waits for the next child to finish, in completion order, and returns its results; rethrows its error; returns nothing when every child has been returned</td></tr>
+<tr><td><code>g.waitForAll() async throws</code></td><td>waits for every remaining child and returns a table of their first results in completion order; if one throws, cancels the others and rethrows</td></tr>
+<tr><td><code>g.cancelAll()</code></td><td>cancels every child that has not finished</td></tr>
+<tr><td><code>g.isEmpty()</code>, <code>#g</code></td><td>the children not yet returned by <code>next</code> (<code>@pure @bounded</code>)</td></tr>
+<tr><td><code>Concurrency.withTaskGroup(body) async throws</code></td><td>calls <code>body(g)</code> with a new group and returns its results; children still running when it returns are awaited, and when it throws they are cancelled and the error rethrown</td></tr>
+</tbody></table></div>
+<p>Cancelling the task that waits in <code>next</code> does not cancel the children; <code>cancelAll</code> does.</p>
+<h2>Channel</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Concurrency.Channel(capacity)</code></td><td>a bounded channel holding up to <code>capacity</code> values (non-negative finite integer; default 0)</td></tr>
+<tr><td><code>Concurrency.Channel.unbounded()</code></td><td>an unbounded channel whose buffer grows without limit</td></tr>
+<tr><td><code>ch.send(value) async throws</code></td><td>waits until the value is taken or buffered; <code>value</code> must not be nil; throws <code>ChannelError</code> when closed</td></tr>
+<tr><td><code>ch.receive() async</code></td><td>waits for a value; nil once the channel is closed and empty</td></tr>
+<tr><td><code>ch.trySend(value) throws</code></td><td>true when it was taken or buffered without waiting</td></tr>
+<tr><td><code>ch.tryReceive()</code></td><td>a value available without waiting, or nil</td></tr>
+<tr><td><code>ch.close()</code></td><td>closes it: waiting receivers get nil, waiting senders throw <code>ChannelError</code>; buffered values can still be received</td></tr>
+<tr><td><code>ch.isClosed()</code>, <code>ch.count()</code>, <code>ch.capacity()</code>, <code>#ch</code></td><td>closed status, buffered count, and capacity (<code>@pure @bounded</code>)</td></tr>
+</tbody></table></div>
+<p>Values are received in the order they were sent, and waiting tasks are served first come, first served. A loop over a channel is <code>while let x = await ch.receive() { }</code>.</p>
+<h2>Timer and AsyncStream</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Concurrency.Timer.scheduled(interval, repeats, body)</code>, <code>.after(seconds, body)</code>, <code>.every(seconds, body)</code></td><td>schedules a one-shot or repeating timer task (<code>@discardableResult @effect(Task, Clock)</code>)</td></tr>
+<tr><td><code>t.invalidate()</code>, <code>t.isValid()</code></td><td>stops it; a timer that does not repeat is invalid once fired</td></tr>
+<tr><td><code>Concurrency.AsyncStream(build)</code></td><td>calls <code>build(continuation)</code> at once; <code>continuation.yield(value)</code> buffers a value (never waits) and <code>continuation.finish()</code> ends the stream</td></tr>
+<tr><td><code>s.next() async</code></td><td>waits for the next value; nil once finished and empty</td></tr>
+</tbody></table></div>
+<h2>Cancellation</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Concurrency.checkCancellation()</code></td><td>throws a <code>CancellationError</code> when the current task is cancelled</td></tr>
+<tr><td><code>Concurrency.withTimeout(seconds, body)</code></td><td>runs <code>body()</code> in a child task and returns its results; if it has not finished after <code>seconds</code>, cancels it and throws a <code>TimeoutError</code></td></tr>
+<tr><td><code>Concurrency.TimeoutError</code></td><td>the type; instances have <code>message</code> <code>&quot;timed out after N seconds&quot;</code></td></tr>
+</tbody></table></div>
+
+<h2>More examples</h2>
+<h3>Try a channel without waiting</h3>
+<p>A buffered channel can accept and return a value without suspending the current task.</p>
+<pre class="code" data-run>
+import Concurrency
+let channel = Concurrency.Channel(1)
+print(try channel.trySend(&quot;ready&quot;))
+print(channel.tryReceive())
+channel.close()
+</pre>
+<pre class="output">
+true
+ready
+</pre>
+<h3>Read task-group results</h3>
+<p><code>next()</code> returns results in completion order.</p>
+<pre class="code" data-run>
+import Concurrency
+Task { () async in
+    let group = Concurrency.TaskGroup()
+    group.addTask({ &quot;done&quot; })
+    print(try await group.next())
+    print(group.isEmpty())
+}
+</pre>
+<pre class="output">
+done
+true
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>A waiting operation suspends its task until it can continue. Channels serve waiting tasks in arrival order; closing a channel wakes waiters.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="../library/task.html">Task scheduler →</a></li>
+  <li><a href="../language/cancellation.html">Cancellation</a></li>
+  <li><a href="testing.html">Testing</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

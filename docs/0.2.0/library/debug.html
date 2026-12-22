@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debug · Tork docs</title>
+<meta name="description" content="Stack levels, source lines, and a traceback.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/debug">
+<main class="wrap docs"><article class="prose">
+<h1>Debug</h1>
+<p class="lead">The <code>Debug</code> library inspects functions and call frames and builds stack tracebacks. The debugger and embedding hosts configure hooks through the C API.</p>
+<pre class="code" data-run>
+func f() {
+    let (_, line) = Debug.info(1, &quot;sl&quot;)
+    print(line)
+}
+f()
+</pre>
+<pre class="output">
+2
+</pre>
+
+<h3 class="fn" id="info">Debug.info(target, options) -&gt; ...</h3>
+<p>The target is a function or a call level; level 1 is the caller. Choose results with <code>s</code> for source, <code>l</code> for line, <code>n</code> for name, <code>a</code> for parameter and vararg information, and <code>f</code> for the function.</p>
+
+<h3 class="fn" id="traceback">Debug.traceback(message?, level?) -&gt; String</h3>
+<p>Returns a stack trace as a string, optionally prefixed with a message. The optional level selects the first frame to include. The <code>tork</code> debugger also provides <code>backtrace</code>.</p>
+
+<div class="callout note"><p><strong>A traceback names the file</strong>The text includes the source path of each frame, so it changes with where the program lives. <code>Debug.info</code>'s line number does not.</p></div>
+
+<h2>Examples</h2>
+<h3>Inspect a function</h3>
+<p>The <code>a</code> option returns its parameter count and whether it accepts varargs.</p>
+<pre class="code" data-run>
+func greet(_ name: String) { print(name) }
+let (parameters, hasVarargs) = Debug.info(greet, &quot;a&quot;)
+print(parameters, hasVarargs)
+</pre>
+<pre class="output">
+1	false
+</pre>
+<h3>Add context to a traceback</h3>
+<p>Tracebacks contain source locations, so their full text depends on where the program runs.</p>
+<pre class="code" data-run>
+let trace = Debug.traceback(&quot;Loading failed&quot;)
+print(trace.substring(from: 1, to: 14))
+</pre>
+<pre class="output">
+Loading failed
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>Debug.info</code> with a level</td><td>Finds the requested call frame</td><td>Work depends on the requested level</td></tr>
+<tr><td><code>Debug.traceback</code></td><td>Builds a string from call frames</td><td>The text includes source locations</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="../batteries/index.html">Batteries →</a></li>
+  <li><a href="../toolchain/debug.html">Debugger</a></li>
+  <li><a href="../language/coroutines.html">Coroutines</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

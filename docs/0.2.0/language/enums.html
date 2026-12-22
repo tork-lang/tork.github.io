@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enumerations · Tork docs</title>
+<meta name="description" content="Define Tork enums with cases, raw values, associated values and methods.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/enums">
+<main class="wrap docs"><article class="prose">
+<h1>Enumerations</h1>
+<p class="lead">An enum groups related cases under a name. Cases can be simple names, have explicit raw values, or carry associated values.</p>
+<p>This example defines directions, shapes with associated values, and keys with raw numeric values. The <code>Shape</code> method uses <code>switch</code> to handle each case:</p>
+<pre class="code" data-run>
+import Math
+enum Direction { case north, south, east, west }
+print(Direction.north)
+
+enum Shape {
+    case circle(radius: Double)
+    case rect(w: Double, h: Double)
+
+    func area() -&gt; Double {
+        switch self {
+        case .circle(let r): return Math.pi * r * r
+        case .rect(let w, let h): return w * h
+        }
+    }
+}
+let shapes = [Shape.circle(radius: 1), Shape.rect(w: 2, h: 3)]
+for s in shapes {
+    print(String(format: &quot;%.2f&quot;, s.area()))
+}
+
+enum Key: Double { case escape = 27, space = 32 }
+print(Key.escape, Key.space)
+</pre>
+<pre class="output">
+north
+3.14
+6.00
+27	32
+</pre>
+
+<h2>Implicit members</h2>
+<p>You can write a case with a leading dot when the enum name is clear from context, as with <code>.idle</code> and <code>.running</code> below. In a <code>case</code> pattern, the name is compared as a constant. When the compiler can see an expected type, it resolves the member against that type.</p>
+<pre class="code" data-run>
+enum State { case idle, running, dead }
+func set(_ s: State) { print(s) }
+set(.idle)
+let s: State = .running
+print(s)
+</pre>
+<pre class="output">
+idle
+running
+</pre>
+
+<p>Without a known expected type, an implicit simple case such as <code>.north</code> is its name as a string; an associated-value case such as <code>.circle(radius: 2)</code> is a table containing a tag and its values.</p>
+
+<h2>Match simple cases</h2>
+<p>Use <code>switch</code> to choose behavior for each case. The optional type checker can verify that a switch over a known enum covers every case:</p>
+<pre class="code" data-run>
+enum State { case idle, running, stopped }
+
+func message(_ state: State) -&gt; String {
+    switch state {
+    case .idle: return "ready"
+    case .running: return "working"
+    case .stopped: return "done"
+    }
+}
+
+print(message(.idle))
+print(message(.running))
+print(message(.stopped))
+</pre>
+<pre class="output">
+ready
+working
+done
+</pre>
+
+<h2>Bind associated values</h2>
+<p>Cases can carry different data. Bind those values in a <code>switch</code> to handle each result:</p>
+<pre class="code" data-run>
+enum Result {
+    case success(count: Double)
+    case failure(message: String)
+}
+
+func describe(_ result: Result) -&gt; String {
+    switch result {
+    case .success(let count): return "Loaded \(count) items"
+    case .failure(let message): return "Failed: \(message)"
+    }
+}
+
+print(describe(.success(count: 3)))
+print(describe(.failure(message: "not found")))
+</pre>
+<pre class="output">
+Loaded 3 items
+Failed: not found
+</pre>
+
+<h2>Methods and representation</h2>
+<p>Enums can have methods and static members. Instance methods apply to cases with associated values, which use a tagged table; simple named cases without an explicit raw value are strings, and raw-value cases use their declared values. A caseless enum of static functions can serve as a namespace; see <a href="method-calls.html">Method calls</a>.</p>
+<p>For example, group a conversion function under a name without creating an enum case:</p>
+<pre class="code" data-run>
+enum Temperature {
+    static func fahrenheit(_ celsius: Double) -&gt; Double {
+        return celsius * 9 / 5 + 32
+    }
+}
+
+print(Temperature.fahrenheit(20))
+</pre>
+<pre class="output">
+68
+</pre>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Simple case without an explicit raw value</td><td>The interned case name, folded to a string constant</td><td>Parity with a string constant</td></tr>
+<tr><td>Raw-value case</td><td>The raw value, folded to a constant</td><td>Parity</td></tr>
+<tr><td>Associated-value case</td><td>A tagged table containing the case name and values</td><td>Parity with a hand-written tagged table</td></tr>
+<tr><td><code>.north</code> in a pattern</td><td>A comparison with <code>&quot;north&quot;</code></td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="extensions.html">Extensions →</a></li>
+  <li><a href="switch.html">Switch</a></li>
+  <li><a href="method-calls.html">Method calls</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

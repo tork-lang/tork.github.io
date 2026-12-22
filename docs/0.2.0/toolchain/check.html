@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type checker · Tork docs</title>
+<meta name="description" content="Check, explain and verify edits in one gradual mode. Annotations are still erased at run time.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="toolchain/check">
+<main class="wrap docs"><article class="prose">
+<h1>Type checker</h1>
+<p class="lead">Use <code>tork check</code> to analyze types, effects and configured lint findings without running or changing the program. It can also explain findings and check proposed edits in memory.</p>
+
+<h2 id="check">Checking files</h2>
+<p>Each finding prints its severity, its stable code and its message, then the location and the source line with the span underlined. Lines and columns start at 1; columns count UTF-16 code units, as editors do. Warnings print as <code>warn[Wnnnn]</code>. The command exits 0 when there are no findings, 1 when there is any, and 2 when the check itself fails. Without paths, it checks the current package.</p>
+<pre class="code" data-lang="tork" data-title="names.tork">func nameLength(_ names: [String: String], _ id: String) -&gt; Double {
+    let name = names[id]
+    return #name
+}
+print(nameLength(["ann": "Anna"], "ann"))</pre>
+<pre class="code" data-lang="shell">$ tork check names.tork</pre>
+<pre class="code" data-lang="text">error[E1001]: 'String?' may be nil: unwrap it before '#'
+  --&gt; names.tork:3:12
+  |
+3 |     return #name
+  |            ^
+
+Checked 1 file: 1 error, 0 warnings.</pre>
+
+<h2 id="explain">Explaining a location</h2>
+<p><code>--explain file:line:column</code> shows a value's type, the finding there, why the checker believes it, and what it assumed. For a nil finding on a <code>String?</code>, <code>Double?</code>, <code>Int?</code> or <code>Bool?</code> value it can offer a default. It offers that default only after checking the edited file in memory, and it states when the change is right.</p>
+<pre class="code" data-lang="shell">$ tork check --explain names.tork:3:12</pre>
+<pre class="code" data-lang="text">names.tork:3:13: name has type String?.
+Finding: error[E1001]: 'String?' may be nil: unwrap it before '#'
+Why: names[id] may return nil for a missing key (names.tork:2:16).
+Assumes: names satisfies its declared type [String: String].
+Possible repairs: Provide a default for nil, for example with ??. Make the receiving declaration or result optional. Unwrap it with if let or guard let and handle nil explicitly, for example by raising an error.
+Possible change: use "" when name is nil.
+  Edit: names.tork:3:13: replace with (name ?? "")
+Condition: use this change only when "" is the intended value when name is nil.
+Cost: adds a nil check where the value is used; execution timing has not been measured.
+No files changed.</pre>
+
+<h2 id="verify">Verifying edits</h2>
+<p><code>--verify</code> takes a unified diff and checks the files as they would be after it, together with the files that import them. The diff must match the current files exactly. It cannot create, delete or rename files.</p>
+<pre class="code" data-lang="text" data-title="name-fix.diff">--- a/names.tork
++++ b/names.tork
+@@ -2,3 +2,3 @@
+     let name = names[id]
+-    return #name
++    return #(name ?? "")
+ }</pre>
+<pre class="code" data-lang="shell">$ tork check --verify name-fix.diff names.tork</pre>
+<pre class="code" data-lang="text">Checked proposed edits without changing files.
+Checked 1 file: 0 errors, 0 warnings.
+Application behavior, runtime performance and tests were not evaluated.</pre>
+<p>No findings is not the same as correct behavior. The diff is never applied, and tests still decide whether a repair is right.</p>
+
+<h2 id="tools">JSON and sessions for tools</h2>
+<p><code>--json</code> writes one response document. <code>--stdio</code> keeps one session open and answers one JSON request per line: <code>check.request</code>, <code>explain.request</code> and <code>verify.request</code>. Explain and verify act on the snapshot of the latest check, and are rejected if a file has changed on disk since. <code>tork check --help --json</code> describes every form, and <code>tork check --schema</code> exports the JSON Schemas.</p>
+<pre class="code" data-lang="shell">$ tork check --json names.tork</pre>
+<pre class="code" data-lang="text">{"type":"check.response","data":{"snapshot":"76f-245b2d4e6fb80-1","files":[{"file":"names.tork","diagnostics":[{"code":"E1001","severity":"error","message":"'String?' may be nil: unwrap it before '#'","range":{"start":{"line":2,"character":11},"end":{"line":2,"character":12}}}]}]}}</pre>
+<p>The snapshot identifier is an example; its value changes between sessions. JSON ranges use zero-based lines and UTF-16 columns.</p>
+
+<h2 id="effects">Effects and initialization</h2>
+<p><code>async</code>, <code>throws</code> and <code>try</code> compile to nothing, but the checker uses them for functions it knows. A call of a <code>throws</code> function needs <code>try</code>. A <code>func</code> that is not <code>throws</code> must catch every error its <code>throw</code> and <code>try</code> calls raise. A known <code>async</code> function cannot be called from a function that is not <code>async</code>, or from top-level code. A <code>var</code> with a type and no value must be assigned on every path before it is read. A call statement that throws away a known result is a warning unless the function is <code>@discardableResult</code>.</p>
+<p><code>--effects=strict</code> also reports calls whose effects are unknown (<code>Any</code>, untyped function values) inside a <code>func</code> that is not <code>async</code> or not <code>throws</code>.</p>
+
+<h2 id="rules">The gradual rules</h2>
+<p>There is one mode. It is gradual:</p>
+<ul>
+  <li>An unannotated parameter, function result or <code>var</code> is <code>Any</code>. <code>let x = e</code> takes the type of <code>e</code>, with literals widened (<code>1</code> is <code>Double</code>).</li>
+  <li>Reading a dictionary <code>[K: V]</code> gives <code>V?</code>. Bind it to a local and narrow it with <code>if let</code>, <code>guard let</code> or <code>??</code>. Array indexing keeps the element type.</li>
+  <li>A table literal is open. A class, enum or an annotated table is sealed.</li>
+  <li><code>import Name</code> of a battery uses that battery's <code>types.tork</code>. A module the host registers uses the files that a package lists for it (<a href="#host-modules">below</a>); without them it is <code>Any</code>. <code>require</code> is <code>Any</code>.</li>
+  <li><code>import Module.Member</code> checks uses as accesses to that member. A selected type may also be used in an annotation.</li>
+</ul>
+<div class="callout note"><p><strong>The compiler still erases annotations</strong><code>tork run</code> does not reject a type error. <code>tork check</code> does. See <a href="../language/annotations.html">Type annotations</a>.</p></div>
+
+<h2>Handle a missing dictionary value</h2>
+<p>One possible repair for the example above is to provide a default. Choose a default that makes sense for your program:</p>
+<pre class="code" data-run data-title="names-fixed.tork">
+func nameLength(_ names: [String: String], _ id: String) -&gt; Double {
+    let name = names[id] ?? ""
+    return #name
+}
+print(nameLength(["ann": "Anna"], "ann"))
+</pre>
+<pre class="output">
+4
+</pre>
+<pre class="code" data-lang="shell">
+tork check names-fixed.tork
+</pre>
+<p>A clean check does not replace running the program and its tests.</p>
+<h2>Check the current package</h2>
+<p>From a package directory, check its manifest, sources and tests without supplying paths:</p>
+<pre class="code" data-lang="shell">
+tork check
+</pre>
+<p>To check a specific file or directory, pass its path, such as <code>tork check Sources</code>.</p>
+
+<h2 id="host-modules">Check calls of a host's module</h2>
+<p>A module that a host registers from C, such as a UI framework, has no Tork source for the checker to read. Its package ships a definition file that declares the module's API, like a C header: each function's full signature, with its labels. The checker then checks every call against it.</p>
+<pre class="code" data-lang="tork" data-title="widgets/types.tork" data-fragment>
+/// A line of text on screen.
+protocol Text {
+    var content: String
+    var width: Double
+}
+
+/// A frame's labels, which every widget takes.
+typealias Frame = (width: Double? = nil, height: Double? = nil)
+
+/// Makes a `Text` with its content.
+let Text: (String, ...Frame, font: String? = nil) -&gt; Text
+</pre>
+<ul>
+  <li><code>let Name: (...) -&gt; T</code> declares a function of the module; <code>= nil</code> marks a parameter that a call may leave out.</li>
+  <li>Labels that several functions take are declared once, as a <a href="../language/annotations.html#groups">group</a>, and pasted with <code>...Frame</code>.</li>
+  <li><code>protocol</code> and <code>typealias</code> declare types the module's users can name, such as <code>Widgets.Text</code>. <code>@discardableResult</code> can mark a protocol's methods.</li>
+  <li>Checked on its own, a definition file reports only syntax errors. A mistake in a declaration, such as a label pasted twice, is reported where a call uses it.</li>
+</ul>
+<p>The framework's <a href="packages.html#host-types"><code>Package.tork</code></a> lists the file under <code>types:</code>, and an application depends on the framework's package by its path. Then a misspelled label is an error:</p>
+<pre class="code" data-lang="tork" data-title="timer/Sources/timer/main.tork" data-fragment>
+import Widgets
+
+let clock = Widgets.Text(&quot;25:00&quot;, widht: 120)
+print(clock.content)
+</pre>
+<pre class="code" data-lang="shell">$ tork check Sources</pre>
+<pre class="code" data-lang="text">error[E1025]: argument 2 has the label 'width:', not 'widht:'
+  --&gt; Sources/timer/main.tork:3:42
+  |
+3 | let clock = Widgets.Text("25:00", widht: 120)
+  |                                          ^^^
+
+Checked 1 file: 1 error, 0 warnings.</pre>
+<p>Nothing is generated or installed: the checker and the language server read the listed files from the framework's folder. At run time the host registers the module; the definition file serves only the tools.</p>
+
+<h2 id="safety-and-contracts">Safety attributes, host effects and contracts</h2>
+<p><code>tork check</code> verifies built-in structural safety attributes (<code>@pure</code>, <code>@nothrow</code>, <code>@bounded</code>), host-declared domain effect tags (<code>effect Name</code>, <code>@effect(...)</code>, <code>@forbid(...)</code>), and decidable erased contracts (<code>@requires(...)</code>, <code>@ensures(...)</code>) across call graphs and flow branches (<code>E1175</code>&ndash;<code>E1182</code>). Under <code>--effects=strict</code>, calling an untyped <code>Any</code> callee from a <code>@pure</code>, <code>@nothrow</code>, <code>@bounded</code> or <code>@forbid(...)</code> function reports <code>E1164</code>. Contract-driven narrowings carry <code>contract</code> provenance in <code>--explain</code>.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>The checker runs as a separate analysis. <code>--explain</code> and <code>--verify</code> do their checks in memory without applying edits or running the program. To find a host module's files, it runs the nearest <code>Package.tork</code> above the checked file, and its dependencies' manifests, in the manifest's sandbox.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="editors.html">Editors and the LSP →</a></li>
+  <li><a href="../language/annotations.html">Type annotations</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

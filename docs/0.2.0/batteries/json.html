@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON · Tork docs</title>
+<meta name="description" content="Read and write JSON with Foundation.JSON: objects, arrays, null, and errors.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="batteries/json">
+<main class="wrap docs"><article class="prose">
+<h1>JSON</h1>
+<p class="lead"><code>Foundation.JSON</code> converts between JSON text and Tork values. Import it with <code>import Foundation.JSON</code>; encoding and decoding raise a <code>JSONError</code> when the input cannot be converted.</p>
+<p>JSON is part of <a href="foundation.html">Foundation</a>, alongside its collections, data types and other utilities.</p>
+
+<h2>Read a document</h2>
+<p>A JSON object decodes to a table with string keys; numbers, strings and booleans become their Tork equivalents. You can update the table and encode it again.</p>
+<pre class="code" data-run>
+import Foundation.JSON
+
+let doc = try JSON.decode("{\"name\": \"Ada\", \"tunnels\": 3}")
+print(doc.name)
+print(doc.tunnels)
+doc.tunnels = 4
+print(try JSON.encode(doc, [sortedKeys: true]))
+</pre>
+<pre class="output">
+Ada
+3
+{"name":"Ada","tunnels":4}
+</pre>
+
+<h2>Arrays and null</h2>
+<p>A JSON array becomes a table indexed from 1. An array element containing <code>null</code> becomes <code>JSON.null</code>, preserving later indexes. In an object, a <code>null</code> field is omitted; a top-level <code>null</code> decodes to <code>nil</code>.</p>
+<pre class="code" data-run>
+import Foundation.JSON
+
+let xs = try JSON.decode("[1, null, \"a\"]")
+print(#xs, xs[1], xs[3])
+print(xs[2] == JSON.null)
+print(try JSON.encode(xs))
+
+let doc = try JSON.decode("{\"a\": 1, \"b\": null}")
+print(doc.a, doc.b ?? "absent")
+
+print(try JSON.decode("null") ?? "nil")
+</pre>
+<pre class="output">
+3	1	a
+true
+[1,null,"a"]
+1	absent
+nil
+</pre>
+<p>To encode an object field as <code>null</code>, store the read-only <code>JSON.null</code> sentinel at that key.</p>
+
+<h2>Objects and arrays</h2>
+<p>A table encodes as an array when its keys are exactly <code>1...#t</code>, or when it is empty. A table with only string keys encodes as an object. Foundation arrays, dictionaries, ordered dictionaries and sets encode as their contents. Mixed key kinds, cycles, functions, <code>NaN</code> and infinities cause an error.</p>
+<p>64-bit <code>Int</code> values and whole <code>Double</code> values encode without a fractional part; other numbers use up to 17 significant digits. Strings escape quotes, backslashes and control characters, while UTF-8 bytes pass through.</p>
+<pre class="code" data-run>
+import Foundation.JSON
+
+print(try JSON.encode(4))
+print(try JSON.encode(1.5))
+print(try JSON.encode([b: 1, a: 2], [sortedKeys: true]))
+</pre>
+<pre class="output">
+4
+1.5
+{"a":2,"b":1}
+</pre>
+
+<h3 class="fn" id="encode">JSON.encode(value, options?) throws -&gt; String</h3>
+<p>Pass an options table to control the output. <code>prettyPrinted</code> indents with two spaces, and <code>sortedKeys</code> orders object keys. Both default to <code>false</code>; without <code>sortedKeys</code>, do not rely on key order.</p>
+<pre class="code" data-run>
+import Foundation.JSON
+
+let text = try JSON.encode([b: 1, a: 2], [prettyPrinted: true, sortedKeys: true])
+print(text)
+</pre>
+<pre class="output">
+{
+  "a": 2,
+  "b": 1
+}
+</pre>
+
+<h3 class="fn" id="decode">JSON.decode(text) throws -&gt; value</h3>
+<p>Parses JSON according to RFC 8259 and returns its Tork value. Invalid input or nesting deeper than 1,000 levels raises a <code>JSONError</code>.</p>
+
+<h2>Errors</h2>
+<p>Malformed text raises a <code>JSONError</code> whose <code>message</code> includes the line and column. Import <code>Foundation.JSONError</code> to catch that specific type.</p>
+<pre class="code" data-run>
+import Foundation.JSON
+import Foundation.JSONError
+
+do {
+    let _ = try JSON.decode("{")
+} catch let e as JSONError {
+    print(e.message)
+}
+</pre>
+<pre class="output">
+expected a string key at line 1, column 2
+</pre>
+
+<h2>Encode an object with a null field</h2>
+<p>Store <code>JSON.null</code> explicitly to encode an object field as null.</p>
+<pre class="code" data-run>
+import Foundation.JSON
+let profile = [name: &quot;Mole&quot;, nickname: JSON.null]
+print(try JSON.encode(profile, [sortedKeys: true]))
+</pre>
+<pre class="output">
+{&quot;name&quot;:&quot;Mole&quot;,&quot;nickname&quot;:null}
+</pre>
+<h2>Catch an encoding error</h2>
+<p>Encoding a function raises a <code>JSONError</code>.</p>
+<pre class="code" data-run>
+import Foundation.JSON
+import Foundation.JSONError
+do {
+    let _ = try JSON.encode({ print(&quot;hello&quot;) })
+} catch let problem as JSONError {
+    print(&quot;Could not encode:&quot;, problem.message)
+}
+</pre>
+<pre class="output">
+Could not encode:	cannot encode a function
+</pre>
+
+<h2>More examples</h2>
+<h3>Encode a list of objects</h3>
+<p>Arrays of tables become JSON arrays of objects. Sort keys when stable object-key order matters.</p>
+<pre class="code" data-run>
+import Foundation.JSON
+let items = [[name: &quot;lamp&quot;], [name: &quot;rope&quot;]]
+print(try JSON.encode(items, [sortedKeys: true]))
+</pre>
+<pre class="output">
+[{&quot;name&quot;:&quot;lamp&quot;},{&quot;name&quot;:&quot;rope&quot;}]
+</pre>
+<h3>Decode a nested array</h3>
+<p>Read nested values using ordinary table indexing.</p>
+<pre class="code" data-run>
+import Foundation.JSON
+let settings = try JSON.decode(&quot;{\&quot;levels\&quot;: [2, 4, 6]}&quot;)
+print(settings.levels[2], #settings.levels)
+</pre>
+<pre class="output">
+4	3
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>JSON.encode</code> and <code>JSON.decode</code></td><td>Use Foundation's JSON implementation</td><td>Work depends on the input size and structure</td></tr>
+<tr><td>Decoded object or array</td><td>Becomes an ordinary table</td><td>Nested objects and arrays become tables too</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="foundation.html">Foundation</a></li>
+  <li><a href="../language/dictionaries.html">Dictionaries</a></li>
+  <li><a href="../language/catching.html">Handling errors</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

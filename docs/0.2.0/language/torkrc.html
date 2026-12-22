@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>.torkrc · Tork docs</title>
+<meta name="description" content="Configure Tork path aliases, host-provided globals and lint rules with .torkrc.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/torkrc">
+<main class="wrap docs"><article class="prose">
+<h1>.torkrc</h1>
+<p class="lead">Use a <code>.torkrc</code> JSON file to configure path aliases, known globals and lint rules for a directory and its descendants.</p>
+<p>Configuration is merged with <code>.torkrc</code> files in parent directories. For lint rules, the nearest setting wins.</p>
+<h2>Configuration keys</h2>
+<p>A configuration file can include any of these keys:</p>
+<pre class="code" data-lang="text" data-title=".torkrc">
+{
+    &quot;aliases&quot;: { &quot;game&quot;: &quot;./src/game&quot;, &quot;shared&quot;: &quot;../shared&quot; },
+    &quot;globals&quot;: [&quot;Game&quot;, &quot;Workspace&quot;],
+    &quot;lint&quot;: { &quot;UnusedLocal&quot;: &quot;warning&quot;, &quot;ShadowedLocal&quot;: &quot;off&quot; }
+}
+</pre>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>aliases</code></td><td>Names for paths used with <code>import</code> and <code>require</code>.</td></tr>
+<tr><td><code>globals</code></td><td>Additional names the type checker and linter treat as defined.</td></tr>
+<tr><td><code>lint</code></td><td>Per-rule lint settings; see <a href="../toolchain/lint.html">tork lint</a>.</td></tr>
+</tbody></table></div>
+
+<h2>Create a path alias</h2>
+<p>For a project with a <code>shared/</code> directory, save this <code>.torkrc</code> in the project directory:</p>
+<pre class="code" data-lang="text" data-title=".torkrc">
+{
+    "aliases": { "shared": "./shared" }
+}
+</pre>
+<p>Save this module as <code>shared/message.tork</code>:</p>
+<pre class="code" data-title="shared/message.tork" data-fragment>
+public let text = "Hello from shared"
+</pre>
+<p>Then use the alias from <code>main.tork</code> in the project directory:</p>
+<pre class="code" data-title="main.tork" data-fragment>
+import "@shared/message" as Message
+
+print(Message.text)
+</pre>
+<pre class="code" data-lang="shell">
+tork run main.tork
+</pre>
+<pre class="output">
+Hello from shared
+</pre>
+
+<h2>Declare a host-provided global</h2>
+<p>If an embedding host provides a global named <code>Game</code>, list it so the checker and linter recognize the name:</p>
+<pre class="code" data-lang="text" data-title=".torkrc">
+{
+    "globals": ["Game"]
+}
+</pre>
+<pre class="code" data-title="script.tork" data-fragment>
+print(Game.score)
+</pre>
+<p>This setting does not create <code>Game</code> at runtime. The host must provide it before running the script.</p>
+
+<h2>Configure a lint rule</h2>
+<p>To turn off the <code>UnusedLocal</code> rule for a directory and its descendants, add this setting to that directory's <code>.torkrc</code>:</p>
+<pre class="code" data-lang="text" data-title=".torkrc">
+{
+    "lint": { "UnusedLocal": "off" }
+}
+</pre>
+<p>For example, <code>tork lint example.tork</code> will not report the unused local in this file:</p>
+<pre class="code" data-title="example.tork" data-fragment>
+func demo() {
+    let unused = 1
+    print("ready")
+}
+
+demo()
+</pre>
+<p>See <a href="../toolchain/lint.html">Linter</a> for rule names and available settings. There is no checking-mode key, and comments cannot change these settings.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>.torkrc</code></td><td>Configuration read by tools that load the file, not a runtime table</td><td>No runtime table allocation</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="annotations.html">Type annotations →</a></li>
+  <li><a href="imports.html">Imports</a></li>
+  <li><a href="../toolchain/lint.html">Linter</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

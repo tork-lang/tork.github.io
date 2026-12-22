@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formatter · Tork docs</title>
+<meta name="description" content="tork fmt rewrites whitespace and leaves the tokens.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="toolchain/fmt">
+<main class="wrap docs"><article class="prose">
+<h1>Formatter</h1>
+<p class="lead">Use <code>tork fmt</code> to format source files in place, or <code>--check</code> to report files that need formatting without changing them.</p>
+<p>If a file cannot be parsed, the formatter reports the error and leaves that file unchanged.</p>
+<pre class="code" data-lang="shell" data-title="shell">
+tork fmt
+tork fmt --check src
+</pre>
+
+<ul>
+  <li>With no paths, in a package, it formats <code>Package.tork</code> and every <code>.tork</code> file under <code>Sources/</code>, <code>Tests/</code> and <code>Benchmarks/</code>.</li>
+  <li><code>-</code> reads standard input and writes the result to standard output.</li>
+  <li><code>--check</code> writes nothing. It prints each file that is not formatted and exits 1 when there is one.</li>
+  <li>The nearest <code>.torkrc</code> <code>format</code> key sets <code>indent</code> (spaces, default 4) and <code>tabs</code> (default false).</li>
+</ul>
+<p>The formatter removes trailing whitespace and reduces runs of blank lines to one. Indentation follows open brackets, while <code>case</code> lines align with their <code>switch</code>. It also normalizes spacing around assignments, comparisons, logical operators and arithmetic operators.</p>
+<h2>Format standard input</h2>
+<p>Pass <code>-</code> to read from standard input and write the formatted source to standard output:</p>
+<pre class="code" data-lang="shell">
+printf 'let x=1+2\nprint(x)\n' | tork fmt -
+</pre>
+<pre class="output">
+let x = 1 + 2
+print(x)
+</pre>
+<h2>Check a project without rewriting it</h2>
+<pre class="code" data-lang="shell">
+tork fmt --check Sources Tests
+</pre>
+<p>The command exits 1 if a selected file needs formatting. Run <code>tork fmt Sources Tests</code> to apply formatting.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>The formatter uses the compiler’s lexer and parser, then rewrites whitespace between tokens. It does not change the tokens.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="lint.html">Linter →</a></li>
+  <li><a href="../language/torkrc.html">.torkrc</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

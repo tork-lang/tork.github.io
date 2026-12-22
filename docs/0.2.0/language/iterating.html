@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iterating · Tork docs</title>
+<meta name="description" content="Use for-in to iterate over arrays, table entries, ranges and strides in Tork.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/iterating">
+<main class="wrap docs"><article class="prose">
+<h1>Iterating</h1>
+<p class="lead">Use <code>for</code>-<code>in</code> to visit array values, table entries or a sequence of numbers. You can also access an array's index alongside each value.</p>
+<h2>Arrays</h2>
+<p>For a plain table, <code>for x in xs</code> visits the array part in order. Use <code>xs.enumerated()</code> in the loop header to bind each 1-based index and its value:</p>
+<pre class="code" data-run>
+for x in [&quot;pick&quot;, &quot;lamp&quot;] {
+    print(x)
+}
+for (i, x) in [&quot;a&quot;, &quot;b&quot;].enumerated() {
+    print(i, x)
+}
+</pre>
+<pre class="output">
+pick
+lamp
+1	a
+2	b
+</pre>
+
+<h2>Ranges and strides</h2>
+<p><code>a...b</code> includes both endpoints; <code>a..&lt;b</code> stops before <code>b</code>. Use <code>stride(from:to:by:)</code> for a different step size, including a negative one. Its <code>to</code> bound is exclusive.</p>
+<p>Ranges are not standalone values; use them in a <code>for</code> header or a <code>case</code> pattern. Use <code>enumerated()</code> in a <code>for</code> header. The compiler recognizes <code>stride</code> as a numeric loop when the name has not been shadowed. Use <code>_</code> as the loop variable when you don't need its value.</p>
+<pre class="code" data-run>
+for i in 1...3 { print(i) }
+for i in 0..&lt;3 { print(&quot;ex&quot;, i) }
+for i in stride(from: 10, to: 0, by: -2) { print(i) }
+</pre>
+<pre class="output">
+1
+2
+3
+ex	0
+ex	1
+ex	2
+10
+8
+6
+4
+2
+</pre>
+
+<h2>Keys and values</h2>
+<p>Use <code>for (key, value) in t</code> to visit a table's entries. This uses general iteration, which also supports custom iterators supplied through <a href="subscripts.html"><code>makeIterator</code></a>. You can use <code>pairs</code> as well.</p>
+<p>The order of hash keys is not guaranteed, so don't rely on the order in which dictionary entries appear.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>for i in a...b</code> and <code>a..&lt;b</code></td><td>A numeric loop; <code>..&lt;</code> uses an exclusive bound</td><td>Parity with a counted <code>while</code>, or faster</td></tr>
+<tr><td>Unshadowed <code>stride(from:to:by:)</code></td><td>A numeric loop with a step</td><td>Parity</td></tr>
+<tr><td><code>for x in xs</code></td><td>Array-part iteration when <code>xs</code> is a table without <code>__iter</code></td><td>Parity with Lua's <code>ipairs</code></td></tr>
+<tr><td><code>.enumerated()</code> in a loop header</td><td>Array-part iteration that also exposes the index; no separate value is allocated</td><td>Parity</td></tr>
+<tr><td><code>for (k, v) in t</code></td><td>General iteration, honoring <code>__iter</code></td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="conditionals.html">Conditionals →</a></li>
+  <li><a href="loops.html">Loops</a></li>
+  <li><a href="arrays.html">Arrays</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

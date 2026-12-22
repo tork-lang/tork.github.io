@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules · Tork docs</title>
+<meta name="description" content="Organize Tork code into modules, export declarations and import them from other files.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/modules">
+<main class="wrap docs"><article class="prose">
+<h1>Modules</h1>
+<p class="lead">Each <code>.tork</code> file is a module. Top-level declarations belong to that module; mark declarations <code>public</code> to make them available to other files.</p>
+<h2>Export and import declarations</h2>
+<p>Save these two files in the same directory. The first module exports a constant, a function and a class. Its helper function remains local to the file:</p>
+<pre class="code" data-title="geometry.tork" data-fragment>
+func multiply(_ a: Double, _ b: Double) -&gt; Double { a * b }
+
+public let gravity = -9.8
+public func area(_ w: Double, _ h: Double) -&gt; Double { multiply(w, h) }
+public class Body { var mass = 1.0 }
+</pre>
+
+<p>The second file imports the module using a relative path and accesses its public names through <code>Geometry</code>:</p>
+<pre class="code" data-title="main.tork" data-fragment>
+import &quot;./geometry&quot; as Geometry
+
+print(Geometry.area(2, 3))
+print(Geometry.gravity)
+</pre>
+
+<p>From that directory, run the entry file:</p>
+<pre class="code" data-lang="shell">
+tork run main.tork
+</pre>
+<pre class="output">
+6
+-9.8
+</pre>
+<p>The module collects its <code>public</code> declarations into an export table when it finishes loading. Names without <code>public</code> remain module-local. <code>public</code> applies to module-level declarations; <code>private</code> can also be used on type members. See <a href="classes.html#private-members">Private members</a>.</p>
+
+<h2>Return a module value</h2>
+<p>Instead of declaring public names, a module can return a value. For example, save this configuration table in <code>config.tork</code>:</p>
+<pre class="code" data-title="config.tork" data-fragment>
+return [greeting: "Hello", retries: 3]
+</pre>
+<p>Import the returned value from another file in the same directory:</p>
+<pre class="code" data-title="app.tork" data-fragment>
+import "./config" as Config
+
+print(Config.greeting, Config.retries)
+</pre>
+<pre class="code" data-lang="shell">
+tork run app.tork
+</pre>
+<pre class="output">
+Hello	3
+</pre>
+<p>A module cannot both declare <code>public</code> names and return a value.</p>
+
+<h2>Import a member</h2>
+<p>A selective import makes a member of a registered module available by its own name. Here, <code>JSON</code> is shorthand for <code>Foundation.JSON</code>:</p>
+<pre class="code" data-run>
+import Foundation.JSON
+
+let data = try JSON.decode("{\"item\":\"lamp\"}")
+print(data.item)
+</pre>
+<pre class="output">
+lamp
+</pre>
+<p>For relative paths, aliases and selective-import rules, see <a href="imports.html">Imports</a>.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>public</code> declarations</td><td>An export table built when the module finishes loading</td><td>Parity with a module that builds and returns a table</td></tr>
+<tr><td>A declaration without <code>public</code></td><td>A module-local name</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="imports.html">Imports →</a></li>
+  <li><a href="torkrc.html">.torkrc</a></li>
+  <li><a href="method-calls.html">Method calls</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

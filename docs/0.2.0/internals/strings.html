@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strings · Tork docs</title>
+<meta name="description" content="Every string is interned. Equality is pointer equality.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="internals/strings">
+<main class="wrap docs"><article class="prose">
+<h1>Strings</h1>
+<p class="lead">Tork strings are immutable byte sequences. The runtime interns them, so equal strings in a state share a string object.</p>
+<p>Each string stores its byte length and hash. The hash uses a seed supplied by the host; the intern table maps equal byte sequences to the same object. Unreachable strings are removed during sweeping.</p>
+<h2>Bytes and characters</h2>
+<p>A string’s length operator counts bytes; <code>count()</code> counts UTF-8 scalars.</p>
+<pre class="code" data-lang="tork">
+let word = &quot;café&quot;
+print(#word, word.count())
+</pre>
+<pre class="output">
+5	4
+</pre>
+<div class="callout note"><p><strong>Playground support</strong>The current Playground build does not yet provide the core string <code>count()</code> method. Run this example with the Tork command.</p></div>
+<h2>Compare constructed strings</h2>
+<p>Concatenation creates a string value that can be compared with another string.</p>
+<pre class="code" data-run>
+let parts = [&quot;mo&quot;, &quot;le&quot;]
+let name = parts[1] .. parts[2]
+print(name == &quot;mole&quot;)
+</pre>
+<pre class="output">
+true
+</pre>
+<h2>Interning and equality</h2>
+<p>Within a state, string equality can compare interned object identities. Building a string still requires work to produce its bytes and find or create the interned value; the examples above show language behavior, not a measurement of that work.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>String data includes a terminating zero after its recorded bytes. The terminator is not part of the Tork string’s length.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="gc.html">Garbage collector →</a></li>
+  <li><a href="../language/strings.html">Strings</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

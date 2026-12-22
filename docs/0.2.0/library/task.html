@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task · Tork docs</title>
+<meta name="description" content="The scheduler behind async, await, and Task.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/task">
+<main class="wrap docs"><article class="prose">
+<h1>Task</h1>
+<p class="lead">The optional Task library schedules cooperative tasks on top of coroutines. Opening it defines callable <code>Task</code> and global <code>CancellationError</code>. Groups, channels, timers and streams require the Concurrency battery; <code>tork run</code> drives the scheduler after the main program.</p>
+<ul class="fn-list">
+  <li><a href="#sleep">sleep</a></li>
+  <li><a href="#create">Task</a></li>
+  <li><a href="#delay">delay</a></li>
+  <li><a href="#spawn">spawn</a></li>
+  <li><a href="#yield">yield</a></li>
+  <li><a href="#await">await</a></li>
+  <li><a href="#cancel">cancel</a></li>
+  <li><a href="#isCancelled">isCancelled</a></li>
+</ul>
+
+<pre class="code" data-run>
+Task {
+    let slept = await Task.sleep(0.02)
+    print(slept &gt; 0)
+}
+</pre>
+<pre class="output">
+true
+</pre>
+
+<h3 class="fn" id="sleep">Task.sleep(seconds) -&gt; Double</h3>
+<p>Suspends the current task for the requested time and returns the seconds actually slept.</p>
+
+<h3 class="fn" id="spawn">Task.spawn(f, ...) -&gt; task</h3>
+<p>Starts <code>f</code> immediately and runs it until it first suspends or finishes.</p>
+
+<h3 class="fn" id="create">Task(f, ...) -&gt; task</h3>
+<p>Queues <code>f(...)</code> for a later scheduler turn.</p>
+
+<h3 class="fn" id="await">Task.await(...) -&gt; ...</h3>
+<p>Reachable compiler support entry for non-call <code>await</code>. It waits for tasks in argument order and returns their results, or rethrows the first failure in that order. Use <code>await t</code> in source.</p>
+
+<h3 class="fn" id="cancel">t.cancel()</h3>
+<p>Marks the task for cancellation. A running task notices when it next suspends or checks <code>Task.isCancelled()</code>; waiters receive a <code>CancellationError</code> when it is cancelled.</p>
+
+<h3 class="fn" id="delay">Task.delay(seconds, function, ...) -&gt; task</h3>
+<p>Schedules a function to run after a delay and returns its task handle.</p>
+<h3 class="fn" id="yield">Task.yield()</h3>
+<p>Suspends the current task and places it at the back of the ready queue.</p>
+<h3 class="fn" id="isCancelled">Task.isCancelled() -&gt; Bool</h3>
+<p>Returns whether the current task has been marked for cancellation.</p>
+
+<p>The host drives the scheduler with <code>tk_taskstep(L, now, budget)</code>. An operation that needs to suspend raises an error when called outside a task. Tasks within one state interleave on a single thread.</p>
+<h2>Examples</h2>
+<h3>Start and await work</h3>
+<p>A task can await another task and use its result.</p>
+<pre class="code" data-run>
+let answer = Task { 42 }
+Task {
+    let value = await answer
+    print(&quot;Answer:&quot;, value)
+}
+</pre>
+<pre class="output">
+Answer:	42
+</pre>
+<h3>Schedule a later turn</h3>
+<p><code>spawn</code> starts immediately, while <code>Task</code> queues work.</p>
+<pre class="code" data-run>
+Task({ print(&quot;later&quot;) })
+Task.spawn({ print(&quot;now&quot;) })
+print(&quot;main&quot;)
+</pre>
+<pre class="output">
+now
+main
+later
+</pre>
+<h3>Cancel queued work</h3>
+<p>Cancel a task before it starts to prevent its body from running.</p>
+<pre class="code" data-run>
+let work = Task { print(&quot;not reached&quot;) }
+work.cancel()
+print(&quot;cancelled&quot;)
+</pre>
+<pre class="output">
+cancelled
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>Task { }</code></td><td>Creates a coroutine and a task record</td><td>Queued for the scheduler</td></tr>
+<tr><td><code>await t</code> for a finished task</td><td>Returns their results or raises a failure</td><td>Does not suspend</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="os.html">os →</a></li>
+  <li><a href="../language/tasks.html">Tasks</a></li>
+  <li><a href="../embedding/tasks.html">Driving tasks</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

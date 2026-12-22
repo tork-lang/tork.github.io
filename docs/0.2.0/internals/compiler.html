@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compiler · Tork docs</title>
+<meta name="description" content="Lexer, parser, resolver, folding, then one code-generation pass.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="internals/compiler">
+<main class="wrap docs"><article class="prose">
+<h1>Compiler</h1>
+<p class="lead">The optional compiler transforms Tork source into bytecode. A host that loads precompiled Tork bytecode can omit it.</p>
+<ol>
+  <li><strong>Lexer.</strong> One token of lookahead. Keywords are recognized from the intern flag of the compiler's own name table, so there is no separate keyword lookup.</li>
+  <li><strong>Parser.</strong> Recursive descent and precedence climbing, into one arena. The first syntax error stops compilation. Nesting is limited to 1000.</li>
+  <li><strong>Resolver.</strong> Binds locals, upvalues, implicit <code>self</code>, imports and globals. Selective imports expand through a shared module binding before calls are classified; their source bindings remain available to the checker and editor tools. An alias stores its import declaration in the local binding's metadata union and expands directly from it, without a temporary qualified-expression tree.</li>
+  <li><strong>Folding.</strong> Constant expressions, constant <code>let</code>s, enum cases and dead branches.</li>
+  <li><strong>Code generation.</strong> One pass, a linear register allocator, fused compare-and-branch, loops, <code>TOBJ</code>, builtins and jump tables.</li>
+  <li><strong>Writer.</strong> The <a href="bytecode-format.html">bytecode format</a>.</li>
+</ol>
+<p>The formatter, linter, checker and documentation generator sit in <code>libtork/src/compiler/tools/</code> and are linked into the <code>tork</code> command only.</p>
+<h2>Compile and run a file</h2>
+<p>Save this example as <code>triple.tork</code>. The type annotation is checked by tools and is not retained as a runtime type check.</p>
+<pre class="code" data-run data-title="triple.tork">
+func triple(_ value: Double) -&gt; Double {
+    return value * 3
+}
+print(triple(2))
+</pre>
+<pre class="output">
+6
+</pre>
+<h2>Inspect the output</h2>
+<p>Use the disassembler to inspect the instructions emitted for the example. Optimization can change the listing:</p>
+<pre class="code" data-lang="shell">
+tork disasm triple.tork -O 0
+tork disasm triple.tork -O 1
+</pre>
+<p>The checker is a separate tool: run <code>tork check triple.tork</code> to check the annotated source.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>The parser builds an AST in an arena that is released after compilation. The tooling can retain its own analysis; type annotations do not become runtime type checks.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="bytecode-format.html">Bytecode format →</a></li>
+  <li><a href="../toolchain/index.html">The tork command</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

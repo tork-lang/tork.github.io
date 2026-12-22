@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language &amp; Runtime · Features · Tork</title>
+<meta name="description" content="Explore Tork's Swift-inspired syntax, zero-cost compilation to register bytecode and tables, cooperative async/await, and engineering guarantees.">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../" data-nav="features" data-subnav="lang">
+<main>
+
+<section class="sec-hero">
+  <div class="wrap sec-hero-in">
+    <p class="eyebrow">Language &amp; Runtime</p>
+    <h1>Expressive like Swift.<br>Small like Lua.</h1>
+    <p class="lead">Tork pairs Swift-style classes, enums, optionals, closures, and cooperative <code>async</code>/<code>await</code> with a register-based virtual machine written from zero in pure C99. Type annotations and contracts check statically and erase cleanly at compile time.</p>
+    <div class="sec-hero-stats">
+      <div class="sec-stat">
+        <strong>251 KiB</strong>
+        <span>runtime machine code (no compiler, Apple arm64)</span>
+      </div>
+      <div class="sec-stat">
+        <strong>0 deps</strong>
+        <span>pure C99 VM, GC, compiler, and standard library</span>
+      </div>
+      <div class="sec-stat">
+        <strong>1.3×–2.6×</strong>
+        <span>faster than Lua 5.5 across core interpreter benchmarks</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec-lab-band" id="compiler-inspector">
+  <div class="wrap">
+    <div class="sec-section-head">
+      <div>
+        <p class="eyebrow">Zero-Cost Syntax Inspector</p>
+        <h2>See what Swift-style syntax compiles to.</h2>
+        <p class="muted">Every high-level construct lowers straight to plain tables, metatables, upvalues, or direct register instructions. Select a feature below to compare the source against real <code>tork disasm</code> output.</p>
+      </div>
+    </div>
+
+    <div class="feat-tabs" role="tablist" aria-label="Language construct">
+      <button type="button" class="feat-tab feat-tab-accent active" role="tab" aria-selected="true" data-lang-tab="classes">Classes</button>
+      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-lang-tab="enums">Enums</button>
+      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-lang-tab="optionals">Optionals</button>
+      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-lang-tab="closures">Closures</button>
+      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-lang-tab="async">Async / Await</button>
+    </div>
+
+    <div class="feat-summary-strip">
+      <div><strong id="lang-summary-title">Classes → Metatable Tables</strong> · <span class="muted" id="lang-summary-sub">Template object allocation + inline field caches</span></div>
+      <div>Output: <code id="lang-summary-out">75</code></div>
+    </div>
+
+    <div class="feat-split">
+      <div class="code-win">
+        <div class="code-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name" id="lang-src-file">player.tork</span>
+          <a class="run" id="lang-run-link" href="../playground.html">Run in Playground</a>
+        </div>
+        <pre><code id="lang-src-code" class="language-tork"></code></pre>
+        <div class="feat-explain-bar" id="lang-src-note"></div>
+      </div>
+
+      <div class="code-win">
+        <div class="code-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name" id="lang-bc-title">tork disasm player.tork</span>
+          <span class="sec-bar-tag">Real VM bytecode</span>
+        </div>
+        <pre class="sec-disasm-pre" id="lang-bc-code" style="max-height:360px"></pre>
+        <div class="feat-explain-bar" id="lang-bc-note"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec-section" id="explore-more">
+  <div class="wrap">
+    <div class="sec-section-head">
+      <div>
+        <p class="eyebrow">Explore the Feature Hub</p>
+        <h2>Built for games, tools, and coding agents.</h2>
+        <p class="muted">Dive into each pillar of Tork with interactive visual inspectors.</p>
+      </div>
+    </div>
+
+    <div class="feat-bat-grid">
+      <a class="feat-bat-card" href="agents.html">
+        <div class="feat-bat-top"><h3>For Coding Agents</h3><span class="feat-bat-tag">Interactive</span></div>
+        <p>Checked <code>@pure</code> / <code>@effect</code> / <code>@requires</code> contracts, <code>tork check --json</code>, explain proofs, in-memory verification, and drop-in <code>SKILL.md</code>.</p>
+        <span class="link-arrow">Explore agent tooling</span>
+      </a>
+
+      <a class="feat-bat-card" href="security.html">
+        <div class="feat-bat-top"><h3>Security &amp; Hardening</h3><span class="feat-bat-tag">Interactive</span></div>
+        <p>Inspect real bytecode as <code>--strip</code>, <code>--mangle</code>, per-build VM opcode profiles, and ChaCha20 encryption transform every byte.</p>
+        <span class="link-arrow">Open security lab</span>
+      </a>
+
+      <a class="feat-bat-card" href="embedding.html">
+        <div class="feat-bat-top"><h3>Embedding &amp; Footprint</h3><span class="feat-bat-tag">Interactive</span></div>
+        <p>Drop in <code>tork.c</code> + <code>tork.h</code>, strip unused modules to shrink your binary, and browse C host examples including the live 3D demo.</p>
+        <span class="link-arrow">Configure a C host</span>
+      </a>
+
+      <a class="feat-bat-card" href="plugins.html">
+        <div class="feat-bat-top"><h3>Plugins &amp; Tooling</h3><span class="feat-bat-tag">Ecosystem</span></div>
+        <p>VS Code extension (LSP, DAP debugger, Test Explorer, inline eval), 8 built-in batteries, and the all-in-one <code>tork</code> CLI.</p>
+        <span class="link-arrow">Browse plugins &amp; tools</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="band sec-section" id="engineering-rules">
+  <div class="wrap">
+    <div class="sec-section-head">
+      <div>
+        <p class="eyebrow">Engineering Guarantees</p>
+        <h2>Four rules that shape every commit.</h2>
+        <p class="muted">Tork is developed under a small, strict set of engineering rules written in the <a href="https://github.com/tork-lang/tork/blob/main/docs/contributing.md">contributing guide</a>.</p>
+      </div>
+    </div>
+
+    <div class="feat-rule-grid">
+      <div class="feat-rule-card">
+        <div class="rule-id">R1 · Performance</div>
+        <h3>Never slower than compared languages</h3>
+        <p>No benchmark in the suite may show Tork worse than Lua or Luau on execution time, memory, GC, compiler, or code size. Performance is built in from the start.</p>
+      </div>
+
+      <div class="feat-rule-card">
+        <div class="rule-id">R2 · Testing</div>
+        <h3>Few, useful tests</h3>
+        <p>Every test must catch a plausible, real bug. Unit suites run under AddressSanitizer and UBSan alongside conformance, fuzzing, and 21 amalgamation builds.</p>
+      </div>
+
+      <div class="feat-rule-card">
+        <div class="rule-id">R3 · Specification</div>
+        <h3>The docs come first</h3>
+        <p><code>docs/</code> describes Tork as it is built. Documentation examples are executed automatically in CI so reference code never drifts from reality.</p>
+      </div>
+
+      <div class="feat-rule-card">
+        <div class="rule-id">R4 · Clean Room</div>
+        <h3>Original pure C99 only</h3>
+        <p>Its VM, bytecode, compiler, garbage collector, and standard libraries are written from zero in portable C99 under Apache License 2.0.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script src="../js/nav.js?v=6"></script>
+<script src="../js/highlight.js"></script>
+<script src="../js/site.js?v=17"></script>
+<script src="../js/features-lang.js?v=1"></script>
+</body>
+</html>

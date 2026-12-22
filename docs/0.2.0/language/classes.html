@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes · Tork docs</title>
+<meta name="description" content="Define Tork classes with stored properties, initializers, methods and inheritance.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/classes">
+<main class="wrap docs"><article class="prose">
+<h1>Classes</h1>
+<p class="lead">A class groups stored properties and methods. It can also have static members, inherit from one parent class and define a <code>deinit</code> body.</p>
+<h2>Properties, methods and construction</h2>
+<p>This class has two stored properties, an instance method and a static method. Assigning <code>v</code> to <code>w</code> shares the same instance, so a change through <code>w</code> is visible through <code>v</code>:</p>
+<pre class="code" data-run>
+import Math
+class Vec2 {
+    var x = 0.0
+    var y = 0.0
+
+    func length() -&gt; Double { Math.sqrt(x * x + y * y) }
+    static func dot(_ a: Vec2, _ b: Vec2) -&gt; Double { a.x * b.x + a.y * b.y }
+}
+
+let v = Vec2(x: 3, y: 4)
+print(v.length())
+let w = v
+w.x = 0
+print(v.x)
+print(Vec2.dot(v, Vec2(x: 0, y: 1)))
+</pre>
+<pre class="output">
+5
+0
+4
+</pre>
+
+<h3>Properties and initializers</h3>
+<p>Declare stored properties with <code>var</code> or <code>let</code>; either can have a default value. When the full layout is known and the class has no declared or inherited <code>init</code>, Tork generates a memberwise initializer. A <code>nil</code> argument keeps a property's default.</p>
+<p>A custom <code>init</code> replaces the memberwise initializer. Both bind arguments by label, also through a value such as <code>let make = Vec2</code> or from another module, so a property or parameter with a default can be left out anywhere.</p>
+<p>The compiler enforces a stored <code>let</code> where it can see the assignment; the optional type checker checks it elsewhere. This restriction is not enforced at runtime.</p>
+<pre class="code" data-run>
+class Lamp {
+    let watts = 60.0
+    var on = false
+}
+let lamp = Lamp()
+print(lamp.watts, lamp.on)
+lamp.on = true
+print(lamp.on)
+</pre>
+<pre class="output">
+60	false
+true
+</pre>
+
+<p>Inside an instance method, you can refer to the class's properties without writing <code>self</code>. A <code>static func</code> has no <code>self</code>; a bare static member name resolves through the type.</p>
+
+<h2>Inheritance</h2>
+<p>A subclass inherits from one parent. Mark a redefined parent method with <code>override</code>, and use <code>super</code> to call the parent's implementation:</p>
+<pre class="code" data-run>
+class Tunnel {
+    var name: String
+    var length = 0.0
+
+    init(name: String) {
+        self.name = name
+    }
+
+    func extend(by meters: Double) {
+        length += meters
+    }
+
+    func describe() -&gt; String {
+        return &quot;\(name): \(length) m&quot;
+    }
+}
+
+class MainTunnel: Tunnel {
+    override func describe() -&gt; String {
+        return &quot;★ &quot; .. super.describe()
+    }
+}
+
+let t = MainTunnel(name: &quot;north&quot;)
+t.extend(by: 12)
+t.extend(by: 3.5)
+print(t.describe())
+print(t is Tunnel)
+print(t is MainTunnel)
+</pre>
+<pre class="output">
+★ north: 15.5 m
+true
+true
+</pre>
+
+<p><code>super.m(...)</code> and <code>super.init(...)</code> call the parent's function directly. The compiler checks <code>override</code> when it can see the parent in the same module; the optional type checker checks it otherwise.</p>
+<p>Each instance uses its type table as a metatable. For inherited classes, Tork reuses field templates for literal defaults and uses a helper when it needs to evaluate nonliteral defaults or handle a parent the compiler cannot see. Nonliteral defaults are evaluated once per instance.</p>
+<p>For cleanup when an instance is collected, see <a href="deinit.html">Deinitialization</a>.</p>
+
+<h2>Private members</h2>
+<p>Use <code>private</code> on a property, method, initializer or subscript to limit its use to the module that declares it. In this example, <code>increment()</code> uses both a private property and a private method:</p>
+<pre class="code" data-run>
+class Counter {
+    private var count = 0
+
+    init(start: Double) {
+        count = start
+    }
+
+    private func describe() -&gt; String {
+        return "count: \(count)"
+    }
+
+    func increment() -&gt; String {
+        count += 1
+        return describe()
+    }
+}
+
+let counter = Counter(start: 3)
+print(counter.increment())
+print(counter.increment())
+print("same file:", counter.count)
+</pre>
+<pre class="output">
+count: 4
+count: 5
+same file:	5
+</pre>
+<p>Private members are visible throughout their declaring file, not only inside the class. The final line works because it is in the same module.</p>
+
+<h3>Using a class from another module</h3>
+<p>Suppose <code>counter.tork</code> exports a class but keeps its stored count private:</p>
+<pre class="code" data-title="counter.tork" data-fragment>
+public class Counter {
+    private var count = 0
+
+    func increment() -&gt; Double {
+        count += 1
+        return count
+    }
+}
+</pre>
+<p>Another file can call <code>increment()</code>, but accessing <code>count</code> directly is reported by <code>tork check</code> when the instance's type is known:</p>
+<pre class="code" data-title="main.tork" data-fragment>
+import "./counter" as Counters
+
+let counter = Counters.Counter()
+print(counter.increment())
+print(counter.count) // tork check: E1167, private to Counter
+</pre>
+<div class="callout important"><p><strong>Privacy is checked, not enforced at runtime</strong><code>private</code> is erased. The optional type checker reports cross-module access when it knows the value's type; it cannot check an access through <code>Any</code>. Private members are also omitted from generated documentation and editor completion and hover.</p></div>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Class declaration</td><td>A type table and metatable holding the constructor and parent; the parent's metamethods are copied in</td><td>Parity with a class written as tables</td></tr>
+<tr><td><code>MainTunnel(name:)</code></td><td>Clone the field template, then run <code>init</code></td><td>Faster than the equivalent table form</td></tr>
+<tr><td>Inherited method</td><td>A chained <code>__index</code> lookup, with a call-site cache</td><td>Parity</td></tr>
+<tr><td><code>super.describe()</code></td><td>A direct call of the parent's function with <code>self</code></td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="enums.html">Enumerations →</a></li>
+  <li><a href="deinit.html">Deinitialization</a></li>
+  <li><a href="method-calls.html">Method calls</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

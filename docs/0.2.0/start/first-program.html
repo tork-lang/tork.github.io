@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first program · Tork docs</title>
+<meta name="description" content="Write your first Tork program, try the REPL, and create a package with a test.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="start/first-program">
+<main class="wrap docs"><article class="prose">
+<h1>Your first program</h1>
+<p class="lead">Write and run a Tork file, try a few expressions in the REPL, then create a package with a test.</p>
+
+<h2>A single file</h2>
+<p>Create a file called <code>hello.tork</code> and add this code:</p>
+<pre class="code" data-run data-title="hello.tork">
+let name = "world"
+print("Hello, \(name)!")
+
+for i in 1...3 {
+    print("\(i) little mole\(i == 1 ? "" : "s") digging")
+}
+</pre>
+<pre class="output">
+Hello, world!
+1 little mole digging
+2 little moles digging
+3 little moles digging
+</pre>
+<p>From the same directory, run the file:</p>
+<pre class="code" data-lang="shell">
+tork run hello.tork
+</pre>
+<p><code>let</code> declares a constant, <code>\(name)</code> inserts its value into a string, and <code>1...3</code> gives the loop an inclusive range. The conditional expression chooses the singular or plural ending.</p>
+<p><code>tork run</code> compiles and runs the file in memory. You don't need a separate compile step or a <code>main</code> function: the file's top-level code runs directly.</p>
+<div class="callout tip"><p><strong>Try it in your browser</strong>Select <strong>▶ Run</strong> on a runnable example to open it in the <a href="../../../playground.html">Playground</a>. You can edit and run the code there without installing Tork.</p></div>
+
+<h2>The REPL</h2>
+<p>Start an interactive session by running <code>tork</code> without arguments. Enter expressions to see their values; declarations remain available later in the session:</p>
+<pre class="code" data-lang="text" data-title="tork">
+&gt; let x = 21
+&gt; x * 2
+42
+&gt; &quot;tork&quot;.uppercased()
+&quot;TORK&quot;
+&gt; [1, 2, 3]
+[1, 2, 3]
+&gt; func twice(_ n: Double) -&gt; Double { n * 2 }
+&gt; twice(4)
+8
+</pre>
+<p>Values are displayed using readable Inspect representations, including display-only summaries. Enter <code>:help</code> to see the available commands, including <code>:type expr</code> and <code>:time expr</code>. Press Ctrl-D on an empty line to exit. Learn more in <a href="../toolchain/run.html">Running and the REPL</a>.</p>
+
+<h2>A package</h2>
+<p>When you want to organize code into modules and tests, create a package. The following command creates a <code>greet</code> directory with a manifest, source files and a test:</p>
+<pre class="code" data-lang="shell">
+tork new greet
+cd greet
+</pre>
+<pre class="code" data-lang="text" data-title="greet/">
+greet/
+├── Package.tork                 the manifest
+├── .torkrc                      aliases and lint settings
+├── Sources/
+│   ├── greet/main.tork          the executable
+│   └── GreetCore/greeting.tork  a library
+└── Tests/
+    └── GreetCoreTests/greeting_test.tork
+</pre>
+<p>The generated library uses <code>public</code> to make its greeting function available to other modules:</p>
+<pre class="code" data-title="Sources/GreetCore/greeting.tork">
+/// A greeting for name.
+public func greeting(_ name: String) -&gt; String {
+    return "Hello, \(name)!"
+}
+</pre>
+<p>The executable imports the library and reads command-line arguments through the <a href="../batteries/system.html">System</a> battery. If no name is provided, <code>??</code> supplies <code>"world"</code>:</p>
+<pre class="code" data-title="Sources/greet/main.tork" data-fragment>
+import System
+import GreetCore
+
+let args = System.CommandLine.arguments
+print(GreetCore.greeting(args[2] ?? "world"))
+</pre>
+<p>Run the program with and without a name, then run the package's tests:</p>
+<pre class="code" data-lang="shell">
+tork run              # Hello, world!
+tork run greet Ada    # Hello, Ada!
+tork test
+</pre>
+<pre class="output">
+Tests/GreetCoreTests/greeting_test.tork
+✔ greeting
+1 tests, 1 passed, 0 failed, 0 skipped
+1 files: 1 tests, 1 passed, 0 failed, 0 skipped
+</pre>
+<p>The generated test checks the greeting using the <a href="../batteries/testing.html">Testing</a> battery:</p>
+<pre class="code" data-title="Tests/GreetCoreTests/greeting_test.tork" data-fragment>
+import GreetCore
+
+test("greeting") {
+    expectEqual(GreetCore.greeting("Tork"), "Hello, Tork!")
+}
+</pre>
+<p>Learn more about manifests, targets and products in <a href="../toolchain/packages.html">Packages</a>.</p>
+
+<ul class="see-also">
+  <li><a href="tour.html">A tour of Tork →</a></li>
+  <li><a href="../toolchain/run.html">Running and the REPL</a></li>
+  <li><a href="../toolchain/packages.html">Packages</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

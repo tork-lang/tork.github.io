@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booleans and nil · Tork docs</title>
+<meta name="description" content="Learn how Tork handles booleans, nil, truthiness and short-circuiting operators.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/booleans-and-nil">
+<main class="wrap docs"><article class="prose">
+<h1>Booleans and nil</h1>
+<p class="lead">Tork has two boolean values, <code>true</code> and <code>false</code>. Use <code>nil</code> to represent a missing value.</p>
+<p>A condition can use any value. Only <code>nil</code> and <code>false</code> are false; all other values, including <code>0</code> and an empty string, are true:</p>
+<pre class="code" data-run>
+if &quot;&quot; { print(&quot;empty is true&quot;) }
+if 0 { print(&quot;zero is true&quot;) }
+if nil { print(&quot;nil&quot;) } else { print(&quot;nil is false&quot;) }
+if false { print(&quot;false&quot;) } else { print(&quot;false is false&quot;) }
+</pre>
+<pre class="output">
+empty is true
+zero is true
+nil is false
+false is false
+</pre>
+
+<h2>Logical operators</h2>
+<p><code>&amp;&amp;</code> and <code>||</code> short-circuit and return one of their operands, which may be a non-boolean value. <code>a &amp;&amp; b</code> returns <code>a</code> if it is false; otherwise it evaluates and returns <code>b</code>. <code>a || b</code> returns <code>a</code> if it is true; otherwise it evaluates and returns <code>b</code>. The <code>!</code> operator returns the opposite truth value as a boolean.</p>
+<pre class="code" data-run>
+let missing = nil
+print(missing || &quot;anon&quot;)
+let blank = &quot;&quot;
+let chosen = blank || &quot;anon&quot;
+print(#chosen)
+let config = [port: 80]
+print(config &amp;&amp; config.port)
+print(!false)
+</pre>
+<pre class="output">
+anon
+0
+80
+true
+</pre>
+
+<p>In this example, the empty string is true, so <code>blank || "anon"</code> keeps it. To provide a default only for <code>nil</code> while keeping <code>false</code>, use <code>??</code> instead.</p>
+<p>To inspect a value's type, use <code>type(of: nil)</code> for <code>"nil"</code> or <code>type(of: true)</code> for <code>"boolean"</code>.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>if</code></td><td>A test and a jump; any value other than <code>nil</code> or <code>false</code> takes the true branch</td><td>Parity</td></tr>
+<tr><td><code>&amp;&amp;</code> and <code>||</code></td><td>A short-circuiting test that returns one operand</td><td>Parity</td></tr>
+<tr><td><code>!</code></td><td>Logical negation</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="operators.html">Operators →</a></li>
+  <li><a href="conditionals.html">Conditionals</a></li>
+  <li><a href="optionals.html">Optionals</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

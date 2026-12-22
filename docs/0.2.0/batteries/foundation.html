@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundation · Tork docs</title>
+<meta name="description" content="Sets, deques, ordered dictionaries, data, JSON, dates, UUIDs and other everyday types.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="batteries/foundation">
+<main class="wrap docs"><article class="prose">
+<h1>Foundation</h1>
+<p class="lead">Foundation adds everyday types for collections, data, dates, JSON and more.</p>
+<p>Foundation depends on <a href="math.html">Math</a>. Importing Foundation loads and captures the canonical Math module, independent of globals, without reseeding it or consuming random draws. Foundation parts then load when first accessed. Basic string methods and raw-table algorithms are standard and need no Foundation import.</p>
+<p>Hosts that put the Foundation module table directly in the globals before calling <code>tk_sandbox</code> should first access the parts they need. Sandboxing freezes that table, so a first access to an unloaded part fails; a failed first <code>UUID</code> access also leaves subsequent lookups returning nil.</p>
+<h2>Explore Foundation</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Reference</th><th>What it covers</th></tr></thead>
+<tbody>
+<tr><td><a href="foundation-collections.html">Collections</a></td><td>Sets, deques and ordered dictionaries.</td></tr>
+<tr><td><a href="foundation-data.html">Data and dates</a></td><td>Bytes, dates, durations, UUIDs and lexical paths.</td></tr>
+<tr><td><a href="json.html">JSON</a></td><td>Encoding and decoding, null values and errors.</td></tr>
+<tr><td><a href="foundation-utilities.html">Formatters and Result</a></td><td>Formatting values and results.</td></tr>
+</tbody></table></div>
+
+<h2>Work with a collection</h2>
+<p>Use Foundation collection types for set membership, double-ended queues and insertion-ordered dictionaries. Raw arrays and dictionaries use <a href="../library/table.html">standard table methods</a>.</p>
+<pre class="code" data-run>
+import Foundation.Set
+let tools = Set(["lamp", "rope", "lamp"])
+print(tools.count(), tools.contains("rope"))
+</pre>
+<pre class="output">
+2	true
+</pre>
+
+<h2>Encode bytes</h2>
+<p><code>Data</code> holds growable byte data and can encode it as hexadecimal.</p>
+<pre class="code" data-run>
+import Foundation.Data
+let bytes = Data(&quot;Hi&quot;)
+print(bytes.count(), bytes.hexEncodedString())
+</pre>
+<pre class="output">
+2	4869
+</pre>
+
+<h2>Parse JSON</h2>
+<p><code>JSON</code> converts between JSON text and Tork values. See <a href="json.html">JSON</a> for nulls, options and errors.</p>
+<pre class="code" data-run>
+import Foundation.JSON
+let config = try JSON.decode(&quot;{\&quot;attempts\&quot;: 3}&quot;)
+print(config.attempts)
+</pre>
+<pre class="output">
+3
+</pre>
+
+<h2>Handle a result</h2>
+<p><code>Result.catching</code> turns a successful return or a thrown error into a result value.</p>
+<pre class="code" data-run>
+import Foundation.Result
+let result = Result.catching({ 21 * 2 })
+print(result.isSuccess(), try result.get())
+</pre>
+<pre class="output">
+true	42
+</pre>
+
+
+<h2>More examples</h2>
+<h3>Create a set</h3>
+<p>Sets keep only one copy of each value.</p>
+<pre class="code" data-run>
+import Foundation.Set
+let tags = Set([&quot;game&quot;, &quot;tool&quot;, &quot;game&quot;])
+print(tags.count(), tags.contains(&quot;game&quot;))
+</pre>
+<pre class="output">
+2	true
+</pre>
+<h3>Create a date</h3>
+<p>Foundation dates represent moments in UTC.</p>
+<pre class="code" data-run>
+import Foundation.Date
+let date = Date(0)
+print(date.components()!.year)
+</pre>
+<pre class="output">
+1970
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Hosts link the Math and Foundation archives and register <code>tork_open_math</code> and <code>tork_open_foundation</code> before importing Foundation. Missing or disabled Math makes the import fail. The canonical module is shared with explicit Math imports, including the default stream used by UUID generation. Foundation collection types wrap tables; importing it does not install string methods.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="json.html">JSON →</a></li>
+  <li><a href="../library/string.html">String methods</a></li>
+  <li><a href="math.html">Math</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

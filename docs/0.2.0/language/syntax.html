@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syntax · Tork docs</title>
+<meta name="description" content="Learn how Tork separates statements, continues lines, groups blocks and writes comments.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/syntax">
+<main class="wrap docs"><article class="prose">
+<h1>Syntax</h1>
+<p class="lead">Tork uses newlines or semicolons to separate statements, and braces to group blocks, closures and type bodies.</p>
+<h2>Newlines and semicolons</h2>
+<p>Usually, write one statement per line. Use a semicolon to put multiple statements on the same line.</p>
+<p>A statement continues onto the next line if the current line ends with a binary operator, a comma, <code>(</code>, <code>[</code>, <code>{</code> or <code>.</code>. It also continues if the next line starts with <code>.</code> or a binary operator other than <code>-</code> or <code>!</code>.</p>
+<pre class="code" data-run>
+let a = 1 +
+    2
+let b = 3; let c = 4
+print(a, b, c)
+</pre>
+<pre class="output">
+3	3	4
+</pre>
+
+<h2>Calls and indexes stay on one line</h2>
+<p>Put the opening <code>(</code> of a call or <code>[</code> of an index on the same line as the expression it follows. For example, <code>f(x)</code> is a call; writing <code>f</code> and <code>(x)</code> on separate lines starts two statements.</p>
+<h2>Comments</h2>
+<p>Start a line comment with <code>//</code>. Enclose a block comment in <code>/*</code> and <code>*/</code>; block comments can nest. Use <code>///</code> for documentation attached to the next declaration.</p>
+<p>Comments do not set checking modes, optimization settings or lint rules. Configure lint rules in <a href="torkrc.html"><code>.torkrc</code></a>.</p>
+<pre class="code" data-run>
+// the line below is the program
+let x = 1
+if true {
+    let y = 2   /* inner y */
+    print(y)
+}
+print(x)
+</pre>
+<pre class="output">
+2
+1
+</pre>
+
+<div class="callout note"><p><strong>Blocks create scopes</strong>A declaration in an inner block can shadow an outer name. Declaring the same name twice in one scope is an error.</p></div>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Newline or <code>;</code></td><td>Separates statements</td><td>No runtime cost</td></tr>
+<tr><td>Line continuation</td><td>Continues the statement across lines</td><td>No runtime cost</td></tr>
+<tr><td>Line and block comments</td><td>Ignored by the compiler; documentation comments are available to tooling</td><td>No runtime cost</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="variables.html">Variables and scope →</a></li>
+  <li><a href="lexical.html">Lexical structure</a></li>
+  <li><a href="operators.html">Operators</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

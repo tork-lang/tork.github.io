@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types overview · Tork docs</title>
+<meta name="description" content="Explore Tork classes, enums, extensions, protocols, type checks and method calls.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/types">
+<main class="wrap docs"><article class="prose">
+<h1>Types overview</h1>
+<p class="lead">Use classes and enums to organize data and behavior, extensions to add methods, and protocols to describe requirements for the optional type checker.</p>
+<p>At runtime, class and enum declarations use tables and metatables. The compiler uses knowledge of types declared in the same module to handle constructors, implicit <code>self</code> and static calls.</p>
+<p>This class declares a stored property and a method. Because it has no custom initializer, Tork generates a memberwise initializer:</p>
+<pre class="code" data-run>
+class Mole {
+    var name: String
+    func greet() -&gt; String { &quot;hello \(name)&quot; }
+}
+print(Mole(name: &quot;Ada&quot;).greet())
+</pre>
+<pre class="output">
+hello Ada
+</pre>
+
+<div class="cards two">
+  <a class="card" href="classes.html"><h3>Classes</h3><p>Define properties, initializers and methods, and use inheritance or <code>deinit</code>.</p></a>
+  <a class="card" href="enums.html"><h3>Enumerations</h3><p>Model alternatives with cases, raw values and associated values.</p></a>
+  <a class="card" href="extensions.html"><h3>Extensions and protocols</h3><p>Add behavior to types and describe requirements for the type checker.</p></a>
+  <a class="card" href="operator-methods.html"><h3>Operators and subscripts</h3><p>Define operators and customize indexed access with <code>subscript</code>.</p></a>
+  <a class="card" href="type-checks.html"><h3>Type checks</h3><p>Check and cast values using <code>is</code> and <code>as</code>.</p></a>
+  <a class="card" href="method-calls.html"><h3>Method calls</h3><p>Learn when a call passes a receiver as <code>self</code>.</p></a>
+</div>
+<div class="callout important"><p><strong>Class instances are references</strong>Assigning an instance to another variable does not copy it. Both variables refer to the same instance.</p></div>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Class declaration</td><td>A type table for methods and statics, used as its own <code>__index</code>, plus a constructor</td><td>Parity with the equivalent table form</td></tr>
+<tr><td>Known class construction</td><td>A field-template clone with its metatable set, followed by field stores</td><td>Faster than the equivalent <code>setMetatable</code> form</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="classes.html">Classes</a></li>
+  <li><a href="enums.html">Enumerations</a></li>
+  <li><a href="../start/from-swift.html">Coming from Swift</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

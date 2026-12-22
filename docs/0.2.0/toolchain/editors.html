@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editors and the LSP · Tork docs</title>
+<meta name="description" content="tork lsp, and the VS Code extension.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="toolchain/editors">
+<main class="wrap docs"><article class="prose">
+<h1>Editors and the LSP</h1>
+<p class="lead">The Tork VS Code extension uses <code>tork lsp</code> for language features and <code>tork debug --dap</code> for debugging.</p>
+<p>The server answers hover (the type and the <code>///</code> comment), go to definition, completion after <code>.</code> and of names in scope, signature help, references, highlights, symbols, folding, rename, formatting with the <code>.torkrc</code> settings <code>tork fmt</code> uses, inlay hints with the inferred types of bindings written without one, semantic tokens (modules, classes, enums, protocols, enum cases, functions, methods, properties, parameters, read-only <code>let</code>s), and quick fixes: prefix an unused local with <code>_</code>, delete an unused import, declare a table <code>var</code>, and the nil default that <a href="check.html#explain">tork check --explain</a> offers for <code>E1001</code>, checked in memory before it is shown. Diagnostics are syntax errors, type errors (with their evidence, such as “changed here”) and lint warnings; unused code is faded.</p>
+<p>“Tork: Fix All” applies every safe fix and formats, as <code>tork lint --fix</code> does, to the editor’s text; set <code>"editor.codeActionsOnSave": {"source.fixAll.tork": "explicit"}</code> to run it on save. “Tork: Explain”, or “Explain E1001” among a diagnostic’s quick fixes, shows what the checker knows at the cursor: the inferred and expected types, the facts with their places, the assumptions, the choices and the fixes, from the server’s <code>tork/explain</code> request.</p>
+<p>Uses of a selectively imported name resolve to its import declaration. Completion uses the selected member’s type, and the linter counts its uses. The extension includes the <code>importmember</code> and <code>importgroup</code> snippets.</p>
+<p>Official editor support lives in <a href="https://github.com/tork-lang/tork-vscode"><code>tork-lang/tork-vscode</code></a>: a grammar, snippets, a <code>.torkrc</code> schema, and a small JSON-RPC client with no package dependency. It runs <code>tork lsp</code> and <code>tork debug --dap</code>, a test explorer on <code>tork test --json</code>, and inline evaluation through <code>tork repl --json</code>. “Tork: Preview Documentation” shows a file’s <code>tork doc</code> page beside it, “Tork: Disassemble File” its <code>tork disasm</code> listing, and “Tork: New Package...” runs <code>tork new</code>; tasks run <code>tork check</code>, <code>lint</code>, <code>lint --fix</code>, <code>fmt</code>, <code>test</code>, <code>build</code> and <code>bench</code>, and in a package <code>doc</code> and <code>run</code>. Saving a <code>.torkrc</code> or <code>Package.tork</code> checks the open files again at once.</p>
+<h2>Choose a Tork command</h2>
+<p>In VS Code settings, <code>tork.path</code> can point to the command you want the extension to run. For example:</p>
+<pre class="code" data-lang="json" data-title=".vscode/settings.json">
+{
+  "tork.path": "/path/to/tork"
+}
+</pre>
+<p>Replace the path with the location of your installed command. The extension otherwise uses its bundled command when present, or <code>tork</code> on <code>PATH</code>.</p>
+<h2>Evaluate code in the editor</h2>
+<p>With a Tork file open, select an expression such as <code>2 + 3</code> and press Ctrl+Enter. The extension evaluates the selection in its REPL session and displays the result inline. Use “Tork: Restart REPL” to start a new session.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>The language server uses the same checker and linter as the command-line tools, and can analyze unsaved editor content.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="doc.html">Documentation →</a></li>
+  <li><a href="../start/install.html">Installing Tork</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

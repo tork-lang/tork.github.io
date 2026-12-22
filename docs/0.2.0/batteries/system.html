@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System · Tork docs</title>
+<meta name="description" content="Files, paths, processes, and the environment.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="batteries/system">
+<main class="wrap docs"><article class="prose">
+<h1>System</h1>
+<p class="lead">System provides access to processes, pipes, environment variables and command-line arguments when the host enables it. File system operations, <code>FileHandle</code>, and standard streams live in the <a href="io.html">IO battery</a>.</p>
+<p>The <code>tork</code> command registers the System loader; use <code>import System</code> in a program. An embedding host explicitly enables it with <code>tork_open_system</code>. System uses POSIX APIs on macOS and Linux. Lexical paths belong to Foundation and do not access the filesystem. System accepts strings without importing Foundation.</p>
+
+<h2>Inspect a path</h2>
+<p>A path can provide its last component, extension and stem.</p>
+<pre class="code" data-run>
+import Foundation
+let path = Foundation.Path(&quot;src/main.tork&quot;)
+print(path.lastComponent(), path.pathExtension(), path.stem())
+</pre>
+<pre class="output">
+main.tork	tork	main
+</pre>
+
+<h2>Read path components</h2>
+<p>Get the components of a path without accessing the filesystem.</p>
+<pre class="code" data-run>
+import Foundation
+let path = Foundation.Path(&quot;project/src/main.tork&quot;)
+let components = path.components()
+print(components.joined(separator: &quot; / &quot;))
+</pre>
+<pre class="output">
+project / src / main.tork
+</pre>
+
+<h2>Check a path</h2>
+<p>Use <code>isAbsolute()</code> to distinguish absolute paths from relative ones.</p>
+<pre class="code" data-run>
+import Foundation
+let relative = Foundation.Path(&quot;assets/logo.png&quot;)
+let absolute = Foundation.Path(&quot;/assets/logo.png&quot;)
+print(relative.isAbsolute(), absolute.isAbsolute())
+</pre>
+<pre class="output">
+false	true
+</pre>
+
+<h2>Environment and errors</h2><p><code>System.Environment</code> reads and updates process environment variables; <code>System.Process</code> and <code>System.Pipe</code> launch and communicate with child processes (using <a href="io.html"><code>IO.FileHandle</code></a> streams). System exports capability effects <code>ProcessSpawn</code>, <code>EnvRead</code>, <code>EnvWrite</code>, and <code>ProcessExit</code>. Methods documented as <code>throws</code> raise a <code>SystemError</code> on failure. The core <a href="../library/os.html"><code>OS</code> library</a> provides a clock and UTC dates, not file or process access.</p>
+<pre class="code" data-run>
+import System
+System.Environment[&quot;TORK_SITE_DEMO&quot;] = &quot;ready&quot;
+print(System.Environment[&quot;TORK_SITE_DEMO&quot;])
+System.Environment[&quot;TORK_SITE_DEMO&quot;] = nil
+</pre>
+<pre class="output">
+ready
+</pre>
+<h2>API reference</h2>
+<p>The following tables list the public members and their behavior.</p>
+<h2>Errors</h2>
+<p>Every function documented as <code>throws</code> raises a <code>SystemError</code> on failure: an instance with</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>code</code></td><td>the C <code>errno</code> value (a number)</td></tr>
+<tr><td><code>message</code></td><td>the system&#x27;s description, followed by <code>: path</code> when there is one</td></tr>
+<tr><td><code>path</code></td><td>the path involved, or nil</td></tr>
+</tbody></table></div>
+<p><code>String(e)</code> gives <code>message</code>. <code>System.SystemError</code> is the type, so <code>catch let e as System.SystemError</code> matches it.</p>
+<p>Paths are strings or caller-supplied <code>Foundation.Path</code> values. System extracts the <code>.string</code> field of table values, rejects paths, arguments and environment keys or values containing embedded NUL bytes, and does not import Foundation or export a Path type.</p>
+<h2>Process and Pipe</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Process()</code></td><td>a process to configure</td></tr>
+<tr><td><code>p.executablePath</code></td><td>the program; a name without <code>/</code> is searched in <code>PATH</code></td></tr>
+<tr><td><code>p.arguments</code></td><td>a table of strings, default empty</td></tr>
+<tr><td><code>p.environment</code></td><td>a table of strings, or nil to inherit</td></tr>
+<tr><td><code>p.currentDirectoryPath</code></td><td>the working directory, or nil to inherit</td></tr>
+<tr><td><code>p.standardInput</code>, <code>.standardOutput</code>, <code>.standardError</code></td><td>a <code>FileHandle</code>, a <code>Pipe</code>, or nil to inherit</td></tr>
+<tr><td><code>p.run() throws</code></td><td>starts it (<code>@effect(ProcessSpawn)</code>)</td></tr>
+<tr><td><code>p.waitUntilExit()</code></td><td>waits synchronously for it to end</td></tr>
+<tr><td><code>p.waitUntilExitAsync() async throws</code></td><td>waits cooperatively without blocking the task scheduler</td></tr>
+<tr><td><code>p.isRunning()</code></td><td>true until it has ended</td></tr>
+<tr><td><code>p.terminate()</code></td><td>sends <code>SIGTERM</code> (<code>@nothrow</code>)</td></tr>
+<tr><td><code>p.processIdentifier</code></td><td>the process id, after <code>run</code></td></tr>
+<tr><td><code>p.terminationStatus</code></td><td>the exit status, or the signal number, after it ended</td></tr>
+<tr><td><code>p.terminationReason</code></td><td><code>&quot;exit&quot;</code> or <code>&quot;uncaughtSignal&quot;</code>, after it ended</td></tr>
+<tr><td><code>Process.launch(path, arguments) throws</code></td><td>configures and starts a new process, returning it</td></tr>
+<tr><td><code>Process.output(path, arguments) async throws</code></td><td>runs a command asynchronously and captures <code>{ status, stdout, stderr }</code></td></tr>
+<tr><td><code>Pipe() throws</code></td><td>a pipe, with fields <code>fileHandleForReading</code> and <code>fileHandleForWriting</code></td></tr>
+</tbody></table></div>
+<p>When a <code>Pipe</code> is given to a process, the parent&#x27;s copy of the end the child uses is closed by <code>run</code>. Calling <code>run</code> on a process already started throws an error, and environment variable names containing <code>=</code> or NUL are rejected. A process that writes more than a pipe&#x27;s buffer holds blocks until the parent reads, so read before <code>waitUntilExit</code>.</p>
+<h2>Environment, arguments and exit</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>System.Environment[name]</code></td><td>the variable&#x27;s value, or nil</td></tr>
+<tr><td><code>System.Environment[name] = value</code></td><td>sets it; nil removes it</td></tr>
+<tr><td><code>System.environment()</code></td><td>a new table of every variable (<code>@effect(EnvRead)</code>)</td></tr>
+<tr><td><code>System.processIdentifier()</code></td><td>the current process&#x27;s POSIX PID (<code>@effect(EnvRead)</code>)</td></tr>
+<tr><td><code>System.CommandLine.arguments</code></td><td>the program&#x27;s arguments: <code>[1]</code> is the program (for <code>tork run</code>, the script path), as Swift&#x27;s <code>arguments[0]</code></td></tr>
+<tr><td><code>System.exit(code)</code></td><td>flushes the standard streams and ends the process with <code>code</code> (default 0; <code>@effect(ProcessExit)</code>)</td></tr>
+</tbody></table></div>
+<p>The host sets the arguments with <code>tork_system_setarguments(L, argc, argv)</code>, before or after opening.</p>
+
+<h2>More examples</h2>
+<h3>Handle paths without an extension</h3>
+<p>A hidden file or a name without an extension returns <code>nil</code>.</p>
+<pre class="code" data-run>
+import Foundation
+let hidden = Foundation.Path(&quot;.env&quot;)
+let readme = Foundation.Path(&quot;README&quot;)
+print(hidden.pathExtension(), readme.pathExtension())
+</pre>
+<pre class="output">
+nil	nil
+</pre>
+<h3>Read a parent component</h3>
+<p>Components are ordered from the beginning of the path.</p>
+<pre class="code" data-run>
+import Foundation
+let path = Foundation.Path(&quot;assets/icons/logo.png&quot;)
+let parts = path.components()
+print(parts[2], path.lastComponent())
+</pre>
+<pre class="output">
+icons	logo.png
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Path manipulation is lexical. File, process and environment operations use the system battery's native implementation and the host's permissions.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="io.html">IO →</a></li>
+  <li><a href="../library/os.html">Core os</a></li>
+  <li><a href="../embedding/sandbox.html">Sandbox</a></li>
+  <li><a href="foundation.html">Foundation</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

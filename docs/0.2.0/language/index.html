@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The language · Tork docs</title>
+<meta name="description" content="Explore Tork's language, from values and control flow to types, modules and grammar.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/index">
+<main class="wrap docs"><article class="prose">
+<h1>The language</h1>
+<p class="lead">Tork is a dynamically typed language with Swift-inspired syntax. Its core is built around tables, metatables, closures and coroutines.</p>
+<p>Values include numbers, 64-bit integers, strings, tables, functions, vectors, buffers, threads and userdata, as well as booleans and <code>nil</code>. Arrays and dictionaries are tables; functions are closures; and coroutines can suspend at any call depth.</p>
+<p>The language guides explain how constructs compile and compare their cost with writing the same behavior using core operations. <strong>Parity</strong> means the same work and allocations; <strong>faster</strong> means the instruction set does less work.</p>
+<div class="cards two">
+  <a class="card" href="syntax.html"><h3>Basics</h3><p>Start with syntax, variables, values and operators.</p></a>
+  <a class="card" href="arrays.html"><h3>Collections</h3><p>Work with arrays and dictionaries, and iterate over their contents.</p></a>
+  <a class="card" href="conditionals.html"><h3>Control flow</h3><p>Guide execution with conditionals, loops, <code>switch</code> and optionals.</p></a>
+  <a class="card" href="functions.html"><h3>Functions</h3><p>Define functions, pass arguments, return values and capture variables in closures.</p></a>
+  <a class="card" href="types.html"><h3>Types</h3><p>Organize behavior with classes, enums, extensions and protocols.</p></a>
+  <a class="card" href="throwing.html"><h3>Errors and concurrency</h3><p>Handle errors and explore tasks, coroutines and <code>async</code>/<code>await</code>.</p></a>
+  <a class="card" href="modules.html"><h3>Modules</h3><p>Share code between files with exports, imports and <code>.torkrc</code> aliases.</p></a>
+  <a class="card" href="annotations.html"><h3>Type annotations</h3><p>Describe types for the optional checker; the compiler erases annotations.</p></a>
+</div>
+<div class="callout note"><p><strong>Find your way around</strong>Follow the sidebar in order or jump to a topic. For the complete syntax reference, see the <a href="grammar.html">grammar</a>.</p></div>
+
+<p>Already know Lua, Luau or Swift? The <a href="../start/from-lua.html">Lua and Luau</a> and <a href="../start/from-swift.html">Swift</a> guides explain what's familiar and what differs.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Swift-style language constructs</td><td>Core operations such as table access, calls and branches</td><td>Parity or faster than the equivalent core form</td></tr>
+<tr><td>Type annotations</td><td>Erased by the compiler</td><td>No runtime cost</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="syntax.html">Syntax →</a></li>
+  <li><a href="../start/tour.html">A tour of Tork</a></li>
+  <li><a href="../start/from-lua.html">Coming from Lua and Luau</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

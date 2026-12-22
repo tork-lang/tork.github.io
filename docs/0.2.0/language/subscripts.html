@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscripts and iteration · Tork docs</title>
+<meta name="description" content="Customize indexed access and iteration on Tork types with subscript and makeIterator.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/subscripts">
+<main class="wrap docs"><article class="prose">
+<h1>Subscripts and iteration</h1>
+<p class="lead">Use <code>subscript</code> to customize indexed access on a type, and <code>makeIterator</code> to define how its instances are visited by a <code>for</code> loop.</p>
+<h2>Get and set values</h2>
+<p>A subscript can define <code>get</code> and <code>set</code> bodies. The key is available to both; inside <code>set</code>, <code>newValue</code> is the value being assigned. This grid stores values in a table and returns <code>0</code> for a missing key:</p>
+<pre class="code" data-run>
+class Grid {
+    var cells = [:]
+    subscript(key) {
+        get { cells[key] ?? 0 }
+        set { cells[key] = newValue }
+    }
+}
+let g = Grid()
+g[2] = 9
+print(g[2], g[3])
+</pre>
+<pre class="output">
+9	0
+</pre>
+
+<p>Assignments to a type's own stored properties remain direct stores, even when the property's current value is <code>nil</code>. The subscript setter does not intercept them.</p>
+<h2>Store feature flags</h2>
+<p>A subscript can provide a convenient interface to a backing table. This feature-flag collection stores flags by name and treats a missing flag as disabled:</p>
+<pre class="code" data-run>
+class FeatureFlags {
+    var values = [:]
+
+    subscript(name: String) {
+        get { return values[name] ?? false }
+        set { values[name] = newValue }
+    }
+}
+
+let flags = FeatureFlags()
+flags["darkMode"] = true
+print(flags["darkMode"])
+print(flags["offlineMode"])
+</pre>
+<pre class="output">
+true
+false
+</pre>
+<p>Because the getter uses <code>??</code>, an explicitly stored <code>false</code> remains <code>false</code>. Assigning <code>nil</code> to a flag removes the corresponding table entry.</p>
+<h2>Define a getter</h2>
+<p>You can provide a getter without a setter. This palette looks up a color by index and returns a fallback when it is missing:</p>
+<pre class="code" data-run>
+class Palette {
+    var colors: [String]
+
+    subscript(index: Double) {
+        get { return colors[index] ?? "unknown" }
+    }
+}
+
+let palette = Palette(colors: ["orange", "blue"])
+print(palette[1])
+print(palette[3])
+</pre>
+<pre class="output">
+orange
+unknown
+</pre>
+
+<h2>Iterate over an instance</h2>
+<p>A <code>makeIterator</code> method supplies an iterator function, its state and an initial index. In this example, <code>next</code> visits the entries in <code>items</code>:</p>
+<pre class="code" data-run>
+class Bag {
+    var items: [String]
+    func makeIterator() { return next, items, nil }
+}
+let bag = Bag(items: [&quot;pick&quot;, &quot;lamp&quot;])
+for (i, name) in bag {
+    print(i, name)
+}
+</pre>
+<pre class="output">
+1	pick
+2	lamp
+</pre>
+<p><code>for (i, name)</code> binds the first two values returned by the iterator. A loop with one variable binds only the first value; with <code>next</code>, that is the key.</p>
+
+<h2>Write a custom iterator</h2>
+<p>The iterator receives the state and the previous index. It returns the next index and can return additional values; returning <code>nil</code> as the first result ends the loop. This countdown uses the previous index to produce its next value:</p>
+<pre class="code" data-run>
+class Countdown {
+    var start: Double
+
+    func makeIterator() {
+        return { (_, previous) in
+            let next = previous - 1
+            if next &lt; 1 { return nil }
+            return next
+        }, nil, start + 1
+    }
+}
+
+for n in Countdown(start: 3) {
+    print(n)
+}
+</pre>
+<pre class="output">
+3
+2
+1
+</pre>
+<h2>Iterate over task names</h2>
+<p>A custom iterator can yield values directly instead of exposing their indexes. Each call to <code>makeIterator()</code> creates its own captured index, so a new loop starts at the beginning:</p>
+<pre class="code" data-run>
+class TaskList {
+    var items: [String]
+
+    func makeIterator() {
+        var index = 0
+        return { (_, _) in
+            index += 1
+            if index &gt; #items { return nil }
+            return items[index]
+        }, nil, nil
+    }
+}
+
+let tasks = TaskList(items: ["Check maps", "Pack supplies", "Start digging"])
+for task in tasks {
+    print(task)
+}
+</pre>
+<pre class="output">
+Check maps
+Pack supplies
+Start digging
+</pre>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>subscript</code> get and set</td><td><code>__index</code> and <code>__newindex</code> functions</td><td>Parity; applies to types that declare them</td></tr>
+<tr><td><code>makeIterator</code></td><td><code>__iter</code></td><td>Parity</td></tr>
+<tr><td>Store to the type's own field</td><td>A direct store; the setter is not called</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="deinit.html">Deinitialization →</a></li>
+  <li><a href="iterating.html">Iterating</a></li>
+  <li><a href="operator-methods.html">Operator methods</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

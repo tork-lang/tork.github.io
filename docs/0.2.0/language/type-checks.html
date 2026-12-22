@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type checks and casts · Tork docs</title>
+<meta name="description" content="Check Tork values with is and understand checker-only as casts.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/type-checks">
+<main class="wrap docs"><article class="prose">
+<h1>Type checks and casts</h1>
+<p class="lead">Use <code>is</code> to test a value's type at runtime. Use <code>as</code> to tell the optional type checker how to treat a value; it does not perform a runtime check or conversion.</p>
+<h2>Check a value with is</h2>
+<p>For built-in types, <code>is</code> checks the value's type tag. These examples test numbers, strings, booleans, <code>nil</code>, a function and a class instance:</p>
+<pre class="code" data-run>
+class Vec2 { var x = 0.0 }
+let f = { 1 }
+print(1 is Double)
+print(&quot;a&quot; is String)
+print(true is Bool)
+print(nil is Nil)
+print(f is Function)
+print(Vec2() is Vec2)
+print(1 is String)
+</pre>
+<pre class="output">
+true
+true
+true
+true
+true
+true
+false
+</pre>
+
+<p>The built-in type names are <code>Nil</code>, <code>Bool</code>, <code>Double</code>, <code>Int</code>, <code>String</code>, <code>Table</code>, <code>Function</code>, <code>Vector</code>, <code>Buffer</code>, <code>Thread</code> and <code>Userdata</code>. You can also use <code>type(of: x)</code> to obtain a type name such as <code>"number"</code> or <code>"string"</code>.</p>
+<h2>Check class inheritance</h2>
+<p>For a class instance, <code>is</code> follows the metatable chain. An instance of a subclass also matches its parent:</p>
+<pre class="code" data-run>
+class Animal { }
+class Mole: Animal { }
+class Lamp { }
+
+let mole = Mole()
+print(mole is Mole)
+print(mole is Animal)
+print(mole is Lamp)
+</pre>
+<pre class="output">
+true
+true
+false
+</pre>
+
+<h2>Match a type in switch</h2>
+<p>A <code>case is Type</code> pattern uses the same runtime test. This function chooses a label based on its argument:</p>
+<pre class="code" data-run>
+func describe(_ value: Any) -&gt; String {
+    switch value {
+    case is String: return "text"
+    case is Double: return "number"
+    default: return "something else"
+    }
+}
+
+print(describe("hello"))
+print(describe(42))
+print(describe(true))
+</pre>
+<pre class="output">
+text
+number
+something else
+</pre>
+<div class="callout important"><p><strong>Protocols are not runtime values</strong>A protocol name cannot be used in an <code>is</code> test. Protocol conformance is checked by the optional type checker; see <a href="protocols.html">Protocols</a>.</p></div>
+
+<h2>Tell the checker a type with as</h2>
+<p><code>as</code> changes how the checker treats an expression, but is erased by the compiler. It neither validates the value nor converts it. In this example, the runtime value is still a number:</p>
+<pre class="code" data-run>
+let value: Any = 42
+let label = value as String
+print(type(of: label), label)
+</pre>
+<pre class="output">
+number	42
+</pre>
+<p>Use <code>is</code> when you need a runtime test, or a conversion such as <code>String(value)</code> when you need a new value of another type.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>x is Double</code> and other built-in types</td><td>A type-tag test</td><td>Faster than <code>type(of: x) == &quot;number&quot;</code></td></tr>
+<tr><td><code>x is SomeType</code></td><td>A metatable-chain walk comparing against the type table</td><td>Parity with the equivalent hand-written loop</td></tr>
+<tr><td><code>x as T</code></td><td>Erased by the compiler</td><td>No runtime cost</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="method-calls.html">Method calls →</a></li>
+  <li><a href="classes.html">Classes</a></li>
+  <li><a href="enums.html">Enumerations</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

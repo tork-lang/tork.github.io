@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch · Tork docs</title>
+<meta name="description" content="Match values using Tork switch cases, patterns, ranges and where conditions.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/switch">
+<main class="wrap docs"><article class="prose">
+<h1>Switch</h1>
+<p class="lead">Use <code>switch</code> to choose the first case that matches a value. A matching case runs on its own; execution does not fall through to the next case.</p>
+<p>Cases can match individual values, ranges and other patterns. This example labels a depth using constants, a range and a <code>where</code> condition:</p>
+<pre class="code" data-run>
+func depthLabel(_ meters: Double) -&gt; String {
+    switch meters {
+    case 0: return &quot;surface&quot;
+    case 1...10: return &quot;shallow&quot;
+    case let m where m &gt; 100: return &quot;very deep&quot;
+    default: return &quot;deep&quot;
+    }
+}
+for m in [0, 5, 40, 250] {
+    print(m, depthLabel(m))
+}
+</pre>
+<pre class="output">
+0	surface
+5	shallow
+40	deep
+250	very deep
+</pre>
+<p>A <code>default</code> case handles values that don't match an earlier case. At runtime it is optional; without a match or a default, the switch does nothing. The optional type checker requires coverage for known finite domains such as enums, booleans and literal or nil unions.</p>
+
+<h2>Patterns</h2>
+<ul>
+  <li>Match a constant, or list alternatives separated by commas.</li>
+  <li>Match a range with <code>a...b</code> or <code>a..&lt;b</code>.</li>
+  <li>Use <code>let name</code> to bind the value, optionally adding a <code>where</code> condition.</li>
+  <li>Match an enum case and bind its associated values; see <a href="enums.html">Enumerations</a>.</li>
+  <li>Use <code>is Type</code> to match a type; see <a href="type-checks.html">Type checks</a>.</li>
+</ul>
+<pre class="code" data-run>
+func describe(_ level: Double) {
+    switch level {
+    case 0:
+        print("start")
+    case 1, 2:
+        print("first steps")
+    case 3...5:
+        print("exploring")
+    case 6..&lt;10:
+        print("almost there")
+    case let n where n &gt;= 10:
+        print("level \(n)")
+    default:
+        print("unknown level")
+    }
+}
+
+enum Item {
+    case tool(name: String)
+    case supplies(count: Double)
+}
+
+func show(_ item: Item) {
+    switch item {
+    case .tool(let name):
+        print("tool: \(name)")
+    case .supplies(let count):
+        print("supplies: \(count)")
+    }
+}
+
+func kind(_ value: Any) {
+    switch value {
+    case is String:
+        print("a string")
+    default:
+        print("another type")
+    }
+}
+
+describe(0)
+describe(2)
+describe(4)
+describe(8)
+describe(12)
+describe(-1)
+show(.tool(name: "pick"))
+show(.supplies(count: 3))
+kind("hello")
+kind(42)
+</pre>
+<pre class="output">
+start
+first steps
+exploring
+almost there
+level 12
+unknown level
+tool: pick
+supplies: 3
+a string
+another type
+</pre>
+
+<p>The example matches constants, alternatives, both range forms, a guarded binding, enum cases with associated values, and a type. Use <code>break</code> inside a case to leave the switch early.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Constant cases</td><td>A chain of comparisons and branches</td><td>Parity with <code>if</code> / <code>else if</code></td></tr>
+<tr><td>Many dense number or string cases</td><td>A jump table</td><td>Faster</td></tr>
+<tr><td>Range case</td><td>Two comparisons</td><td>Parity</td></tr>
+<tr><td>Enum case</td><td>A type test and tag comparison, followed by field reads</td><td>Parity with a hand-written tagged-table check</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="optionals.html">Optionals →</a></li>
+  <li><a href="enums.html">Enumerations</a></li>
+  <li><a href="loops.html">Loops</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

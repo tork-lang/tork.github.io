@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vector · Tork docs</title>
+<meta name="description" content="Native float3 vectors and their standard-library constructors, constants and static operations.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/vector">
+<main class="wrap docs"><article class="prose">
+<h1>Vector</h1>
+<p class="lead">Use <code>Vector</code> for three-component floating-point values, such as positions and directions. A vector is a distinct value, not a table.</p>
+<p>Vector is part of stdlib and requires no Math import. Along with construction and geometric operations, the library provides component-wise functions such as <code>abs</code>, <code>clamped</code>, <code>min</code> and <code>max</code>, plus vector constants.</p>
+<pre class="code" data-run>
+let v = Vector(3, 4, 0)
+print(Vector.magnitude(v))
+print(Vector.dot(v, Vector(0, 1, 0)))
+</pre>
+<pre class="output">
+5
+4
+</pre>
+
+<h3 class="fn" id="create">Vector(x, y, z) -&gt; Vector</h3>
+<p>Creates a vector from three floating-point components. The third component defaults to zero; x and y are required.</p>
+
+<h3 class="fn" id="dot">Vector.dot(a, b) -&gt; Double</h3>
+<p>Returns the dot product of two vectors. Use <code>cross</code> for the cross product, <code>magnitude</code> for length and <code>normalized</code> for a unit vector.</p>
+
+<h2>Vectors</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>Vector(x, y, z)</code></td><td>a native vector (<code>z</code> defaults to 0)</td></tr>
+<tr><td><code>Vector(x, y)</code></td><td>a native vector with z = 0</td></tr>
+<tr><td><code>Vector.zero</code>, <code>.one</code>, <code>.xAxis</code>, <code>.yAxis</code>, <code>.zAxis</code></td><td>constants</td></tr>
+</tbody></table></div>
+<p>Vectors keep the interpreter&#x27;s arithmetic (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>~/</code>, unary <code>-</code>, by a vector or a number), <code>==</code> and the fields <code>x</code>, <code>y</code>, <code>z</code>.</p>
+<h2>Native Vector operations</h2>
+<p>Use static operations: <code>Vector.magnitude(v)</code>, <code>Vector.magnitudeSquared(v)</code>, <code>Vector.normalized(v)</code>, <code>Vector.dot(v, w)</code>, <code>Vector.cross(v, w)</code>, <code>Vector.distance(v, w)</code>, <code>Vector.distanceSquared(v, w)</code>, <code>Vector.lerp(v, w, t)</code>, <code>Vector.angle(v, w, axis)</code>, <code>Vector.projected(v, onto)</code> and <code>Vector.reflected(v, normal)</code>. The axis argument to <code>angle</code> is optional. Zero normalization retains the core NaN behavior. Component operations include <code>abs</code>, <code>floor</code>, <code>ceil</code>, <code>min</code>, <code>max</code>, <code>sign</code> and <code>clamped</code>.</p>
+
+<h2>Examples</h2>
+<h3>Find a direction</h3>
+<p>Normalize a nonzero vector to produce a direction of length 1.</p>
+<pre class="code" data-run>
+let offset = Vector(0, 3, 0)
+let direction = Vector.normalized(offset)
+print(direction)
+print(Vector.magnitude(direction))
+</pre>
+<pre class="output">
+0, 1, 0
+1
+</pre>
+<h3>Compare two directions</h3>
+<p>The dot product is zero for perpendicular vectors.</p>
+<pre class="code" data-run>
+let right = Vector(1, 0, 0)
+let up = Vector(0, 1, 0)
+print(Vector.dot(right, up))
+print(Vector.cross(right, up))
+</pre>
+<pre class="output">
+0
+0, 0, 1
+</pre>
+
+<h2>Measure a vector</h2>
+<p>Use static Vector operations for length and direction.</p>
+<pre class="code" data-run>
+let movement = Vector(3, 4, 0)
+print(Vector.magnitude(movement), Vector.magnitudeSquared(movement))
+</pre>
+<pre class="output">
+5	25
+</pre>
+
+<h3>Measure distance</h3>
+<p>Vector methods can calculate the distance between two points.</p>
+<pre class="code" data-run>
+let start = Vector(0, 0, 0)
+let end = Vector(3, 4, 0)
+print(Vector.distance(start, end))
+</pre>
+<pre class="output">
+5
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Vector value</td><td>Three floats stored directly in the value</td><td>No separate heap allocation</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="buffer.html">Buffer →</a></li>
+  <li><a href="../batteries/math.html">Math</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

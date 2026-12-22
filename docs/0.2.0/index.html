@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction · Tork docs</title>
+<meta name="description" content="Tork is a small, fast, embeddable language with Swift's spelling. Start here.">
+<link rel="icon" type="image/png" href="../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../" data-doc="index">
+<main class="wrap docs"><article class="prose">
+<h1>Introduction</h1>
+<p class="lead">Tork is a small, fast, embeddable, dynamically typed language with the spelling of Swift. Its core, <strong>libtork</strong>, is written from zero in pure C99, so it runs inside any program that can call C.</p>
+
+<pre class="code" data-run data-title="hello.tork">
+class Mole {
+    var name: String
+    var tunnels = 0
+
+    func dig() {
+        tunnels += 1
+        print("\(name) dug tunnel #\(tunnels)")
+    }
+}
+
+let mole = Mole(name: "Ada")
+mole.dig()
+mole.dig()
+</pre>
+<pre class="output">
+Ada dug tunnel #1
+Ada dug tunnel #2
+</pre>
+
+<h2>Two ways to use Tork</h2>
+<div class="cards two">
+  <div class="card"><h3>Embedded in your app</h3><p>Add Tork to a game engine, editor or server to run scripts. Your host controls what scripts can access, including files, processes and the network.</p></div>
+  <div class="card"><h3>From the command line</h3><p>Write programs and tools in Tork, then run them with <code>tork run</code>. Use packages, tests, the debugger and the editor extension as you build.</p></div>
+</div>
+
+<h2>What makes it different</h2>
+<dl>
+  <dt>A small dynamic core</dt>
+  <dd>Tables and metatables provide data and behavior; functions are closures, and coroutines can suspend at any call depth. An incremental, generational collector manages memory.</dd>
+  <dt>Familiar syntax, no extra cost</dt>
+  <dd>Swift-style features such as classes, optionals and <code>async</code>/<code>await</code> compile to the same underlying operations you could write by hand, without extra work or allocations.</dd>
+  <dt>Built from scratch</dt>
+  <dd>Tork has its own runtime, instruction set, bytecode and file format. Its core is written in C99 using only the C standard library.</dd>
+  <dt>A sandbox your host controls</dt>
+  <dd>Scripts can access only the capabilities the host provides. The host can also set memory limits and interrupt running code.</dd>
+</dl>
+
+<h2>Security and safety</h2>
+<p>Tork treats security across three layers: isolating scripts at run time, checking capability and contract invariants before code runs, and hardening compiled bytecode you ship.</p>
+<div class="cards two">
+  <div class="card">
+    <h3>Host sandbox &amp; limits</h3>
+    <p>Scripts see only what your host registers. Freeze shared libraries with <code>tk_sandbox</code>, isolate per-script state with <code>tk_sandboxthread</code>, and enforce memory caps (<code>heap_limit</code>) and interrupts (<code>tk_requestinterrupt</code>).</p>
+    <a class="link-arrow" href="embedding/sandbox.html">Sandbox and interrupts</a>
+  </div>
+  <div class="card">
+    <h3>Static safety &amp; capability effects</h3>
+    <p>Opt in to compile-time guarantees with <code>@pure</code>, <code>@nothrow</code>, and <code>@bounded</code>, restrict host capabilities via <code>effect</code> / <code>@effect</code> / <code>@forbid</code>, and verify erased <code>@requires</code> and <code>@ensures</code> contracts in <code>tork check</code> (or assert them with <code>--check-contracts</code>).</p>
+    <a class="link-arrow" href="language/attributes-effects-contracts.html">Attributes, effects and contracts</a>
+  </div>
+  <div class="card">
+    <h3>Release bytecode hardening</h3>
+    <p>Compile ahead of time without shipping the compiler. Harden <code>.tkb</code> bundles with <code>--strip</code>, whole-program mangling (<code>--mangle</code>), per-build VM opcode profiles (<code>--profile</code>), ChaCha20 encryption at rest (<code>--encrypt</code>), and off-device <code>tork symbolicate</code> traces.</p>
+    <a class="link-arrow" href="toolchain/build.html#release-hardening">Release hardening</a>
+  </div>
+  <div class="card">
+    <h3>Pure C99 &amp; compiler separation</h3>
+    <p>The core has zero OS, filesystem, process, or network APIs built in unless you link optional batteries or register them yourself, and a bytecode-only host can omit the compiler completely (<code>TORK_NO_COMPILER</code>).</p>
+    <a class="link-arrow" href="embedding/configuration.html#build-profiles">Build configuration</a>
+  </div>
+</div>
+
+<h2>Where Tork comes from</h2>
+<p>Tork takes inspiration from two language families:</p>
+<div class="cards two">
+  <div class="card"><h3>Lua and Luau: how it works</h3><p>Tork follows <a href="https://www.lua.org">Lua</a> and <a href="https://luau.org">Luau</a> in its use of tables, metatables, closures and coroutines. It also shares familiar conventions like 1-based indexing and multiple return values.</p></div>
+  <div class="card"><h3>Swift: how it reads</h3><p>Tork borrows its spelling from <a href="https://www.swift.org">Swift</a>, from <code>let</code> and <code>var</code> to argument labels, classes, optionals and <code>async</code>/<code>await</code>.</p></div>
+</div>
+<p>Tork's runtime, compiler, bytecode and file format are its own, written from scratch without code from Lua, Luau or Swift. To see what's familiar and what's different, read <a href="start/from-lua.html">Coming from Lua and Luau</a> or <a href="start/from-swift.html">Coming from Swift</a>.</p>
+
+<h2>Explore the docs</h2>
+<p>Start with the basics or jump straight to the topic you need.</p>
+<div class="cards two">
+  <a class="card" href="start/install.html"><h3>Getting started</h3><p>Install Tork, run your first program and explore the language.</p></a>
+  <a class="card" href="language/index.html"><h3>The language</h3><p>Learn Tork's syntax and semantics, from variables and functions to concurrency.</p></a>
+  <a class="card" href="library/index.html"><h3>Standard library</h3><p>Find the built-in libraries and their functions, with examples.</p></a>
+  <a class="card" href="batteries/index.html"><h3>Batteries</h3><p>Explore Math, Concurrency, Foundation, System, Testing, Logging and Inspect.</p></a>
+  <a class="card" href="toolchain/index.html"><h3>The tork command</h3><p>Run programs, manage packages, test code and use the developer tools.</p></a>
+  <a class="card" href="embedding/index.html"><h3>Embedding</h3><p>Add Tork to a C or C++ application using the C API and a host-controlled sandbox.</p></a>
+</div>
+<p>Curious how Tork works under the hood? Explore the <a href="internals/index.html">internals</a>.</p>
+
+<div class="callout note"><p><strong>About this release</strong>Tork is built and tested on macOS (arm64, x64), Linux (x64, arm64), and Windows (x64). Prebuilt binaries and installers are available on <a href="start/install.html">Installing Tork</a> and <a href="https://github.com/tork-lang/tork/releases">GitHub Releases</a>. Before 1.0, the language, C API and bytecode format may change between versions.</p></div>
+
+<ul class="see-also">
+  <li><a href="start/install.html">Installing Tork →</a></li>
+  <li><a href="start/tour.html">A tour of Tork →</a></li>
+  <li><a href="../../playground.html">Try it in the Playground →</a></li>
+</ul>
+</article></main>
+<script src="../../js/nav.js?v=6"></script>
+<script src="../../js/highlight.js"></script>
+<script src="../../js/site.js?v=17"></script>
+</body>
+</html>

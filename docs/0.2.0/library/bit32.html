@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bit32 · Tork docs</title>
+<meta name="description" content="32-bit bitwise operations on numbers.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/bit32">
+<main class="wrap docs"><article class="prose">
+<h1>Bit32</h1>
+<p class="lead">Use <code>Bit32</code> to combine, shift and inspect the low 32 bits of numbers. Results are numbers in the range <code>0...2^32-1</code>.</p>
+<p>Use <code>bitAnd</code>, <code>bitOr</code>, <code>bitXor</code> and <code>bitNot</code> to combine bits; the library also supports shifts, rotations, field extraction, bit counts and byte swapping.</p>
+<pre class="code" data-run>
+print(Bit32.bitOr(1, 2))
+print(Bit32.bitAnd(0xF0, 0x3C))
+print(Bit32.bitXor(0xFF, 0x0F))
+print(Bit32.shiftedLeft(1, 4))
+</pre>
+<pre class="output">
+3
+48
+240
+16
+</pre>
+
+<h3 class="fn" id="bitAnd">Bit32.bitAnd(...) -&gt; Double</h3>
+<p>Combines values with bitwise AND. Use <code>bitOr</code>, <code>bitXor</code> and <code>bitNot</code> for OR, exclusive OR and complement.</p>
+
+<h3 class="fn" id="shiftedLeft">Bit32.shiftedLeft(x, by: n) -&gt; Double</h3>
+<p>Shifts the bits left by <code>n</code>. Use <code>shiftedRight</code> for a logical right shift or <code>arithmeticShiftedRight</code> to preserve the sign bit.</p>
+
+<h2>Examples</h2>
+<h3>Combine flags</h3>
+<p>Combine flags with OR and test for a flag with AND.</p>
+<pre class="code" data-run>
+let canRead = 1
+let canWrite = 2
+let permissions = Bit32.bitOr(canRead, canWrite)
+print(Bit32.bitAnd(permissions, canWrite) != 0)
+</pre>
+<pre class="output">
+true
+</pre>
+<h3>Extract a field</h3>
+<p>Bit positions start at zero; select a field with <code>bits</code>.</p>
+<pre class="code" data-run>
+let header = 0xA5
+print(Bit32.bits(of: header, at: 4, count: 4))
+</pre>
+<pre class="output">
+10
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>Bit32</code> operation</td><td>Operates on 32 bits</td><td>Returns the result as a number</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="vector.html">Vector →</a></li>
+  <li><a href="integer.html">Int</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

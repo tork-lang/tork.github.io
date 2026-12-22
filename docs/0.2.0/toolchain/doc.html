@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation · Tork docs</title>
+<meta name="description" content="tork doc turns /// comments into Markdown.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="toolchain/doc">
+<main class="wrap docs"><article class="prose">
+<h1>Documentation</h1>
+<p class="lead">Use <code>tork doc</code> to turn documentation comments and public declarations into Markdown.</p>
+<pre class="code" data-lang="text" data-title="geometry.tork">
+/// The area of a rectangle.
+public func area(_ w: Double, _ h: Double) -&gt; Double {
+    return w * h
+}
+</pre>
+
+<p>In a package, <code>tork doc</code> writes <code>.build/doc/&lt;Target&gt;.md</code> for each library target, and an <code>index.md</code>. <code>-o dir</code> chooses the folder. Given a file, it prints that file's page. A <code>///</code> run at the top of a file, followed by a blank line, opens the page.</p>
+<p>Each public declaration becomes a heading followed by its signature and comment. Members of a public type follow the type.</p>
+<h2>Generate a page for a file</h2>
+<p>With the <code>geometry.tork</code> file above, run:</p>
+<pre class="code" data-lang="shell">
+tork doc geometry.tork
+</pre>
+<p>The Markdown output includes a <code>geometry</code> heading, an <code>area</code> heading, its signature and the comment.</p>
+<h2>Document a package</h2>
+<p>From a package directory, choose an output directory for its library pages and index:</p>
+<pre class="code" data-lang="shell">
+tork doc -o generated-docs
+</pre>
+<p>Documentation comments can also include parameter, return value, error and complexity descriptions. A comment at the top of a file followed by a blank line introduces the page.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>The documentation generator reads declarations and comments without executing the source file.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="debug.html">Debugger →</a></li>
+  <li><a href="../language/syntax.html">Syntax</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

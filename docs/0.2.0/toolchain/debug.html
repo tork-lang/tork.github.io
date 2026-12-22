@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugger · Tork docs</title>
+<meta name="description" content="Breakpoints, steps, and the Debug Adapter Protocol.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="toolchain/debug">
+<main class="wrap docs"><article class="prose">
+<h1>Debugger</h1>
+<p class="lead">Use <code>tork debug file.tork</code> to step through a program, inspect values and set breakpoints. The debugger stops before the first line.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>break [file:]line</code></td><td>sets a breakpoint. <code>delete</code> removes one</td></tr>
+<tr><td><code>continue</code></td><td>runs until a breakpoint</td></tr>
+<tr><td><code>step</code> / <code>next</code> / <code>finish</code></td><td>into calls, over calls, or until this function returns</td></tr>
+<tr><td><code>backtrace</code> / <code>frame n</code></td><td>the frames, and which one <code>locals</code> reads</td></tr>
+<tr><td><code>locals</code> / <code>upvalues</code> / <code>print</code></td><td>values in the selected frame</td></tr>
+</tbody></table></div>
+
+<p>An empty line repeats the last <code>step</code>, <code>next</code> or <code>finish</code>. Use <code>tork debug --dap</code> to start the Debug Adapter Protocol server used by the editor extension.</p>
+<h2>Stop and inspect a local</h2>
+<p>Save the following as <code>hello.tork</code>, then start <code>tork debug hello.tork</code>:</p>
+<pre class="code" data-lang="tork" data-title="hello.tork">
+let name = "Tork"
+print("Hello, " .. name)
+</pre>
+<p>At the debugger prompt, set a breakpoint on line 2, continue to it, inspect locals, and continue to the end:</p>
+<pre class="code" data-lang="text">
+break 2
+continue
+locals
+continue
+</pre>
+<p>At the breakpoint, <code>locals</code> shows <code>name = "Tork"</code>. The program then prints <code>Hello, Tork</code>.</p>
+<h2>Inspect the call stack</h2>
+<p>When stopped inside a function, use <code>backtrace</code> to list frames, then <code>frame 0</code> and <code>locals</code> to inspect the innermost frame. Use <code>quit</code> to stop the session.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Programs are compiled at optimization level 0 with debug information, so the debugger can stop on lines and inspect named locals.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="disasm.html">Disassembler →</a></li>
+  <li><a href="../library/debug.html">Debug</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

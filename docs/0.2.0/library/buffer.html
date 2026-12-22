@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buffer · Tork docs</title>
+<meta name="description" content="A fixed block of bytes, with typed reads and writes.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/buffer">
+<main class="wrap docs"><article class="prose">
+<h1>Buffer</h1>
+<p class="lead">A buffer stores a fixed-size block of bytes. Create one from a string or allocate zero-filled space, then read and write values at 0-based offsets.</p>
+<pre class="code" data-run>
+let b = Buffer(count: 4)
+b.writeUInt8(65, at: 0)
+b.writeUInt8(66, at: 1)
+print(b.readUInt8(at: 0), b.count())
+</pre>
+<pre class="output">
+65	4
+</pre>
+
+<h3 class="fn" id="create">Buffer(count: n) -&gt; Buffer</h3>
+<p>Creates a buffer of <code>n</code> zero bytes. <code>Buffer(s)</code> copies a string into a buffer, and <code>String(b)</code> converts its bytes back to a string. Use <code>Buffer(packing: format, ...)</code> and <code>unpacked(format:)</code> for formatted data.</p>
+
+<h3 class="fn" id="readUInt8">b.readUInt8(at: offset) -&gt; Double</h3>
+<p>Reads an unsigned byte at <code>offset</code>. The corresponding write methods take the value first, as in <code>b.writeUInt8(65, at: 0)</code>. Typed multi-byte reads and writes use little-endian order and check bounds.</p>
+
+<h3 class="fn" id="copy">b.copy(from: src, at: o, sourceOffset: so?, count: n?)</h3>
+<p>Copies bytes from <code>src</code> into the buffer. <code>fill(v, at: o, count: n?)</code> sets a range to a byte value; <code>count()</code> returns the buffer size.</p>
+
+<h2>Examples</h2>
+<h3>Store a small record</h3>
+<p>Write and read typed values at byte offsets.</p>
+<pre class="code" data-run>
+let packet = Buffer(count: 4)
+packet.writeUInt16(513, at: 0)
+packet.writeUInt16(42, at: 2)
+print(packet.readUInt16(at: 0), packet.readUInt16(at: 2))
+</pre>
+<pre class="output">
+513	42
+</pre>
+<h3>Copy and fill bytes</h3>
+<p>Copy a string-backed buffer into a destination, then fill the remaining bytes.</p>
+<pre class="code" data-run>
+let destination = Buffer(count: 4)
+destination.copy(from: Buffer(&quot;Hi&quot;), at: 0)
+destination.fill(33, at: 2, count: 2)
+print(String(destination))
+</pre>
+<pre class="output">
+Hi!!
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Buffer</td><td>Stores a fixed-size block of bytes</td><td>Allocated when created</td></tr>
+<tr><td>Read or write</td><td>Checks the requested range</td><td>Raises an error if it is out of bounds</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="utf8.html">String UTF-8 →</a></li>
+  <li><a href="string.html">String</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table methods · Tork docs</title>
+<meta name="description" content="Methods of every table: append, insert, remove, sort, and joined.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/table">
+<main class="wrap docs"><article class="prose">
+<h1>Table methods</h1>
+<p class="lead">Table methods help you add, remove, search and sort elements. Calls check the table and its metatable before falling back to the built-in methods.</p>
+<p>A plain read such as <code>t.sort</code> returns the stored value or <code>nil</code>; method calls can resolve differently. A stored key wins on a method call too: if <code>t["count"]</code> is a number, <code>t.count()</code> attempts to call that number. There is no <code>table</code> global.</p>
+<ul class="fn-list">
+  <li><a href="#append">append</a></li>
+  <li><a href="#insert">insert</a></li>
+  <li><a href="#remove">remove</a></li>
+  <li><a href="#sort">sort</a></li>
+  <li><a href="#joined">joined</a></li>
+  <li><a href="#copy">copy</a></li>
+  <li><a href="#Array">Array</a></li>
+</ul>
+
+<pre class="code" data-run>
+var xs = [3, 1, 2]
+xs.sort()
+print(xs.joined(separator: &quot;,&quot;))
+print(xs.firstIndex(of: 2))
+var ys = xs.copy()
+ys[1] = 9
+print(xs[1], ys[1])
+xs.append(4)
+print(xs.removeLast())
+</pre>
+<pre class="output">
+1,2,3
+2
+1	9
+4
+</pre>
+
+<h3 class="fn" id="append">append(x) / appendContents(of: other)</h3>
+<p>Adds <code>x</code> at the end of the array part, or appends the array elements of <code>other</code>.</p>
+
+<h3 class="fn" id="insert">insert(x, at: i)</h3>
+<p>Inserts an element at the 1-based position <code>i</code> and shifts later elements up. The position can be from 1 through <code>#t + 1</code>.</p>
+
+<h3 class="fn" id="remove">remove(at: i) / removeFirst() / removeLast() / removeAll()</h3>
+<p><code>remove</code>, <code>removeFirst</code> and <code>removeLast</code> return the removed element. <code>removeAll</code> clears every key and keeps the metatable.</p>
+
+<h3 class="fn" id="sort">sort(by: f) / sorted(by: f)</h3>
+<p>Sorts the array part. The optional comparator returns true when its first argument belongs before its second; the default is <code>&lt;</code>. <code>sort</code> changes the table, while <code>sorted</code> returns a new array.</p>
+
+<h3 class="fn" id="joined">joined(separator: s) -&gt; String</h3>
+<p>Joins the array elements, which must be strings or numbers. The separator defaults to an empty string.</p>
+
+<h3 class="fn" id="copy">copy() -&gt; table</h3>
+<p>Returns a shallow copy with the same metatable. Other nonmutating methods include <code>count()</code>, <code>isEmpty()</code>, <code>contains(x)</code>, <code>firstIndex(of: x)</code>, <code>dropFirst(n)</code>, <code>dropLast(n)</code> and <code>unpack(i, j)</code>.</p>
+
+<h3 class="fn" id="Array">Array(repeating: v, count: n) -&gt; table</h3>
+<p>Creates an array containing <code>n</code> copies of <code>v</code>. With <code>nil</code>, it reserves space without storing elements.</p>
+
+<h3 class="fn" id="readonly">Read-only tables</h3>
+<p>A table literal held by a <code>let</code> is read-only: <code>let days = ["Sun", "Mon"]</code> cannot be changed, and <code>var days = [...]</code> can. A method that would change a read-only table raises an error, and <code>tork check</code> reports the write.</p>
+
+<h2>Examples</h2>
+<h3>Build a packing list</h3>
+<p>Append and insert items, then remove the last one.</p>
+<pre class="code" data-run>
+var supplies = [&quot;lamp&quot;, &quot;rope&quot;]
+supplies.insert(&quot;map&quot;, at: 1)
+supplies.append(&quot;water&quot;)
+print(supplies.removeLast())
+print(supplies.joined(separator: &quot;, &quot;))
+</pre>
+<pre class="output">
+water
+map, lamp, rope
+</pre>
+<h3>Sort without changing the original</h3>
+<p><code>sorted()</code> creates a new array; <code>sort()</code> changes the original.</p>
+<pre class="code" data-run>
+var scores = [8, 3, 5]
+let ordered = scores.sorted()
+print(ordered.joined(separator: &quot;, &quot;))
+print(scores.joined(separator: &quot;, &quot;))
+</pre>
+<pre class="output">
+3, 5, 8
+8, 3, 5
+</pre>
+<h3>Find an item</h3>
+<p>Search an array before using its 1-based position.</p>
+<pre class="code" data-run>
+let tools = [&quot;lamp&quot;, &quot;rope&quot;, &quot;map&quot;]
+if let index = tools.firstIndex(of: &quot;rope&quot;) {
+    print(&quot;Found at&quot;, index)
+}
+</pre>
+<pre class="output">
+Found at	2
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Method on a plain table</td><td>Falls back to the built-in method table</td><td>The lookup is cached</td></tr>
+<tr><td><code>append</code> and <code>removeLast</code></td><td>Update the end of the array part</td><td>No shifting of earlier elements</td></tr>
+<tr><td><code>sort</code></td><td>Sorts the array part in place</td><td>Can use a custom comparator</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="../batteries/math.html">Math →</a></li>
+  <li><a href="../language/arrays.html">Arrays</a></li>
+</ul>
+<h2>Sequence and dictionary algorithms</h2>
+<p>Raw tables also provide <code>map</code>, <code>compactMap</code>, <code>flatMap</code>, <code>filter</code>, <code>reduce</code>, <code>forEach</code>, <code>allSatisfy</code>, <code>reversed</code>, <code>first</code>, <code>last</code> and <code>lastIndex</code>. Predicate searches use <code>containsWhere</code>, <code>firstIndexWhere</code> and <code>firstWhere</code>; searching for a function value does not call it. New sequence operations stop at the first nil and ignore hash entries. Map retains indices and nil holes; compactMap packs survivors.</p>
+<p>Dictionary operations <code>keys</code>, <code>values</code>, <code>mapValues</code>, <code>filterEntries</code>, <code>forEachEntry</code>, <code>merge</code>, <code>updateValue</code> and <code>removeValue</code> process raw stored entries. Callbacks can suspend. These facilities need no Foundation import.</p>
+<p><code>contentsEqual(other)</code> compares all stored keys and ordinary values, bypassing iteration/index hooks and top-level equality during comparison. It is shallow: nested tables keep ordinary identity/equality, cycles do not recurse and stored NaN does not get a same-object shortcut. Int and Double keys stay distinct. Raw table <code>==</code> keeps its existing identity behavior.</p>
+<p>Use <code>import Math</code> for <code>Math.shuffle(table, generator?)</code>, <code>Math.shuffled(table, generator?)</code> and <code>Math.randomElement(table, generator?)</code>. They use Math's default stream or an explicit <code>Math.RandomGenerator</code>. Shuffle mutates; shuffled returns a fresh array. Empty operations consume no draws.</p>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

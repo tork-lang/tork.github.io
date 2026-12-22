@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extensions · Tork docs</title>
+<meta name="description" content="Use Tork extensions to add methods and other behavior to a type.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/extensions">
+<main class="wrap docs"><article class="prose">
+<h1>Extensions</h1>
+<p class="lead">Use an <code>extension</code> to add behavior to an existing type. Extensions can declare methods, static members, operators and subscripts.</p>
+<p>This extension adds a <code>dot</code> method to <code>Vec2</code>:</p>
+<pre class="code" data-run>
+class Vec2 {
+    var x = 0.0
+    var y = 0.0
+}
+
+extension Vec2 {
+    func dot(_ o: Vec2) -&gt; Double { x * o.x + y * o.y }
+}
+
+let a = Vec2(x: 1, y: 2)
+let b = Vec2(x: 3, y: 4)
+print(a.dot(b))
+</pre>
+<pre class="output">
+11
+</pre>
+
+<p>The extension adds the method to the type table, so instances can call it like any other method. It cannot add stored properties, initializers, <code>deinit</code> bodies or enum cases.</p>
+<div class="callout important"><p><strong>Extending types across modules</strong>A type exported by another module is read-only once that module has loaded. Attempting to add an extension to it raises a read-only error.</p></div>
+<h2>Add static members and operators</h2>
+<p>An extension can add static functions and operator methods. Here, <code>zero()</code> creates an origin, while <code>+</code> combines two vectors:</p>
+<pre class="code" data-run>
+class Vec2 {
+    var x = 0.0
+    var y = 0.0
+}
+
+extension Vec2 {
+    static func zero() -&gt; Vec2 {
+        return Vec2(x: 0, y: 0)
+    }
+
+    static func + (a: Vec2, b: Vec2) -&gt; Vec2 {
+        return Vec2(x: a.x + b.x, y: a.y + b.y)
+    }
+}
+
+let position = Vec2(x: 2, y: 3)
+let offset = Vec2(x: 4, y: 1)
+let result = position + offset
+let origin = Vec2.zero()
+print(result.x, result.y)
+print(origin.x, origin.y)
+</pre>
+<pre class="output">
+6	4
+0	0
+</pre>
+
+<h2>Provide a protocol method</h2>
+<p>A class can declare protocol conformance and provide a required method in an extension. The optional checker verifies the requirement; see <a href="protocols.html">Protocols</a>.</p>
+<pre class="code" data-run>
+protocol Describable {
+    func describe() -&gt; String
+}
+
+class Lamp: Describable {
+    var name: String
+}
+
+extension Lamp {
+    func describe() -&gt; String {
+        return "Lamp: \(name)"
+    }
+}
+
+func show(_ item: Describable) {
+    print(item.describe())
+}
+
+show(Lamp(name: "desk"))
+</pre>
+<pre class="output">
+Lamp: desk
+</pre>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>extension T</code></td><td>Stores the declared members in the type table when the extension runs</td><td>Parity with table stores</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="protocols.html">Protocols →</a></li>
+  <li><a href="operator-methods.html">Operator methods</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

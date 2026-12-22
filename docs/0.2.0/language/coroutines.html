@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coroutines · Tork docs</title>
+<meta name="description" content="Create, resume, yield from and close Tork coroutines.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/coroutines">
+<main class="wrap docs"><article class="prose">
+<h1>Coroutines</h1>
+<p class="lead">A coroutine is a thread with its own stack that can suspend and resume. Tasks use coroutines underneath, and you can also control them directly with the <code>Coroutine</code> library.</p>
+<h2>Create and resume</h2>
+<p><code>Coroutine.create</code> creates a suspended coroutine. <code>resume</code> starts or continues it, and <code>yield</code> gives control back to the caller:</p>
+<pre class="code" data-run>
+let co = Coroutine.create({
+    print(&quot;a&quot;)
+    Coroutine.yield()
+    print(&quot;b&quot;)
+})
+Coroutine.resume(co)
+print(&quot;mid&quot;)
+Coroutine.resume(co)
+print(Coroutine.status(co))
+</pre>
+<pre class="output">
+a
+mid
+b
+dead
+</pre>
+
+<p>After the second resume, the body has returned and its status is <code>"dead"</code>. Tork-to-Tork calls do not recurse in C, so a coroutine can yield from any depth of Tork calls. Yielding from the main thread, outside a coroutine, raises an error.</p>
+
+<h2>Exchange values</h2>
+<p>The first <code>resume</code> passes its arguments to the coroutine body. Values passed to <code>yield</code> return to the caller; arguments passed on the next resume become the results of that <code>yield</code>:</p>
+<pre class="code" data-run>
+let co = Coroutine.create({ (name: String) in
+    let reply = Coroutine.yield("hello " .. name)
+    return "received " .. reply
+})
+
+let (ok, greeting) = Coroutine.resume(co, "Ada")
+print(ok, greeting)
+let (done, result) = Coroutine.resume(co, "thanks")
+print(done, result, Coroutine.status(co))
+</pre>
+<pre class="output">
+true	hello Ada
+true	received thanks	dead
+</pre>
+<p>The first result from <code>resume</code> is a success flag. The remaining results come from the coroutine's <code>yield</code> or return.</p>
+
+<h2>Wrap a coroutine</h2>
+<p><code>Coroutine.wrap</code> returns a function that resumes a coroutine each time it is called. It returns yielded or final values directly and raises errors instead of returning a success flag:</p>
+<pre class="code" data-run>
+let nextNumber = Coroutine.wrap({
+    for n in 1...3 {
+        Coroutine.yield(n)
+    }
+})
+
+print(nextNumber(), nextNumber(), nextNumber())
+</pre>
+<pre class="output">
+1	2	3
+</pre>
+
+<h2>Handle a coroutine error</h2>
+<p>If the coroutine raises an error, <code>resume</code> returns <code>false</code> and the error value. The coroutine is then dead:</p>
+<pre class="code" data-run>
+let co = Coroutine.create({
+    throw "connection lost"
+})
+
+let (ok, error) = Coroutine.resume(co)
+print(ok, error)
+print(Coroutine.status(co))
+</pre>
+<pre class="output">
+false	connection lost
+dead
+</pre>
+
+<h2>Close a coroutine</h2>
+<p>Use <code>Coroutine.close</code> to end a suspended coroutine without resuming its body:</p>
+<pre class="code" data-run>
+let co = Coroutine.create({
+    Coroutine.yield("waiting")
+    print("resumed")
+})
+
+let (ok, value) = Coroutine.resume(co)
+print(ok, value)
+print(Coroutine.close(co), Coroutine.status(co))
+</pre>
+<pre class="output">
+true	waiting
+true	dead
+</pre>
+<p>For the complete API, including <code>running</code> and <code>isYieldable</code>, see the <a href="../library/coroutine.html">Coroutine library</a>. For scheduler-managed coroutines, see <a href="tasks.html">Tasks</a>.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>Coroutine.create</code></td><td>A thread with its own stack</td><td>Parity</td></tr>
+<tr><td><code>yield</code> and <code>resume</code></td><td>Switch coroutine stacks</td><td>Parity</td></tr>
+<tr><td>Task</td><td>A coroutine managed by the scheduler</td><td>One coroutine plus a result record</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="modules.html">Modules →</a></li>
+  <li><a href="async-await.html">async and await</a></li>
+  <li><a href="../library/coroutine.html">Coroutine</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

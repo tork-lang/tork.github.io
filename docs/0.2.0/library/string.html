@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String · Tork docs</title>
+<meta name="description" content="Standard string construction, searching, transformations and Unicode scalar methods.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/string">
+<main class="wrap docs"><article class="prose">
+<h1>String</h1>
+<p class="lead">Strings are immutable sequences of bytes. Call methods on the string to search, split or transform it; <code>String</code> also converts values and builds new strings.</p>
+<ul class="fn-list">
+  <li><a href="#init">String(x)</a></li>
+  <li><a href="#format">String(format:)</a></li>
+  <li><a href="#repeating">String(repeating:count:separator:)</a></li>
+  <li><a href="#bytes">bytes(from:to:)</a></li>
+  <li><a href="#substring">substring(from:to:)</a></li>
+  <li><a href="#case">uppercased, lowercased</a></li>
+  <li><a href="#reversed">reversed</a></li>
+  <li><a href="#split">split(separator:)</a></li>
+  <li><a href="#firstRange">firstRange(of:from:)</a></li>
+  <li><a href="#characters">count, unicodeScalars, byteOffset</a></li>
+  <li><a href="#text-helpers">Plain-text helpers</a></li>
+</ul>
+
+<pre class="code" data-run>
+print(String(format: &quot;%04d&quot;, 7))
+print(String(repeating: &quot;ab&quot;, count: 3))
+print(&quot;mole&quot;.reversed())
+print(String(bytes: 109), &quot;mole&quot;.bytes(from: 1))
+print(&quot;a,b,c&quot;.split(separator: &quot;,&quot;).joined(separator: &quot;|&quot;))
+</pre>
+<pre class="output">
+0007
+ababab
+elom
+m	109
+a|b|c
+</pre>
+
+<h3 class="fn" id="init">String(x) -&gt; String</h3>
+<p>Converts a value to text, using <code>__tostring</code> when present. A buffer becomes a string containing its bytes.</p>
+
+<h3 class="fn" id="format">String(format: fmt, ...) -&gt; String</h3>
+<p>Formats values with printf-style conversions such as <code>%d</code>, <code>%f</code> and <code>%s</code>.</p>
+
+<h3 class="fn" id="repeating">String(repeating: s, count: n, separator: sep?) -&gt; String</h3>
+<p>Returns <code>s</code> repeated <code>n</code> times, with the optional separator between copies.</p>
+
+<h3 class="fn" id="bytes">s.bytes(from: i?, to: j?) -&gt; Double...</h3>
+<p>Returns byte values from <code>i</code> through <code>j</code>, inclusive. The defaults are 1 and <code>i</code>. <code>String(bytes: ...)</code> builds a string from byte values.</p>
+
+<h3 class="fn" id="substring">s.substring(from: i, to: j?) -&gt; String</h3>
+<p>Returns bytes <code>i</code> through <code>j</code>, inclusive. The end defaults to the end of the string. Positions are 1-based; supported negative positions count from the end.</p>
+
+<h3 class="fn" id="case">s.uppercased(), s.lowercased() -&gt; String</h3>
+<p>Returns a copy with ASCII letters converted to upper or lower case.</p>
+
+<h3 class="fn" id="reversed">s.reversed() -&gt; String</h3>
+<p>Returns the characters in reverse order: <code>"héllo".reversed()</code> is <code>"olléh"</code>.</p>
+
+<h3 class="fn" id="split">s.split(separator: sep) -&gt; [String]</h3>
+<p>Returns an array of pieces separated by the plain text <code>sep</code>, which defaults to a comma. An empty separator splits the string into bytes.</p>
+
+<h3 class="fn" id="firstRange">s.firstRange(of: text, from: i?) -&gt; (Double?, Double?)</h3>
+<p>Returns the start and end byte positions of the first plain occurrence of <code>text</code>, or <code>nil</code> if it is absent. For pattern searches, see <a href="patterns.html">String patterns</a>.</p>
+
+<h3 class="fn" id="characters">s.count(), s.unicodeScalars(), s.byteOffset(ofCharacter: n)</h3>
+<p><code>count()</code> counts Unicode scalars, <code>unicodeScalars()</code> returns their code points, and <code>byteOffset(ofCharacter: n)</code> finds the starting byte position of a scalar. <code>#s</code> counts bytes instead.</p>
+
+<h2 id="text-helpers">Plain-text helpers</h2>
+<p>These methods are part of stdlib and require no import. Case conversion and whitespace tests use ASCII rules. Character-based operations decode Unicode scalars; invalid UTF-8 counts one byte at a time, and grapheme clusters are not combined.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>hasPrefix(p)</code>, <code>hasSuffix(p)</code>, <code>contains(text)</code></td><td>plain (no patterns) tests</td></tr>
+<tr><td><code>isEmpty()</code></td><td><code>#s == 0</code></td></tr>
+<tr><td><code>trimmed()</code></td><td>without leading and trailing white space (space, tab, <code>\n</code>, <code>\r</code>, <code>\v</code>, <code>\f</code>)</td></tr>
+<tr><td><code>capitalized()</code></td><td>upper-cases the first ASCII letter of each word (a run of characters other than white space) and lower-cases the rest</td></tr>
+<tr><td><code>replacing(text, with: r)</code></td><td>nonoverlapping plain occurrences replaced; an empty search leaves the string unchanged</td></tr>
+<tr><td><code>prefix(n)</code>, <code>suffix(n)</code>, <code>dropFirst(n)</code>, <code>dropLast(n)</code></td><td>by characters; <code>n</code> defaults to 1 for the <code>drop</code> forms</td></tr>
+<tr><td><code>characters()</code></td><td>a table of the characters as strings</td></tr>
+<tr><td><code>padding(toLength: n, withPad: p)</code></td><td>right-padded with <code>p</code> (default space), or truncated, by Unicode scalars; an empty pad raises an error when padding is needed</td></tr>
+</tbody></table></div>
+
+
+<h2>Examples</h2>
+<h3>Extract a filename</h3>
+<p>Substring positions are byte indexes, and the end is inclusive.</p>
+<pre class="code" data-run>
+let filename = &quot;report.txt&quot;
+let (start, finish) = filename.firstRange(of: &quot;.&quot;)
+print(start, finish)
+if let start = start {
+    print(filename.substring(from: 1, to: start - 1))
+}
+</pre>
+<pre class="output">
+7	7
+report
+</pre>
+<h3>Split a list</h3>
+<p>Split on plain text, then join the pieces with a different separator.</p>
+<pre class="code" data-run>
+let tags = &quot;tools,games,apps&quot;.split(separator: &quot;,&quot;)
+print(tags.joined(separator: &quot; / &quot;))
+</pre>
+<pre class="output">
+tools / games / apps
+</pre>
+<h3>Count text and bytes</h3>
+<p>UTF-8 characters can occupy more than one byte.</p>
+<pre class="code" data-run>
+let word = &quot;café&quot;
+print(word.count(), #word)
+</pre>
+<pre class="output">
+4	5
+</pre>
+
+<h2>Split text into characters</h2>
+<p>A character is a Unicode scalar, or one byte of invalid UTF-8.</p>
+<pre class="code" data-run>
+let characters = (&quot;hé&quot;).characters()
+let items = characters.map({ value in value })
+print(items.count(), items.first(), items.last())
+</pre>
+<pre class="output">
+2	h	é
+</pre>
+
+<h2>Plain-text examples</h2>
+<h3>Check for plain text</h3>
+<p><code>contains</code> searches for literal text rather than a pattern.</p>
+<pre class="code" data-run>
+let words = [&quot;mole-hole&quot;, &quot;mole-hill&quot;]
+print(words.first()!.contains(&quot;hole&quot;))
+</pre>
+<pre class="output">
+true
+</pre>
+<h3>Pad a label</h3>
+<p>Padding counts Unicode scalars and returns a new string.</p>
+<pre class="code" data-run>
+let labels = [&quot;go&quot;]
+print(labels.first()!.padding(toLength: 5, withPad: &quot;.&quot;))
+</pre>
+<pre class="output">
+go...
+</pre>
+
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>String method</td><td>Uses the string metatable, with a per-instruction cache</td><td>Methods operate on the string value</td></tr>
+<tr><td>Eligible built-in call</td><td>Uses a register-based fast call</td><td>Avoids generic call overhead</td></tr>
+<tr><td><code>#s</code></td><td>Reads the string length</td><td>Counts bytes, not scalars</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="patterns.html">String patterns →</a></li>
+  <li><a href="../language/strings.html">Strings</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

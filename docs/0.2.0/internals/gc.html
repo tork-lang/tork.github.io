@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garbage collector · Tork docs</title>
+<meta name="description" content="Incremental mark and sweep, with a generational mode.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="internals/gc">
+<main class="wrap docs"><article class="prose">
+<h1>Garbage collector</h1>
+<p class="lead">Tork uses incremental tri-color marking and sweeping, with an optional generational mode. The collector divides much of its work into steps.</p>
+<ol>
+  <li><strong>Pause.</strong> Wait until allocation debt is high enough.</li>
+  <li><strong>Mark.</strong> Gray the roots, then blacken gray objects in steps. A large table is marked 1024 slots at a time.</li>
+  <li><strong>Atomic.</strong> Re-scan roots and threads, clear weak tables, flip white.</li>
+  <li><strong>Sweep.</strong> Free objects of the old white. A dead string drops out of the intern table with its page.</li>
+</ol>
+<p>Write barriers preserve reachability when an object is changed during collection. Weak tables use <code>__mode</code> of <code>"k"</code>, <code>"v"</code> or <code>"kv"</code>. Class finalizers are queued and run outside the collector; userdata destructors run during sweeping and must not call back into Tork.</p>
+<p>In generational mode, a minor collection focuses on young objects. Barriers track changes that could make young objects reachable from old ones.</p>
+<h2>Collect a weak value</h2>
+<p>This host creates a weak-value table, then explicitly requests a full collection. It stops automatic collection for the example so the first check happens before collection. The example uses the <a href="../embedding/configuration.html">amalgamation</a>:</p>
+<pre class="code" data-lang="c" data-title="weak-values.c">
+#include &lt;stdio.h&gt;
+#include &quot;tork.h&quot;
+
+int main(void) {
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    tk_openlibs(L);
+    tk_gc(L, TK_GC_STOP, 0);  /* Keep the value until the explicit collection. */
+    int status = tk_dostring(L,
+        &quot;cache = setMetatable([:], [__mode: \&quot;v\&quot;])\n&quot;
+        &quot;cache.item = [:]\n&quot;
+        &quot;print(cache.item != nil)&quot;);
+    if (status == TK_OK) {
+        tk_gc(L, TK_GC_COLLECT, 0);
+        status = tk_dostring(L, &quot;print(cache.item == nil)&quot;);
+    }
+    if (status != TK_OK) {
+        const char *message = tk_tostring(L, -1);
+        fprintf(stderr, &quot;%s\n&quot;, message ? message : &quot;Tork error&quot;);
+    }
+    tk_close(L);
+    return status == TK_OK ? 0 : 1;
+}
+</pre>
+<pre class="output">true
+true</pre>
+<p>After generating <code>build/dist/tork.c</code> and <code>tork.h</code> with <code>make dist</code>, build and run the host from the repository root:</p>
+<pre class="code" data-lang="shell">
+cc -std=c99 -Ibuild/dist weak-values.c build/dist/tork.c -lm -o build/weak-values
+./build/weak-values
+</pre>
+<h2>Request a step</h2>
+<p>A host can call <code>tk_gc(L, TK_GC_STEP, kb)</code> to request work measured in kilobytes. This is a work target, not a wall-clock deadline; the atomic phase and individual work units can exceed it. A host that needs latency guarantees should measure its own workloads.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>The collector marks reachable objects, processes an atomic phase and sweeps old-white objects. Class finalizers and userdata destructors have different execution rules.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="threads.html">Threads and calls →</a></li>
+  <li><a href="../language/deinit.html">Deinitialization</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

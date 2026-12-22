@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coming from Lua and Luau · Tork docs</title>
+<meta name="description" content="Explore Tork's Lua-inspired semantics, Swift-style syntax and differences for Lua and Luau developers.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="start/from-lua">
+<main class="wrap docs"><article class="prose">
+<h1>Coming from Lua and Luau</h1>
+<p class="lead">Tork shares many ideas with Lua and Luau, including tables, metatables, closures and coroutines, while borrowing its syntax from Swift. Its runtime is written from scratch, and Lua source files do not run as Tork. This guide covers familiar concepts and the differences to know.</p>
+<h2>Familiar concepts</h2>
+<p>You'll recognize these foundations, though the spelling and some details differ:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Topic</th><th>In Tork</th></tr></thead>
+<tbody>
+<tr><td>Tables</td><td>Arrays and maps are tables; metatables give them behavior.</td></tr>
+<tr><td>Indexing</td><td>Array indexes and library positions start at <strong>1</strong>. Use <code>#t</code> for the length of an array.</td></tr>
+<tr><td>Truthiness</td><td>Only <code>nil</code> and <code>false</code> are false. Values such as <code>0</code> and <code>""</code> are true.</td></tr>
+<tr><td>Strings and operators</td><td>Strings are immutable byte sequences. Use <code>..</code> to concatenate and <code>^</code> for exponentiation.</td></tr>
+<tr><td>Functions</td><td>Functions are closures and can return multiple values. Varargs, <code>select</code>, <code>pcall</code> and <code>xpcall</code> are available.</td></tr>
+<tr><td>Libraries</td><td>You'll find familiar coroutine and bit operations under <code>Coroutine</code> and <code>Bit32</code>. Numeric functions and constants belong to the <a href="../batteries/math.html">Math battery</a>, loaded with <code>import Math</code>. String and UTF-8 operations are methods or members of <code>String</code>; table operations are methods. The <code>tork</code> command provides <code>require</code> for loading modules.</td></tr>
+</tbody></table></div>
+<h2>What is spelled differently</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Lua and Luau</th><th>Tork</th></tr></thead>
+<tbody>
+<tr><td><code>local</code></td><td><code>let</code> and <code>var</code></td></tr>
+<tr><td><code>function</code> … <code>end</code></td><td><code>func</code> … <code>{ }</code></td></tr>
+<tr><td><code>--</code> comments</td><td><code>//</code> and <code>/* */</code></td></tr>
+<tr><td><code>~=</code></td><td><code>!=</code></td></tr>
+<tr><td><code>and</code> <code>or</code> <code>not</code></td><td><code>&amp;&amp;</code> <code>||</code> <code>!</code></td></tr>
+<tr><td><code>//</code> floor division in Lua 5.3+</td><td>Use <code>~/</code>; <code>//</code> starts a comment.</td></tr>
+<tr><td><code>{1, 2}</code> and <code>{a = 1}</code></td><td><code>[1, 2]</code> and <code>[a: 1]</code></td></tr>
+<tr><td><code>for i = 1, n do</code></td><td><code>for i in 1...n { }</code></td></tr>
+<tr><td>Bitwise operators</td><td>Use the <code>Bit32</code> and <code>Int</code> libraries.</td></tr>
+<tr><td>Lua 5.3 integers can mix with floats under <code>+</code></td><td>Integers use literals such as <code>42i</code>. Arithmetic between two integers is supported, but mixing an integer and a double requires conversion.</td></tr>
+</tbody></table></div>
+
+<div class="callout important"><p><strong><code>//</code> starts a comment</strong>Use <code>~/</code> for floor division. For example, <code>7 / 2</code> is <code>3.5</code>, while <code>7 ~/ 2</code> is <code>3</code>.</p></div>
+
+<h2>A side-by-side example</h2>
+<p>Both examples build the same array and call a clamp function. Tork uses brackets for the array, a table method to append, and Swift-style function syntax.</p>
+<div class="compare">
+<div><p class="label">Lua</p>
+<pre class="code" data-lang="text" data-title="Lua">
+local tools = {&quot;pick&quot;, &quot;shovel&quot;}
+table.insert(tools, &quot;rope&quot;)
+print(#tools, tools[1])
+
+local function clamp(v, lo, hi)
+    if v &lt; lo then return lo end
+    if v &gt; hi then return hi end
+    return v
+end
+print(clamp(12, 0, 10))
+</pre>
+
+</div>
+<div><p class="label">Tork</p>
+<pre class="code" data-run>
+var tools = [&quot;pick&quot;, &quot;shovel&quot;]
+tools.append(&quot;rope&quot;)
+print(#tools, tools[1])
+
+func clamp(_ v: Double, _ lo: Double, _ hi: Double) -&gt; Double {
+    if v &lt; lo { return lo }
+    if v &gt; hi { return hi }
+    return v
+}
+print(clamp(12, 0, 10))
+</pre>
+<pre class="output">
+3	pick
+10
+</pre>
+
+</div></div>
+<h2>What Tork adds</h2>
+<p>Tork adds Swift-style constructs such as <code>class</code>, <code>enum</code>, <code>switch</code>, optionals, string interpolation and <code>async</code>/<code>await</code>. They compile to underlying operations without doing more work or allocating more than the equivalent code written by hand.</p>
+<p>Type annotations are optional and erased by the compiler. Use the separate <a href="../toolchain/check.html"><code>tork check</code></a> tool to check them.</p>
+<p>Braces <code>{ }</code> denote a block or closure. Write an empty table as <code>[:]</code>.</p>
+<h2>Porting a host</h2>
+<p>Tork's C API uses a stack, so many embedding concepts will feel familiar. Porting still requires changes to API names, signatures and type handling. For complete examples, see <a href="../embedding/from-lua.html">Porting a Lua host</a> and <a href="../embedding/from-luau.html">Porting a Luau host</a>.</p>
+<ul class="see-also">
+  <li><a href="../language/index.html">The language guide →</a></li>
+  <li><a href="from-swift.html">Coming from Swift</a></li>
+  <li><a href="../language/numbers.html">Numbers</a></li>
+  <li><a href="../language/arrays.html">Arrays</a></li>
+  <li><a href="../embedding/from-lua.html">Porting a Lua host</a></li>
+  <li><a href="../embedding/from-luau.html">Porting a Luau host</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

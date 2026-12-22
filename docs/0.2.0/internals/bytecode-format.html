@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bytecode format · Tork docs</title>
+<meta name="description" content="A header, interned strings, then prototypes.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="internals/bytecode-format">
+<main class="wrap docs"><article class="prose">
+<h1>Bytecode format</h1>
+<p class="lead">Tork bytecode stores the strings and function prototypes needed to load a compiled chunk. This page describes the current format, which may change between builds.</p>
+<p>Fixed-width integers use little-endian byte order. A variable-length integer uses seven data bits per byte; the high bit indicates that another byte follows.</p>
+<pre class="code" data-lang="text" data-title="chunk layout">
+header     4-byte magic ("TORK" by default), format version u8, flags u8
+profile    1-byte profile fingerprint (present only when flags &amp; TK_BF_PROFILED)
+nonce      12 bytes (present only when flags &amp; TK_BF_ENCRYPTED)
+strings    varint count, then each string's length and bytes
+protos     varint count, then prototypes (children before parents)
+main       varint index of the main prototype
+</pre>
+
+<p>Header <code>flags</code> bits:</p>
+<ul>
+  <li><code>TK_BF_STRIPPED</code> (<code>0x01</code>): prototype debug names, line tables and local/upvalue names were stripped (<code>tkc_Options.strip</code>). Prototypes with <code>TK_PF_NAMED</code> retain only their label-list suffix <code>"(label1:_:)"</code> so dynamic labeled calls continue to bind; all other prototypes store name index <code>0</code>, <code>linedefined = 0</code> and <code>nlineinfo = 0</code>.</li>
+  <li><code>TK_BF_ENCRYPTED</code> (<code>0x02</code>): a 12-byte nonce follows the header (and profile fingerprint if set); the entire remaining chunk body (<code>strings</code>, <code>protos</code>, constant pools, code words, call-label tables and <code>main</code>) is encrypted at rest with ChaCha20 (counter <code>0</code>) using the build profile’s key or <code>tk_Config.bytecode_key</code>.</li>
+  <li><code>TK_BF_PROFILED</code> (<code>0x04</code>): a 1-byte profile fingerprint follows the header and must match <code>TORK_PROFILE_FP</code>.</li>
+</ul>
+
+<p>When <code>libtork</code> is built with <code>TORK_PROFILE_HEADER</code> defined to a generated build-profile header (<code>tork build --profile</code>), the chunk and bundle magic bytes, opcode enum order, instruction <code>word 0</code> bit-lane layout, constant kind tags and builtin IDs follow that profile, and the runtime disassembler tables (<code>tk_disasm</code>, opcode and builtin name tables) are omitted from the binary. Bytecode built for a different profile fails to load with a version or format error.</p>
+
+<p>A prototype stores register and parameter counts, flags, upvalue descriptors, code words, constants, child prototype indexes and debug information. Constants can include values, string indexes, import paths, table templates and jump maps. A prototype also stores the labels of the calls whose arguments have labels and whose function the compiler did not know; prototypes without them pay nothing.</p>
+<p>The loader checks the header, version and bounds, but does not prove that bytecode is type-safe or stack-safe. Load bytecode only from trusted sources.</p>
+<h2>Read a variable-length integer</h2>
+<p>For example, decimal 300 is encoded as <code>ac 02</code>: the first byte holds the low seven bits and has its continuation bit set; the second holds the remaining bits.</p>
+<h2>Inspect a chunk header</h2>
+<p>Save <code>print(42)</code> as <code>example.tork</code>, then build a single-file chunk and inspect its first six bytes:</p>
+<pre class="code" data-lang="shell">
+tork build --bytecode example.tork -o example.tkb
+od -An -t x1 -N 6 example.tkb
+</pre>
+<p>The current build starts with <code>54 4f 52 4b 01 00</code>: the ASCII magic, format version and flags. These bytes describe this build; the format can change before release.</p>
+<h2>Run a trusted chunk</h2>
+<pre class="code" data-lang="shell">
+tork run --bytecode example.tkb
+</pre>
+<pre class="output">42</pre>
+<p>Use bytecode produced by a compatible Tork build. Package bundles have a separate container format; see <a href="../toolchain/build.html">Building</a>.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>The loader reconstructs the string table and prototypes before creating the main closure. It does not perform a bytecode verification pass.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="../toolchain/build.html">Building</a></li>
+  <li><a href="../embedding/sandbox.html">Sandbox</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

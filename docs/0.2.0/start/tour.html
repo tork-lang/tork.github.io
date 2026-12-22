@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A tour of Tork · Tork docs</title>
+<meta name="description" content="Explore Tork's syntax, types and concurrency through short examples.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="start/tour">
+<main class="wrap docs"><article class="prose">
+<h1>A tour of Tork</h1>
+<p class="lead">Get to know Tork through short examples, from variables and functions to concurrency and modules. Select <strong>▶ Run</strong> to open a runnable example in the Playground, experiment with it, and follow the links for more detail.</p>
+
+<h2>Values and variables</h2>
+<p>Use <code>let</code> for a constant and <code>var</code> for a variable. Numeric literals without a suffix are doubles: <code>/</code> divides in floating point, while <code>~/</code> rounds the result down.</p>
+<pre class="code" data-run>
+let maxHp = 100          // a constant
+var hp = maxHp           // a variable
+hp -= 30
+let ratio = hp / maxHp
+print("hp: \(hp)/\(maxHp) (\(ratio * 100)%)")
+print(7 / 2, 7 ~/ 2, 7 % 2, 2 ^ 10)
+</pre>
+<pre class="output">
+hp: 70/100 (70%)
+3.5	3	1	1024
+</pre>
+<p>Read more: <a href="../language/variables.html">Variables</a>, <a href="../language/numbers.html">Numbers</a>, <a href="../language/strings.html">Strings</a>.</p>
+
+<h2>Collections</h2>
+<p>Arrays and dictionaries are both <em>tables</em>. Array indexes start at 1, and <code>#</code> gives the length. Use <code>??</code> to provide a default for a missing value.</p>
+<pre class="code" data-run>
+var tools = ["pick", "shovel", "lamp"]
+tools.append("rope")
+print(#tools, tools[1], tools[#tools])
+
+var stock = ["pick": 2, "lamp": 1]
+stock["rope"] = 5
+print(stock["rope"], stock["axe"] ?? 0)
+</pre>
+<pre class="output">
+4	pick	rope
+5	0
+</pre>
+<p>Read more: <a href="../language/arrays.html">Arrays</a>, <a href="../language/dictionaries.html">Dictionaries</a>, <a href="../language/iterating.html">Iterating</a>.</p>
+
+<h2>Control flow</h2>
+<p>Use <code>if</code>, <code>for</code>, <code>while</code> and <code>repeat</code> to control execution. A <code>switch</code> can match values, ranges and conditions; cases do not fall through.</p>
+<pre class="code" data-run>
+func depthLabel(_ meters: Double) -&gt; String {
+    switch meters {
+    case 0: return "surface"
+    case 1...10: return "shallow"
+    case let m where m &gt; 100: return "very deep"
+    default: return "deep"
+    }
+}
+
+for m in [0, 5, 40, 250] {
+    print(m, depthLabel(m))
+}
+</pre>
+<pre class="output">
+0	surface
+5	shallow
+40	deep
+250	very deep
+</pre>
+<p>Read more: <a href="../language/conditionals.html">Conditionals</a>, <a href="../language/loops.html">Loops</a>, <a href="../language/switch.html">Switch</a>.</p>
+
+<h2>Optionals</h2>
+<p>Use <code>nil</code> for a missing value. Optional chaining with <code>?.</code> handles a missing value, <code>??</code> supplies a default, and <code>if let</code> binds a value when it is present.</p>
+<pre class="code" data-run>
+let moles = ["ada": [tunnels: 3], "bo": [tunnels: 0]]
+
+func tunnels(of name: String) -&gt; Double? {
+    return moles[name]?.tunnels
+}
+
+print(tunnels(of: "ada") ?? 0)
+print(tunnels(of: "cy") ?? 0)
+if let n = tunnels(of: "bo") {
+    print("bo has \(n) tunnels")
+}
+</pre>
+<pre class="output">
+3
+0
+bo has 0 tunnels
+</pre>
+<div class="callout note"><p><strong>Truthiness</strong>Only <code>nil</code> and <code>false</code> are false in a condition. Both <code>0</code> and <code>""</code> are true, so the <code>if let</code> body runs when <code>n</code> is <code>0</code>.</p></div>
+<p>Read more: <a href="../language/optionals.html">Optionals</a>.</p>
+
+<h2>Functions and closures</h2>
+<p>Functions can have argument labels and default values. Closures can capture variables from their surrounding scope and appear after a call as trailing closures.</p>
+<pre class="code" data-run>
+func makeCounter(step: Double = 1) -&gt; () -&gt; Double {
+    var count = 0
+    return {
+        count += step
+        return count
+    }
+}
+
+let next = makeCounter(step: 5)
+let _ = next()
+print(next())
+
+let words = ["dig", "build", "explore"]
+words.sort() { a, b in #a &gt; #b }
+print(words.joined(separator: ", "))
+</pre>
+<pre class="output">
+10
+explore, build, dig
+</pre>
+<p>Read more: <a href="../language/functions.html">Defining functions</a>, <a href="../language/closures.html">Closures</a>.</p>
+
+<h2>Classes</h2>
+<p>Define a <code>class</code> with properties, initializers and methods. Classes can also inherit from other classes and override their methods.</p>
+<pre class="code" data-run>
+class Tunnel {
+    var name: String
+    var length = 0.0
+
+    init(name: String) {
+        self.name = name
+    }
+
+    func extend(by meters: Double) {
+        length += meters
+    }
+
+    func describe() -&gt; String {
+        return "\(name): \(length) m"
+    }
+}
+
+class MainTunnel: Tunnel {
+    override func describe() -&gt; String {
+        return "★ " .. super.describe()
+    }
+}
+
+let t = MainTunnel(name: "north")
+t.extend(by: 12)
+t.extend(by: 3.5)
+print(t.describe())
+print(t is Tunnel)
+</pre>
+<pre class="output">
+★ north: 15.5 m
+true
+</pre>
+<div class="callout important"><p><strong>Classes are references</strong>Assigning a class instance to another variable does not copy it. Both variables refer to the same instance.</p></div>
+<p>Read more: <a href="../language/classes.html">Classes</a>.</p>
+
+<h2>Enumerations</h2>
+<p>Enum cases can hold associated values. Use <code>switch</code> to match a case and bind its values.</p>
+<pre class="code" data-run>
+import Math
+enum Shape {
+    case circle(radius: Double)
+    case rect(w: Double, h: Double)
+
+    func area() -&gt; Double {
+        switch self {
+        case .circle(let r): return Math.pi * r * r
+        case .rect(let w, let h): return w * h
+        }
+    }
+}
+
+let shapes = [Shape.circle(radius: 1), Shape.rect(w: 2, h: 3)]
+for s in shapes {
+    print(String(format: &quot;%.2f&quot;, s.area()))
+}
+</pre>
+<pre class="output">
+3.14
+6.00
+</pre>
+<p>Read more: <a href="../language/enums.html">Enumerations</a>.</p>
+
+<h2>Errors</h2>
+<p>Throw a value to signal an error, then handle it with <code>do</code>/<code>catch</code>. Use <code>try?</code> when you want a failure to produce <code>nil</code>.</p>
+<pre class="code" data-run>
+class DigError {
+    var reason: String
+}
+
+func dig(_ depth: Double) throws -&gt; String {
+    if depth &gt; 10 {
+        throw DigError(reason: "too deep")
+    }
+    return "dug \(depth) m"
+}
+
+do {
+    print(try dig(3))
+    print(try dig(50))
+} catch let e as DigError {
+    print("failed: \(e.reason)")
+}
+
+let result = try? dig(99)
+print(result ?? "nothing")
+</pre>
+<pre class="output">
+dug 3 m
+failed: too deep
+nothing
+</pre>
+<p>Read more: <a href="../language/throwing.html">Throwing errors</a>, <a href="../language/catching.html">Handling errors</a>.</p>
+
+<h2>Concurrency</h2>
+<p>Tasks cooperate on a single thread, switching when they suspend. Use <code>async let</code> to start tasks and <code>await</code> to wait for their results without blocking the other tasks.</p>
+<pre class="code" data-run>
+async func fetch(_ name: String, _ seconds: Double) -&gt; String {
+    await Task.sleep(seconds)
+    return "\(name) arrived"
+}
+
+Task {
+    async let a = fetch("pick", 0.2)
+    async let b = fetch("lamp", 0.1)
+    let (ra, rb) = await (a, b)
+    print(ra, rb)
+}
+print("waiting…")
+</pre>
+<pre class="output">
+waiting…
+pick arrived	lamp arrived
+</pre>
+<p>Read more: <a href="../language/async-await.html">async and await</a>, <a href="../language/tasks.html">Tasks</a>.</p>
+
+<h2>Modules</h2>
+<p>Each file is a module. Mark declarations <code>public</code> to make them available to other modules, and use <code>import</code> to bring a module in. A selective import such as <code>import Foundation.JSON</code> lets you refer to that member as <code>JSON</code>.</p>
+<pre class="code" data-title="geometry.tork" data-fragment>
+public func area(_ w: Double, _ h: Double) -&gt; Double {
+    return w * h
+}
+
+func helper() { }        // private to this file
+</pre>
+<pre class="code" data-title="main.tork" data-fragment>
+import "./geometry" as Geometry
+
+print(Geometry.area(2, 3))
+</pre>
+<p>Read more: <a href="../language/modules.html">Modules</a>, <a href="../language/imports.html">Imports</a>.</p>
+
+<h2>Where to go next</h2>
+<p>Explore the <a href="../language/index.html">language guide</a> for more detail. If you already know Swift, Lua or Luau, the transition guides explain what's familiar and what's different.</p>
+<ul class="see-also">
+  <li><a href="from-lua.html">Coming from Lua and Luau →</a></li>
+  <li><a href="from-swift.html">Coming from Swift →</a></li>
+  <li><a href="../language/index.html">The language guide →</a></li>
+  <li><a href="../library/index.html">Standard library</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

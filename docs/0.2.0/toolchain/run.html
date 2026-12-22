@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running and the REPL · Tork docs</title>
+<meta name="description" content="tork run, and the interactive session.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="toolchain/run">
+<main class="wrap docs"><article class="prose">
+<h1>Running and the REPL</h1>
+<p class="lead">Run a source file with <code>tork run file.tork</code>, or start an interactive REPL with <code>tork</code>. Source files are compiled in memory before they run.</p>
+<pre class="code" data-lang="shell" data-title="shell">
+tork run file.tork
+tork run --bytecode file.tkb
+tork
+</pre>
+
+<p>To run a <code>.tkb</code> file, pass <code>--bytecode</code>. The command refuses bytecode without that flag because bytecode is trusted by the runtime. Pass <code>--check-contracts</code> before the file to lower <code>@requires</code> and <code>@ensures</code> clauses into runtime assertions for testing.</p>
+<h2>The REPL</h2>
+<p>Running <code>tork</code> with no arguments starts the REPL. It opens the standard library and makes Foundation, System and Testing available as globals. Expression results use the same readable representations as <a href="../batteries/inspect.html">Inspect</a>, including display-only summaries. Declarations remain available in later entries, and an unfinished entry continues at the <code>...</code> prompt.</p>
+<p>Math and Concurrency are available through <code>import Math</code> and <code>import Concurrency</code>, including in the REPL. Loading Foundation also loads its Math dependency; it does not create a Math global.</p>
+<p>A selective import such as <code>import Foundation.JSON</code> remains available in later entries. A later declaration of <code>JSON</code> replaces that shorthand; Tab can complete the selected name.</p>
+<p><code>tork repl --json</code> provides a session for editors, with one JSON request and response per line (capped at 16 MiB per line). Terminal history is stored in <code>~/.tork_history</code> (created with mode <code>0600</code>), up to 1,000 entries. Press Ctrl-D on an empty line to quit.</p>
+<h2>Pass arguments to a file</h2>
+<p>For example, save this as <code>greet.tork</code>. The first argument is the script path; user arguments start at index 2.</p>
+<pre class="code" data-lang="tork" data-title="greet.tork">
+import System.CommandLine
+print("Hello, " .. (CommandLine.arguments[2] ?? "world") .. "!")
+</pre>
+<pre class="code" data-lang="shell">
+tork run greet.tork Ada
+</pre>
+<pre class="output">
+Hello, Ada!
+</pre>
+<h2>Try an expression in the REPL</h2>
+<p>Declarations stay available between entries. Use <code>:type</code> to ask the checker for an expression’s type, and <code>:quit</code> to leave.</p>
+<pre class="code" data-lang="text">
+&gt; let count = 3
+&gt; count * 2
+6
+&gt; :type count
+Double
+&gt; :quit
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>For a source file, the command compiles in memory and runs the resulting chunk. After the main chunk finishes, it drives the task scheduler.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="packages.html">Packages →</a></li>
+  <li><a href="../start/first-program.html">Your first program</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

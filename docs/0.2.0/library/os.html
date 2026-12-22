@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OS · Tork docs</title>
+<meta name="description" content="A clock and local or UTC dates. No files and no processes.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/os">
+<main class="wrap docs"><article class="prose">
+<h1>OS</h1>
+<p class="lead">The core <code>OS</code> library provides a clock and local or UTC date and time functions (all tagged <code>@effect(Clock)</code>). For file and process access, see the optional <a href="../batteries/io.html">IO</a> and <a href="../batteries/system.html">System</a> libraries.</p>
+<pre class="code" data-run>
+print(type(of: OS.clock()))
+print(OS.date(&quot;!%Y&quot;, OS.time([year: 2026, month: 10, day: 30])))
+print(OS.time([year: 2026, month: 1, day: 2])! - OS.time([year: 2026, month: 1, day: 1])!)
+</pre>
+<pre class="output">
+number
+2026
+86400
+</pre>
+
+<h3 class="fn" id="clock">OS.clock() -&gt; Double</h3>
+<p>Returns the host-provided clock in seconds (<code>@bounded @effect(Clock)</code>). The <code>tork</code> command supplies a monotonic clock; without a host callback it falls back to C's <code>clock()</code>, which measures processor time.</p>
+
+<h3 class="fn" id="time">OS.time(date?) -&gt; Double?</h3>
+<p>Returns seconds since the epoch (<code>@bounded @effect(Clock)</code>). A date table is interpreted as UTC; with no argument, it returns the current time. It returns <code>nil</code> for a date before the epoch or if the wall clock is unavailable.</p>
+
+<h3 class="fn" id="date">OS.date(format: fmt?, time: t?) -&gt; String, table, or nil</h3>
+<p>Formats a time in the host's local timezone (<code>@bounded @effect(Clock)</code>); prefix the format with <code>"!"</code> for UTC. The time defaults to now. Use <code>"*t"</code> or <code>"!*t"</code> to return local or UTC date fields. A time that cannot be converted returns <code>nil</code>.</p>
+
+<h2>Examples</h2>
+<h3>Format a fixed date</h3>
+<p>Provide a timestamp to produce a UTC date string.</p>
+<pre class="code" data-run>
+let timestamp = OS.time([year: 2026, month: 11, day: 5, hour: 0])
+print(OS.date(format: &quot;!%Y-%m-%d&quot;, time: timestamp))
+</pre>
+<pre class="output">
+2026-11-05
+</pre>
+<h3>Read date fields</h3>
+<p>Use <code>"!*t"</code> when you need individual UTC fields.</p>
+<pre class="code" data-run>
+let date = OS.date(format: &quot;!*t&quot;, time: 0)
+print(date.year, date.month, date.day)
+</pre>
+<pre class="output">
+1970	1	1
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>OS.clock</code></td><td>Uses the host clock callback, or C's clock as a fallback</td><td>Returns seconds</td></tr>
+<tr><td>Date and time functions</td><td>Convert UTC date tables or format local and UTC dates</td><td>No file or process access</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="debug.html">Debug →</a></li>
+  <li><a href="../batteries/system.html">System</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

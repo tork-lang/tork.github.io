@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coroutine · Tork docs</title>
+<meta name="description" content="Create, resume, yield, and status.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/coroutine">
+<main class="wrap docs"><article class="prose">
+<h1>Coroutine</h1>
+<p class="lead">A coroutine is a thread that can suspend and resume while preserving its own stack. Use this library to control coroutines directly; the optional task scheduler builds on them.</p>
+<pre class="code" data-run>
+let co = Coroutine.create({
+    print(&quot;a&quot;)
+    Coroutine.yield(10)
+    print(&quot;b&quot;)
+    return 20
+})
+let (ok, n) = Coroutine.resume(co)
+print(ok, n, Coroutine.status(co))
+let (ok2, m) = Coroutine.resume(co)
+print(ok2, m, Coroutine.status(co))
+</pre>
+<pre class="output">
+a
+true	10	suspended
+b
+true	20	dead
+</pre>
+
+<h3 class="fn" id="create">Coroutine.create(f) -&gt; Thread</h3>
+<p>Creates a suspended coroutine that runs <code>f</code> when first resumed. <code>wrap</code> instead returns a function that resumes a coroutine and raises its errors.</p>
+
+<h3 class="fn" id="resume">Coroutine.resume(co, ...) -&gt; (Bool, ...)</h3>
+<p>Resumes the coroutine and returns <code>true</code> followed by its yielded or returned values. On failure it returns <code>false</code> and the error.</p>
+
+<h3 class="fn" id="yield">Coroutine.yield(...) -&gt; ...</h3>
+<p>Suspends the running coroutine and passes values back to <code>resume</code>. Arguments passed to the next <code>resume</code> become the results of <code>yield</code>.</p>
+
+<h3 class="fn" id="status">Coroutine.status(co) -&gt; String</h3>
+<p>Returns <code>"running"</code>, <code>"suspended"</code>, <code>"normal"</code> or <code>"dead"</code>.</p>
+
+<h2>Examples</h2>
+<h3>Pass values back into a coroutine</h3>
+<p>The next resume supplies the result of the suspended <code>yield</code> call.</p>
+<pre class="code" data-run>
+let worker = Coroutine.create({
+    let name = Coroutine.yield(&quot;ready&quot;)
+    return &quot;Hello, &quot; .. name
+})
+print(Coroutine.resume(worker))
+print(Coroutine.resume(worker, &quot;Mole&quot;))
+</pre>
+<pre class="output">
+true	ready
+true	Hello, Mole
+</pre>
+<h3>Wrap a producer</h3>
+<p>A wrapped coroutine returns yielded values directly and raises errors.</p>
+<pre class="code" data-run>
+let nextNumber = Coroutine.wrap({
+    Coroutine.yield(1)
+    Coroutine.yield(2)
+})
+print(nextNumber(), nextNumber())
+</pre>
+<pre class="output">
+1	2
+</pre>
+<h3>Close a coroutine</h3>
+<p>A suspended coroutine can be closed when it is no longer needed.</p>
+<pre class="code" data-run>
+let worker = Coroutine.create({ Coroutine.yield() })
+Coroutine.resume(worker)
+print(Coroutine.close(worker), Coroutine.status(worker))
+</pre>
+<pre class="output">
+true	dead
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>yield</code></td><td>Suspends the coroutine and preserves its stack</td><td>Can yield from nested Tork calls</td></tr>
+<tr><td><code>close</code></td><td>Closes a suspended or dead coroutine</td><td>Returns success or an error</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="task.html">Task →</a></li>
+  <li><a href="../language/coroutines.html">Coroutines</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

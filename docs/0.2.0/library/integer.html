@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Int · Tork docs</title>
+<meta name="description" content="Bitwise, unsigned and arithmetic operations for 64-bit integers.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/integer">
+<main class="wrap docs"><article class="prose">
+<h1>Int</h1>
+<p class="lead">The callable <code>Int</code> table provides bitwise, unsigned and other operations on signed 64-bit <code>Int</code> values. Use ordinary arithmetic and comparison operators for signed calculations.</p>
+<p>Create an integer with a literal such as <code>42i</code> or convert a value with <code>Int(value)</code>. <code>Int.min</code> and <code>Int.max</code> give the signed limits. The library also provides unsigned comparisons and division, bit operations (including <code>nonzeroBitCount</code>) and <code>clamped</code> (all <code>@pure @bounded</code>). Select minima and maxima with integer comparisons; the limit constants are not functions.</p>
+<pre class="code" data-run>
+let n = Int(&quot;2A&quot;, radix: 16)
+print(Double(n))
+print(Int.remainder(-7i, 2i), -7i % 2i)
+print(Int.unsignedLess(-1i, 1i))
+</pre>
+<pre class="output">
+42
+-1	1
+false
+</pre>
+
+<div class="callout warning"><p><strong>remainder and % differ</strong><code>Int.remainder</code> keeps the dividend's sign, and <code>%</code> the divisor's: <code>Int.remainder(-7i, 2i)</code> is <code>-1</code>, <code>-7i % 2i</code> is <code>1</code>.</p></div>
+
+<h2>Examples</h2>
+<h3>Work with integer flags</h3>
+<p>Combine and test flags without converting them to floating-point numbers.</p>
+<pre class="code" data-run>
+let read = 1i
+let write = 2i
+let flags = Int.bitOr(read, write)
+print(Int.bitAnd(flags, write) != 0i)
+</pre>
+<pre class="output">
+true
+</pre>
+<h3>Limit a value</h3>
+<p>Use <code>clamped</code> to keep an integer within a range.</p>
+<pre class="code" data-run>
+let retries = 12i
+print(Int.clamped(retries, 0i, 5i))
+</pre>
+<pre class="output">
+5
+</pre>
+<h3>Read a bit field</h3>
+<p>Bit positions start at zero.</p>
+<pre class="code" data-run>
+print(Int.bits(of: 0xA5i, at: 4i, count: 4i))
+</pre>
+<pre class="output">
+10
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>42i</code></td><td>A 64-bit integer value</td><td>Keeps integer precision</td></tr>
+<tr><td><code>Int.*</code> call</td><td>Operates on integer values</td><td>No conversion to <code>Double</code></td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="bit32.html">Bit32 →</a></li>
+  <li><a href="../language/numbers.html">Numbers</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

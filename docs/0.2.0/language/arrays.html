@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrays · Tork docs</title>
+<meta name="description" content="Create and modify Tork arrays, access elements, and iterate using 1-based indexes.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/arrays">
+<main class="wrap docs"><article class="prose">
+<h1>Arrays</h1>
+<p class="lead">An array is a table with sequential numeric keys starting at <code>1</code>. Access the first element with <code>xs[1]</code> and, for a non-empty array, the last with <code>xs[#xs]</code>.</p>
+<p>Create a mutable array with <code>var</code>, then use table methods to add elements:</p>
+<pre class="code" data-run>
+var tools = [&quot;pick&quot;, &quot;shovel&quot;, &quot;lamp&quot;]
+tools.append(&quot;rope&quot;)
+print(#tools, tools[1], tools[#tools])
+tools.insert(&quot;map&quot;, at: 1)
+print(tools[1], #tools)
+</pre>
+<pre class="output">
+4	pick	rope
+map	5
+</pre>
+
+<p><code>#xs</code> counts the consecutive non-<code>nil</code> elements starting at index <code>1</code>. A <code>nil</code> entry ends that sequence, even if later keys contain values.</p>
+<p><code>xs.append(v)</code> adds a value at the end; <code>xs.insert(v, at: 1)</code> inserts one at the front and shifts the existing elements. A table literal bound directly with <code>let</code> is read-only; see <a href="variables.html">Variables and scope</a>.</p>
+<h2>Iterating over an array</h2>
+<p>Use <code>for x in xs</code> to visit the values in order. To work with positions instead, use <code>for i in 1...#xs</code>.</p>
+<pre class="code" data-run>
+var total = 0
+for s in [10, 7, 9] { total += s }
+print(total)
+</pre>
+<pre class="output">
+26
+</pre>
+
+<div class="callout note"><p><strong>Arrays and dictionaries are tables</strong>Sequential array keys can be stored in the table's array part; other keys are stored in its hash part. Learn more in <a href="dictionaries.html">Dictionaries</a>.</p></div>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Array literal</td><td>A table; a constant shape is cloned from a template</td><td>Parity</td></tr>
+<tr><td><code>xs[i]</code> in the array part</td><td>An unsigned bounds check</td><td>Parity</td></tr>
+<tr><td><code>#xs</code></td><td>The length of the array part</td><td>Parity</td></tr>
+<tr><td><code>for x in xs</code> on a plain table</td><td>Array-part iteration without an iterator call</td><td>Parity with Lua's <code>ipairs</code></td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="dictionaries.html">Dictionaries →</a></li>
+  <li><a href="iterating.html">Iterating</a></li>
+  <li><a href="../library/table.html">Table methods</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

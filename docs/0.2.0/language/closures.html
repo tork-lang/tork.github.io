@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closures · Tork docs</title>
+<meta name="description" content="Create Tork closures, capture variables and pass trailing closures to functions.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/closures">
+<main class="wrap docs"><article class="prose">
+<h1>Closures</h1>
+<p class="lead">A closure is a function value that can capture bindings from its surrounding scope. You can store a closure, return it from a function or pass it as an argument.</p>
+<p>Here, <code>makeCounter</code> returns a closure that remembers and updates <code>count</code>. The <code>sort</code> call passes a trailing closure that compares word lengths:</p>
+<pre class="code" data-run>
+func makeCounter(step: Double = 1) -&gt; () -&gt; Double {
+    var count = 0
+    return {
+        count += step
+        return count
+    }
+}
+let next = makeCounter(step: 5)
+let _ = next()
+print(next())
+
+let words = [&quot;dig&quot;, &quot;build&quot;, &quot;explore&quot;]
+words.sort() { a, b in #a &gt; #b }
+print(words.joined(separator: &quot;, &quot;))
+
+let twice = { x in x * 2 }
+print(twice(4))
+</pre>
+<pre class="output">
+10
+explore, build, dig
+8
+</pre>
+
+<h2>Captured state</h2>
+<p>A closure can keep using a local variable after the function that created it has returned. Each call to <code>makeCounter()</code> creates a separate <code>count</code>, so these two counters advance independently:</p>
+<pre class="code" data-run>
+func makeCounter() -&gt; () -&gt; Double {
+    var count = 0
+    return {
+        count += 1
+        return count
+    }
+}
+
+let first = makeCounter()
+let second = makeCounter()
+print(first(), first(), second())
+</pre>
+<pre class="output">
+1	2	1
+</pre>
+
+<h2>Parameters and trailing closures</h2>
+<p>Write parameters before <code>in</code>, as in <code>{ x in x * 2 }</code>, or use <code>$0</code>, <code>$1</code> and so on as shorthand for the closure's arguments.</p>
+<p>This example passes a stored closure to <code>apply</code>, then passes a closure directly after the call. Both use <code>$0</code> for their first argument:</p>
+<pre class="code" data-run>
+func apply(_ value: Double, _ transform: (Double) -&gt; Double) -&gt; Double {
+    return transform(value)
+}
+
+let double = { $0 * 2 }
+print(apply(4, double))
+print(apply(4) { $0 + 3 })
+</pre>
+<pre class="output">
+8
+7
+</pre>
+
+<p>A closure passed as the last argument can be written after the call. Its opening <code>{</code> must be on the same line as the call.</p>
+<h2>Trailing closures in conditions</h2>
+<p>If that call appears in an <code>if</code>, <code>guard</code> or <code>while</code> condition, a <code>for</code>-<code>in</code> source, or a <code>switch</code> subject, wrap the call in parentheses so the trailing closure is not confused with the following block.</p>
+<pre class="code" data-run>
+func check(_ predicate: () -&gt; Bool) -&gt; Bool {
+    return predicate()
+}
+
+let level = 3
+if (check { level &gt;= 3 }) {
+    print("ready to explore")
+}
+</pre>
+<pre class="output">
+ready to explore
+</pre>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Closure expressions</td><td>Ordinary closures; captured bindings are represented as upvalues</td><td>Parity</td></tr>
+<tr><td>Trailing closure</td><td>The last argument to the call</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="table-functions.html">Functions in tables →</a></li>
+  <li><a href="functions.html">Defining functions</a></li>
+  <li><a href="variables.html">Variables and scope</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

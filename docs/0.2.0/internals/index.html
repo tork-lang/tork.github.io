@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runtime design · Tork docs</title>
+<meta name="description" content="What libtork is made of, and the budgets it keeps.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="internals/index">
+<main class="wrap docs"><article class="prose">
+<h1>Runtime design</h1>
+<p class="lead">Explore how libtork represents values, executes code, manages memory and compiles source. The runtime can also be built without the compiler.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Budget</th><th>Limit</th></tr></thead>
+<tbody>
+<tr><td>Language</td><td>pure C99, with an optional computed-goto path</td></tr>
+<tr><td>Core size</td><td>runtime and standard library under 20K lines and under 300 KB of arm64 code at -O2</td></tr>
+<tr><td>Standard state</td><td>under 48 KiB of live heap after collection with stdlib open; optional batteries are measured separately</td></tr>
+<tr><td>GC</td><td>incremental work with an atomic phase; pause time depends on the work performed</td></tr>
+<tr><td>Load</td><td>linear in the bytecode size, with no verification pass</td></tr>
+</tbody></table></div>
+
+<p>Public symbols are <code>tk_</code> (runtime), <code>tkL_</code> (library helpers), and <code>tkc_</code> (compiler). Internal symbols are <code>tki_</code>.</p>
+<h2>Work with an array</h2>
+<p>A table can present an array-like interface to Tork code. The runtime decides how to store its keys.</p>
+<pre class="code" data-run>
+let tools = [&quot;lamp&quot;, &quot;rope&quot;]
+print(tools[1], #tools)
+</pre>
+<pre class="output">
+lamp	2
+</pre>
+<h2>Call a function</h2>
+<p>A Tork call creates a frame in the current thread; see <a href="threads.html">Threads and calls</a> for the details.</p>
+<pre class="code" data-run>
+func double(_ value: Double) -&gt; Double {
+    return value * 2
+}
+print(double(21))
+</pre>
+<pre class="output">
+42
+</pre>
+<h2>Measured performance</h2>
+<p>The <a href="https://github.com/tork-lang/tork-benchmarks/blob/main/results.md">latest benchmark results</a> use 15 samples per configuration across all 32 workloads on Apple M1 Max (macOS arm64), Tork <code>0.2.0</code> (20 Dec 2026). They cover execution, memory, GC, compilation, loading, state creation and code size alongside the earlier 100-sample full report. The full performance gate is not met. See the full results for noise and individual regressions. The budgets above remain design goals.</p>
+<h2>Explore the runtime</h2>
+<p>Start with <a href="values.html">Values and memory</a>, then follow how <a href="tables.html">tables</a>, <a href="threads.html">calls</a> and the <a href="gc.html">garbage collector</a> use those values. For the source-to-bytecode path, see the <a href="compiler.html">compiler</a> and <a href="instructions.html">instruction set</a>.</p>
+<p>The table above describes design goals and budgets; it is not a measurement of a particular build or workload.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Tork calls use frames in a thread’s value stack. An embedder can load Tork bytecode without linking the compiler.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="values.html">Values and memory →</a></li>
+  <li><a href="../embedding/index.html">Embedding</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

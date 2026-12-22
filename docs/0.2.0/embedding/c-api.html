@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The C API · Tork docs</title>
+<meta name="description" content="A 1-based stack, the same as the language.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="embedding/c-api">
+<main class="wrap docs"><article class="prose">
+<h1>The C API</h1>
+<p class="lead">The C API exchanges values through a stack. The public source-tree headers are <code>tork.h</code>, <code>tork_lib.h</code> and <code>tork_compile.h</code>; the amalgamation combines them in <code>tork.h</code>.</p>
+<p>The API shares stack conventions with Lua and Luau, but signatures and behavior can differ. See the porting guides for <a href="from-lua.html">Lua</a> and <a href="from-luau.html">Luau</a>.</p>
+<ul>
+  <li>In a C function, the arguments are at <code>1...n</code>. <code>tk_gettop</code> is how many values are on the frame.</li>
+  <li>A negative index counts from the top: <code>-1</code> is the top value.</li>
+  <li><code>tk_settop(L, 0)</code> empties the frame. <code>tk_settop(L, n)</code> fills with nil or drops values.</li>
+  <li>Pseudo-indices (<code>TK_REGISTRYINDEX</code>, <code>TK_GLOBALSINDEX</code>, <code>tk_upvalueindex(i)</code>) sit outside any real stack index.</li>
+  <li><code>tk_pcall</code>'s error handler is a stack index. <code>TK_NOHANDLER</code> (0) means none.</li>
+</ul>
+<p>Library errors number arguments from 1: <code>tkL_argerror(L, 1, ...)</code> reports <code>#1</code>. A C function returns how many results it pushed. <code>tk_yield(L, n)</code> suspends a coroutine.</p>
+<p>In compiler REPL mode, <code>tkc_Options.plainnames</code> accepts <code>Module.Member</code> spellings to retain selected imports across entries. The <code>declared</code> callback reports a selection with that spelling and <code>plain = 1</code>; a host records it for later entries.</p>
+<p>For release builds, <code>tkc_Options.strip = 1</code> omits prototype debug names (preserving <code>TK_PF_NAMED</code> label lists), line tables and local/upvalue debug info, and <code>tkc_Options.importpath</code> / <code>importpathud</code> lets a host rewrite static import paths at compile time. Setting <code>tkc_Options.check_contracts = 1</code> lowers <code>@requires</code> and <code>@ensures</code> attributes into runtime checks (default <code>0</code>: completely erased). At load time, <code>tk_Config.bytecode_key</code> lets a host pass a 32-byte ChaCha20 decryption key to <code>tk_newstate</code>, overriding any key embedded in <code>TORK_PROFILE_HEADER</code>.</p>
+<h2>Register a C function</h2>
+<p>The callback reads two arguments at indexes 1 and 2, pushes one result and returns the result count. This complete example uses the amalgamation header:</p>
+<pre class="code" data-lang="c" data-title="binding.c">
+#include &lt;stdio.h&gt;
+#include &quot;tork.h&quot;
+
+static int add(tk_State *L) {
+    double a = tkL_checknumber(L, 1);
+    double b = tkL_checknumber(L, 2);
+    tk_pushnumber(L, a + b);
+    return 1;
+}
+
+int main(void) {
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    tk_openlibs(L);
+    tk_pushcfunction(L, add, &quot;add&quot;);
+    tk_setglobal(L, &quot;add&quot;);
+    int status = tk_dostring(L, &quot;print(add(2, 3))&quot;);
+    tk_close(L);
+    return status == TK_OK ? 0 : 1;
+}
+</pre>
+<pre class="output">5</pre>
+<p>Register host functions before freezing the shared globals with <code>tk_sandbox</code>.</p>
+<h2 id="labels">Host functions with labels</h2>
+<p>A host function whose name lists its parameter labels, as Swift writes a function's name, binds labeled arguments as a Tork function does. A call can leave out any parameter:</p>
+<pre class="code" data-lang="c" data-title="labels.c">
+#include &lt;stdio.h&gt;
+#include &quot;tork.h&quot;
+
+/* Text(_:style:width:): a call may leave out style and width. */
+static int text(tk_State *L) {
+    const char *content = tk_tostring(L, 1);
+    const char *style = tk_isnoneornil(L, 2) ? &quot;-&quot; : tk_tostring(L, 2);
+    double width = tk_isnoneornil(L, 3) ? 0 : tk_tonumber(L, 3);
+    printf(&quot;%s style=%s width=%g\n&quot;, content, style, width);
+    return 0;
+}
+
+int main(void) {
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    tk_openlibs(L);
+    tk_pushcfunction(L, text, &quot;Text(_:style:width:)&quot;);
+    tk_setglobal(L, &quot;Text&quot;);
+    int status = tk_dostring(L,
+        &quot;Text(\&quot;25:00\&quot;, width: 120)\n&quot;
+        &quot;Text(\&quot;Pause\&quot;, style: \&quot;title\&quot;)\n&quot;);
+    tk_close(L);
+    return status == TK_OK ? 0 : 1;
+}
+</pre>
+<pre class="output">25:00 style=- width=120
+Pause style=title width=0</pre>
+<ul>
+  <li>The name lists every parameter in order, with <code>_</code> for one without a label. A method's receiver is its first parameter: <code>&quot;animate(_:_:_:duration:)&quot;</code> is called as <code>node.animate(&quot;width&quot;, 120, duration: 0.2)</code>.</li>
+  <li>A parameter that a call leaves out arrives as nil, or is absent when no later argument is given.</li>
+  <li>An argument that matches no parameter arrives after the parameters, in the order written. A function that takes no extra arguments can report a misspelled label by checking that <code>tk_gettop</code> is at most its parameter count.</li>
+  <li>The name is not copied: it must stay valid and unchanged while the state is open, because a call site caches its match by the name's address. A name without <code>(</code> takes its arguments in order; the standard library's functions do.</li>
+  <li><code>tkL_register</code> uses an entry's name as its field too, so register a labeled function with <code>tk_pushcfunction</code> and store it under its plain name: <code>tk_setfield(L, -2, &quot;Text&quot;)</code>. Errors and stack traces show the whole name.</li>
+  <li>A definition file declares the function with a labeled function type, so <code>tork check</code> checks its calls: <code>let Text: (String, style: String? = nil, width: Double? = nil) -&gt; ()</code>. See <a href="../toolchain/check.html#host-modules">Check calls of a host's module</a>.</li>
+</ul>
+<h2>Check a numeric conversion</h2>
+<p><code>tk_tonumberx</code> reports conversion success separately from the value. This lets a host distinguish a valid zero from a failed conversion.</p>
+<pre class="code" data-lang="c" data-title="stack.c">
+#include &lt;stdio.h&gt;
+#include &quot;tork.h&quot;
+
+int main(void) {
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    tk_pushnumber(L, 0);
+    int ok = 0;
+    double value = tk_tonumberx(L, -1, &amp;ok);
+    printf(&quot;value: %.0f, valid: %d\n&quot;, value, ok);
+    tk_settop(L, 0);
+    tk_close(L);
+    return 0;
+}
+</pre>
+<pre class="output">value: 0, valid: 1</pre>
+<p><code>tk_tonumberx</code> accepts numbers and numeric strings; use <code>tk_tointegerx</code> for Tork’s separate <code>Int</code> type.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>A C callback receives arguments in its stack frame and returns the number of result values it pushed. A protected call reports failures with a status and an error value.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="from-lua.html">Porting a Lua host →</a></li>
+  <li><a href="from-luau.html">Porting a Luau host</a></li>
+  <li><a href="userdata.html">Userdata and bindings</a></li>
+  <li><a href="../internals/threads.html">Threads and calls</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

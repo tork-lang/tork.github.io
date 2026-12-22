@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground · Tork</title>
+<meta name="description" content="Try Tork in your browser. Write and run code instantly.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="css/site.css?v=28">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="" data-nav="playground">
+<main>
+<div class="wrap">
+  <div class="pg-head">
+    <div>
+      <h1>Playground</h1>
+      <p class="muted">Try Tork in your browser. Write and run code instantly — or try the <a href="demo.html">live 3D demo</a>.</p>
+    </div>
+    <div class="pg-tools">
+      <select id="examples" aria-label="Examples">
+        <option value="">Examples</option>
+        <option value="hello">Hello, Tork</option><option value="greet">Optionals</option><option value="shapes">Enums and classes</option><option value="classes">Classes</option><option value="closures">Closures and tables</option><option value="errors">Errors</option><option value="tasks">Tasks and async/await</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-bar">
+      <span class="pg-file">main.tork</span>
+      <span class="status" id="status" aria-live="polite">Loading Tork…</span>
+      <button class="pg-run" type="button" id="run" disabled>Run <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8L7 4Z" fill="currentColor" stroke="none"/></svg> <kbd>⌘↵</kbd></button>
+    </div>
+    <div class="editor" id="editor">
+      <div class="gutter" id="gutter" aria-hidden="true">1</div>
+      <div class="edit-area">
+        <pre aria-hidden="true"><code id="hl"></code></pre>
+        <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Tork source code"></textarea>
+      </div>
+    </div>
+    <div class="pg-out">
+      <div class="out-tabs" role="tablist">
+        <button class="out-tab on" type="button" data-tab="output" role="tab">Output</button>
+        <button class="out-tab" type="button" data-tab="logs" role="tab">Logs</button>
+      </div>
+      <div class="out-body" id="output" role="log"><span class="note">Press Run to see the output.</span></div>
+      <div class="out-body" id="logs" hidden></div>
+    </div>
+  </div>
+</div>
+<script type="application/json" id="samples">
+{
+  "hello": "// Hello, Tork!\nlet name = \"world\"\nprint(\"Hello, \\(name)!\")\n\n// Try changing this code and run it again.\nfor i in 1...3 {\n    print(\"\\(i) little mole\\(i == 1 ? \"\" : \"s\") digging\")\n}\n",
+  "greet": "func greet(_ name: String?) -> String {\n    return \"Hello, \\(name ?? \"world\")!\"\n}\n\nprint(greet(nil))\nprint(greet(\"Tork\"))\n// Simple. Just works.\n",
+  "shapes": "import Math\nenum Shape {\n    case circle(radius: Double)\n    case rect(w: Double, h: Double)\n\n    func area() -> Double {\n        switch self {\n        case .circle(let r): return Math.pi * r * r\n        case .rect(let w, let h): return w * h\n        }\n    }\n}\n\nclass Inventory {\n    var items: [String: Double] = [:]\n\n    func add(_ name: String, _ count: Double = 1) {\n        items[name] = (items[name] ?? 0) + count\n    }\n}\n\nlet shapes = [Shape.circle(radius: 1), Shape.rect(w: 2, h: 3)]\nfor s in shapes {\n    print(\"area: \\(s.area())\")\n}\n\nvar bag = Inventory()\nbag.add(\"apple\", 3)\nprint(\"apples: \\(bag.items[\"apple\"] ?? 0)\")\n",
+  "classes": "// Classes have reference semantics, optional inheritance and `deinit`.\nclass Account {\n    var owner: String\n    var balance: Double = 0\n\n    init(owner: String) {\n        self.owner = owner\n    }\n\n    func deposit(_ amount: Double) {\n        balance += amount\n    }\n\n    func describe() -> String {\n        return \"\\(owner): \\(balance)\"\n    }\n}\n\nclass Savings: Account {\n    var rate: Double = 0.02\n\n    func addInterest() {\n        deposit(balance * rate)\n    }\n\n    override func describe() -> String {\n        return super.describe() .. \" (savings)\"\n    }\n}\n\nlet s = Savings(owner: \"Ada\")\ns.deposit(100)\ns.addInterest()\nprint(s.describe())\n",
+  "closures": "// Closures capture variables; tables are arrays and dictionaries.\nfunc counter() -> () -> Double {\n    var n = 0\n    return { n += 1; return n }\n}\n\nlet next = counter()\nlet _first = next()\nlet _second = next()\nprint(\"count: \\(next())\")\n\nfunc map(_ xs: [String], _ f: (String) -> Double) -> [Double] {\n    var out: [Double] = []\n    for x in xs { out.append(f(x)) }\n    return out\n}\n\nvar words = [\"explore\", \"dig\", \"create\", \"build\"]\nlet lengths = map(words) { #$0 }\nwords.sort() { a, b in #a < #b }\nprint(words.joined(separator: \", \"))\nprint(\"lengths: \\(lengths.joined(separator: \" \"))\")\n",
+  "errors": "// Errors are thrown values; `try` marks every call that can throw.\nclass ParseError {\n    var text: String\n}\n\nfunc parse(_ text: String) throws -> Double {\n    guard let n = Double(text) else {\n        throw ParseError(text: text)\n    }\n    return n\n}\n\nfor input in [\"42\", \"0x1F\", \"mole\"] {\n    do {\n        print(\"parsed \\(try parse(input))\")\n    } catch let e as ParseError {\n        print(\"not a number: \\(e.text)\")\n    }\n}\n\nlet maybe = try? parse(\"nope\")\nprint(\"try? gives \\(maybe ?? \"nil\")\")\n",
+  "tasks": "// Tasks are coroutines on one thread; `await` suspends only the task.\nasync func dig(_ name: String, _ seconds: Double) -> String {\n    await Task.sleep(seconds)\n    return \"\\(name) dug for \\(seconds)s\"\n}\n\nTask {\n    async let a = dig(\"Ada\", 0.2)\n    async let b = dig(\"Bo\", 0.1)\n    let (ra, rb) = await (a, b)\n    print(ra)\n    print(rb)\n}\nprint(\"started\")\n"
+}
+</script>
+</main>
+<script src="js/nav.js?v=6"></script>
+<script src="js/highlight.js"></script>
+<script src="js/site.js?v=17"></script>
+<script src="js/playground.js?v=12"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porting a Luau host · Tork docs</title>
+<meta name="description" content="How a Luau C host maps onto Tork: sandbox, tagged userdata, vectors and buffers.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="embedding/from-luau">
+<main class="wrap docs"><article class="prose">
+<h1>Porting a Luau host</h1>
+<p class="lead">Tork offers features familiar to Luau hosts, including sandboxing, tagged userdata, vectors, buffers and read-only tables. Check each API's signature and ownership rules when porting.</p>
+<p>Start with <a href="from-lua.html">Porting a Lua host</a> for stack conventions. Tork has its own implementation and does not load Luau source or bytecode.</p>
+
+<h2>The same program</h2>
+<p>Open the libraries, register a metatable and destructor for tag <code>1</code>, and store a handle and vector as globals. Freeze the shared environment after registering those values.</p>
+<div class="compare">
+<div><p class="label">Luau</p>
+<pre class="code" data-lang="c" data-title="luau_host.c">
+#include "lua.h"
+#include "lualib.h"
+#include &lt;stdlib.h&gt;
+
+typedef struct Handle { int id; } Handle;
+
+static void destroy_handle(lua_State *L, void *data) {
+    (void)L;
+    (void)data;  /* Release any external resources held by the handle. */
+}
+
+int main(void) {
+    lua_State *L = luaL_newstate();
+    if (L == NULL) return 1;
+    luaL_openlibs(L);
+
+    lua_newtable(L);
+    lua_setuserdatametatable(L, 1);
+    lua_setuserdatadtor(L, 1, destroy_handle);
+
+    Handle *h = lua_newuserdatataggedwithmetatable(L, sizeof(Handle), 1);
+    h-&gt;id = 7;
+    lua_setglobal(L, "handle");
+
+    lua_pushvector(L, 3, 4, 0);
+    lua_setglobal(L, "dir");
+    luaL_sandbox(L);
+    lua_close(L);
+    return 0;
+}
+</pre></div>
+<div><p class="label">Tork</p>
+<pre class="code" data-lang="c" data-title="tork_host.c">
+#include "tork.h"
+#include "tork_lib.h"
+#include &lt;stdlib.h&gt;
+
+typedef struct Handle { int id; } Handle;
+
+static void destroy_handle(void *data) {
+    (void)data;  /* Release any external resources held by the handle. */
+}
+
+int main(void) {
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    tk_openlibs(L);
+
+    tk_newtable(L);
+    tk_setuserdatametatable(L, 1);
+    tk_setuserdatadtor(L, 1, destroy_handle);
+
+    Handle *h = (Handle *)tk_newuserdatatagged(L, sizeof(Handle), 1);
+    h-&gt;id = 7;
+    tk_setglobal(L, "handle");
+
+    tk_pushvector(L, 3, 4, 0);
+    tk_setglobal(L, "dir");
+    tk_sandbox(L);
+    tk_close(L);
+    return 0;
+}
+</pre></div>
+</div>
+<p>Set the tag's metatable before creating the userdata. Tork's <code>tk_newuserdatatagged</code> attaches the registered metatable automatically; in Luau, use <code>lua_newuserdatataggedwithmetatable</code> for that behavior.</p>
+
+<h2>The Luau calls</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Luau</th><th>Tork</th></tr></thead>
+<tbody>
+<tr><td><code>luaL_sandbox(L)</code></td><td><code>tk_sandbox(L)</code>. Freezes the globals, their directly stored tables and those tables' metatables, all per-type metatables and their <code>__index</code> tables (including <code>String</code> and <code>Buffer</code>), and the table methods. Nested host values need separate protection.</td></tr>
+<tr><td><code>luaL_sandboxthread(T)</code></td><td><code>tk_sandboxthread(T)</code>. A writable environment whose <code>__index</code> is the frozen globals.</td></tr>
+<tr><td><code>lua_newuserdatatagged</code>, <code>lua_setuserdatatag</code>, <code>lua_touserdatatagged</code>, <code>lua_userdatatag</code></td><td><code>tk_newuserdatatagged</code>, <code>tk_setuserdatatag</code>, <code>tk_touserdatatagged</code>, <code>tk_userdatatag</code></td></tr>
+<tr><td><code>lua_newuserdatataggedwithmetatable</code></td><td><code>tk_newuserdatatagged</code> also attaches the tag's registered metatable.</td></tr>
+<tr><td><code>lua_setuserdatametatable(L, tag)</code></td><td><code>tk_setuserdatametatable(L, tag)</code>. Pops the table.</td></tr>
+<tr><td><code>lua_setuserdatadtor(L, tag, dtor)</code></td><td><code>tk_setuserdatadtor(L, tag, dtor)</code>. The function is <code>void (*)(void *)</code>, not <code>void (*)(lua_State *, void *)</code>.</td></tr>
+<tr><td><code>lua_pushlightuserdatatagged</code>, <code>lua_tolightuserdatatagged</code></td><td><code>tk_pushlightuserdatatagged</code>, <code>tk_tolightuserdatatagged</code></td></tr>
+<tr><td><code>lua_pushvector</code>, <code>lua_tovector</code></td><td><code>tk_pushvector</code>, <code>tk_tovector</code>. Three floats, stored in the value.</td></tr>
+<tr><td><code>lua_newbuffer</code>, <code>lua_tobuffer</code></td><td><code>tk_newbuffer</code>, <code>tk_tobuffer</code></td></tr>
+<tr><td><code>lua_setreadonly</code>, <code>lua_getreadonly</code></td><td><code>tk_setreadonly</code>, <code>tk_getreadonly</code>. <code>tk_freeze</code> is permanent from Tork code.</td></tr>
+<tr><td><code>lua_ref</code>, <code>lua_unref</code></td><td><code>tk_ref</code>, <code>tk_unref</code>. The value stays on the stack, as in Luau.</td></tr>
+<tr><td><code>lua_resume(L, from, nargs)</code></td><td><code>tk_resume(T, from, nargs)</code>. Results stay on <code>T</code>.</td></tr>
+<tr><td><code>lua_callbacks(L)-&gt;interrupt</code></td><td><code>tk_setinterrupt(L, fn)</code>, then <code>tk_requestinterrupt(L)</code> from any thread. <code>fn</code> is <code>void (*)(tk_State *, int gc)</code>.</td></tr>
+</tbody></table></div>
+
+<div class="callout warning"><p><strong>Destructor ownership</strong>Tork passes the userdata payload to the destructor, which must not call back into Tork. Release any external resources held by the payload, but do not free the payload itself: the runtime owns that memory.</p></div>
+<div class="callout important"><p><strong>Luau bytecode is not Tork bytecode</strong><code>luau_compile</code> followed by <code>luau_load</code> does not apply. Compile Tork source with <code>tk_loadstring</code> or <code>tk_dostring</code> (<code>tork_compile.h</code>), or pass Tork bytecode to <code>tk_load</code>.</p></div>
+
+<h2>What a script sees</h2>
+<p>A vector pushed with <code>tk_pushvector</code> is a vector value, and <code>type</code> reports <code>"vector"</code>. A buffer is the <code>buffer</code> library's block. A sandboxed script cannot replace <code>print</code> or the metatable of a library. The source the host compiles is Tork, so <code>local</code> and <code>function</code> are not the spelling. <a href="../start/from-lua.html">Coming from Lua and Luau</a> is that half of the port.</p>
+
+<h2>Push and read a vector</h2>
+<p>Push a vector onto the stack and read its components while the value remains available:</p>
+<pre class="code" data-lang="c" data-title="vector.c">
+#include &lt;stdio.h&gt;
+#include &quot;tork.h&quot;
+
+int main(void) {
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    tk_pushvector(L, 3, 4, 0);
+    const float *v = tk_tovector(L, -1);
+    if (v != NULL) printf(&quot;%.0f %.0f %.0f\n&quot;, v[0], v[1], v[2]);
+    tk_close(L);
+    return 0;
+}
+</pre>
+<pre class="output">3 4 0</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p><code>tk_sandbox</code> freezes tables that already exist. It does not wrap every later call. A tagged userdata is one heap block plus the tag's shared metatable. A vector is three floats in the value, so <code>tk_pushvector</code> does not allocate.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="userdata.html">Userdata and bindings →</a></li>
+  <li><a href="sandbox.html">Sandbox and interrupts</a></li>
+  <li><a href="from-lua.html">Porting a Lua host</a></li>
+  <li><a href="../library/vector.html">Vector</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundation: Collections · Tork docs</title>
+<meta name="description" content="Foundation provides Set, Deque and OrderedDictionary. Raw arrays and dictionaries use standard table methods.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="batteries/foundation-collections">
+<main class="wrap docs"><article class="prose">
+<h1>Foundation: Collections</h1>
+<p class="lead">Foundation provides Set, Deque and OrderedDictionary. Raw arrays and dictionaries use standard table methods.</p>
+<p>Part of <a href="foundation.html">Foundation</a>. Import the module or select a member before using it.</p>
+<h2>Example</h2>
+<pre class="code" data-run>
+import Foundation
+let supplies = Foundation.Set([&quot;lamp&quot;, &quot;rope&quot;])
+supplies.insert(&quot;map&quot;)
+print(supplies.count(), supplies.contains(&quot;lamp&quot;))
+</pre>
+<pre class="output">
+3	true
+</pre>
+
+<h2>Standard arrays and dictionaries</h2>
+<p>Raw arrays and dictionaries belong to the <a href="../library/table.html">standard table library</a>. Use literals and <code>Array(repeating:count:)</code>; Foundation has no Array or Dictionary wrapper. Array algorithms include <code>map</code>, <code>compactMap</code>, <code>flatMap</code>, <code>filter</code>, <code>reduce</code>, <code>forEach</code>, <code>allSatisfy</code>, <code>reversed</code>, <code>first</code>, <code>last</code> and explicit predicate searches. Dictionary operations include <code>keys</code>, <code>values</code>, <code>mapValues</code>, <code>filterEntries</code>, <code>forEachEntry</code>, <code>merge</code>, <code>updateValue</code> and <code>removeValue</code>.</p>
+<p>Raw table equality is identity; <code>contentsEqual</code> explicitly compares stored keys and ordinary values without recursive comparison. Sequence operations end at the first nil; <code>map</code> preserves indices and holes, while <code>compactMap</code> packs. <code>count()</code> walks all stored keys, and a stored method-name key takes precedence. Indexed iteration uses normal <code>for (i, x) in a.enumerated()</code> syntax.</p>
+<h2>Optional collection types</h2>
+<h3><code>Set(table)</code></h3>
+<p>Creates a set from the elements <code>1..#t</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>count()</code>, <code>isEmpty()</code>, <code>contains(x)</code></td><td>Return the count, test whether empty, or test membership.</td></tr>
+<tr><td><code>insert(x)</code></td><td>true if it was new</td></tr>
+<tr><td><code>remove(x)</code></td><td>true if it was there</td></tr>
+<tr><td><code>union(o)</code>, <code>intersection(o)</code>, <code>subtracting(o)</code>, <code>symmetricDifference(o)</code></td><td>new <code>Set</code>s (<code>o</code> is a <code>Set</code> or a table of elements)</td></tr>
+<tr><td><code>formUnion(o)</code>, <code>formIntersection(o)</code>, <code>subtract(o)</code></td><td>in place</td></tr>
+<tr><td><code>isSubset(of)</code>, <code>isSuperset(of)</code>, <code>isDisjoint(with)</code>, <code>==</code></td><td>Test relationships between sets or compare them for equality.</td></tr>
+<tr><td><code>map(f)</code> (a raw array), <code>filter(f)</code> (a <code>Set</code>), <code>sorted(by)</code> (a raw array), <code>forEach(f)</code></td><td>Transform, filter, sort or visit elements.</td></tr>
+</tbody></table></div>
+<h3><code>Deque()</code></h3>
+<p>A double-ended queue, O(1) at both ends. <code>d[i]</code> reads and writes from the front (1-based).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>count()</code>, <code>isEmpty()</code>, <code>first()</code>, <code>last()</code></td><td>Return the count, test whether empty, or get the first or last element where available.</td></tr>
+<tr><td><code>append(x)</code>, <code>prepend(x)</code></td><td>Add an element at the back or front.</td></tr>
+<tr><td><code>popFirst()</code>, <code>popLast()</code></td><td>the element, or nil when empty</td></tr>
+<tr><td><code>removeAll()</code></td><td>Remove every element.</td></tr>
+</tbody></table></div>
+<h3><code>OrderedDictionary()</code></h3>
+<p>A dictionary that iterates in insertion order. A store to an existing key keeps its place; a removal is O(n).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>d[k]</code>, <code>d[k] = v</code>, <code>d[k] = nil</code></td><td>read, insert, update or remove a stored value</td></tr>
+<tr><td><code>count()</code>, <code>isEmpty()</code>, <code>keys()</code>, <code>values()</code></td><td>in order</td></tr>
+<tr><td><code>updateValue(v, forKey)</code>, <code>removeValue(forKey)</code></td><td>the old value</td></tr>
+<tr><td><code>forEach(f)</code>, <code>for (k, v) in d</code></td><td>in order</td></tr>
+</tbody></table></div>
+
+<h2>Transform an array</h2>
+<p>Use <code>filter</code> to create a new array containing matching elements.</p>
+<pre class="code" data-run>
+var scores = [3, 8, 5]
+let passed = scores.filter({ (score) in score &gt;= 5 })
+print(passed.joined(&quot;, &quot;))
+</pre>
+<pre class="output">
+8, 5
+</pre>
+
+<h2>More examples</h2>
+<h3>Update a dictionary</h3>
+<p>An update returns the previous value for the key.</p>
+<pre class="code" data-run>
+var inventory = [lamp: 2]
+let previous = inventory.updateValue(3, &quot;lamp&quot;)
+print(previous, inventory[&quot;lamp&quot;])
+</pre>
+<pre class="output">
+2	3
+</pre>
+<h3>Use a deque</h3>
+<p>Add and remove elements from both ends of a queue.</p>
+<pre class="code" data-run>
+import Foundation
+let queue = Foundation.Deque()
+queue.append(&quot;second&quot;)
+queue.prepend(&quot;first&quot;)
+print(queue.popFirst(), queue.popLast())
+</pre>
+<pre class="output">
+first	second
+</pre>
+
+<ul class="see-also"><li><a href="foundation.html">Foundation overview</a></li><li><a href="json.html">JSON</a></li></ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

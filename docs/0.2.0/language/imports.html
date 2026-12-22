@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imports · Tork docs</title>
+<meta name="description" content="Import Tork modules by name, path or member, and understand aliases and cycles.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/imports">
+<main class="wrap docs"><article class="prose">
+<h1>Imports</h1>
+<p class="lead">Use <code>import</code> to load a module and bind it to a name. Use <code>require(path)</code> when the path needs to be computed at runtime.</p>
+<h2>Import a file</h2>
+<p>Save these files in the same directory. The first exports a greeting function:</p>
+<pre class="code" data-title="greeting.tork" data-fragment>
+public func hello(_ name: String) -&gt; String {
+    return "Hello, \(name)!"
+}
+</pre>
+<p>The second imports it using a path relative to the importing file:</p>
+<pre class="code" data-title="main.tork" data-fragment>
+import "./greeting" as Greeting
+
+print(Greeting.hello("Ada"))
+</pre>
+<p>Run the entry file from that directory:</p>
+<pre class="code" data-lang="shell">
+tork run main.tork
+</pre>
+<pre class="output">
+Hello, Ada!
+</pre>
+<p><code>import Name</code> loads a module registered by the host and binds it as <code>Name</code>. The string form, <code>import "path" as Name</code>, loads the supplied path; <code>./</code> and <code>../</code> are relative to the current file. The host resolves paths; the core runtime has no file system of its own. For <code>tork check</code> and the language server, a module the host registers has the types its package lists; see <a href="../toolchain/packages.html#host-types">Packages</a>.</p>
+
+<h2>Load a computed path</h2>
+<p>Use <code>require</code> when the path is determined by the program. For example, save this value in <code>settings.tork</code>:</p>
+<pre class="code" data-title="settings.tork" data-fragment>
+return [theme: "dark"]
+</pre>
+<p>Then load it from <code>dynamic.tork</code> in the same directory:</p>
+<pre class="code" data-title="dynamic.tork" data-fragment>
+let moduleName = "settings"
+let settings = require("./" .. moduleName)
+print(settings.theme)
+</pre>
+<pre class="code" data-lang="shell">
+tork run dynamic.tork
+</pre>
+<pre class="output">
+dark
+</pre>
+
+<h2>Use a path alias</h2>
+<p>Aliases in <a href="torkrc.html"><code>.torkrc</code></a> give a directory a short name. For example, create this file in your project directory:</p>
+<pre class="code" data-lang="text" data-title=".torkrc">
+{
+    "aliases": { "shared": "./shared" }
+}
+</pre>
+<p>With a module at <code>shared/message.tork</code>:</p>
+<pre class="code" data-title="shared/message.tork" data-fragment>
+public let text = "Hello from shared"
+</pre>
+<p>Import it through the alias from <code>alias.tork</code> in the project directory:</p>
+<pre class="code" data-title="alias.tork" data-fragment>
+import "@shared/message" as Message
+
+print(Message.text)
+</pre>
+<pre class="code" data-lang="shell">
+tork run alias.tork
+</pre>
+<pre class="output">
+Hello from shared
+</pre>
+<h2 id="selective-imports">Selective imports</h2>
+<p><code>import Module.Member</code> makes <code>Member</code> available as shorthand for <code>Module.Member</code>, without exposing the root name. Use a separate import for each member:</p>
+<pre class="code" data-run>
+import Foundation.JSON
+import Foundation.Set
+let doc = try JSON.decode("{\"n\":3}")
+let items = Set([1, 2])
+print(doc.n, items.count())
+</pre>
+<pre class="output">3	2</pre>
+<p>Selections from the same root share one module binding in a file. Each use reads the member from that module, and calls retain the same plain-call or method-call convention as qualified access. A separate <code>import Module</code> also exposes the root name.</p>
+<p>Selected names follow module-local visibility and shadowing rules and cannot be reassigned, though their members may still be mutable. A selected type can be used in annotations, as in <code>import Foundation.Date</code> followed by <code>let d: Date = Date(0)</code>.</p>
+<p>Selective imports accept one member segment. They do not support aliases, string paths, wildcards, or <code>public</code> and <code>private</code> modifiers.</p>
+<h2>Cycles</h2>
+<p>If a module is imported again while it is still loading, the cyclic importer receives a locked placeholder. Reading or writing one of its fields before loading finishes raises an error. Once the module finishes, its public names are copied into the placeholder.</p>
+<p>A module that returns a value cannot be required while it is still loading; doing so raises an error.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>import Name</code></td><td>A module binding loaded through <code>require("Name")</code></td><td>Parity with <code>require</code></td></tr>
+<tr><td><code>import Module.Member</code></td><td>Member access through a shared module binding</td><td>Parity with qualified access; no wrapper or member binding</td></tr>
+<tr><td><code>import "path" as Name</code></td><td>A module binding loaded through <code>require</code> with the path string</td><td>Parity</td></tr>
+<tr><td>Cycle</td><td>A locked placeholder filled when the module finishes</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="torkrc.html">.torkrc →</a></li>
+  <li><a href="modules.html">Modules</a></li>
+  <li><a href="../embedding/sandbox.html">Sandbox</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

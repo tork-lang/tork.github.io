@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cancellation · Tork docs</title>
+<meta name="description" content="Cancel Tork tasks and handle CancellationError when awaiting their results.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/cancellation">
+<main class="wrap docs"><article class="prose">
+<h1>Cancellation</h1>
+<p class="lead">Call <code>cancel()</code> on a task handle to request cancellation. Awaiting a cancelled task raises a <code>CancellationError</code>.</p>
+<h2>Cancel a queued task</h2>
+<p><code>Task { }</code> queues work for a later scheduler turn. This example cancels the task before it begins, then catches the error when awaiting its handle:</p>
+<pre class="code" data-run>
+Task {
+    let t = Task {
+        await Task.sleep(10)
+        print(&quot;ran&quot;)
+    }
+    t.cancel()
+    do {
+        try await t
+    } catch let e as CancellationError {
+        print(&quot;cancelled&quot;)
+    }
+}
+</pre>
+<pre class="output">
+cancelled
+</pre>
+
+<p>A cancelled queued, sleeping or waiting task is closed by the scheduler instead of being resumed. A running task can observe a cancellation request with <code>Task.isCancelled()</code> or reach a suspension point.</p>
+<h2>Cancel a sleeping task</h2>
+<p>This worker starts and suspends in <code>Task.sleep</code>. The parent cancels it, handles the cancellation, and continues its own work:</p>
+<pre class="code" data-run>
+Task {
+    let worker = Task {
+        print("worker started")
+        await Task.sleep(10)
+        print("worker finished")
+    }
+
+    await Task.yield()
+    worker.cancel()
+    do {
+        try await worker
+    } catch let error as CancellationError {
+        print("worker cancelled")
+    }
+    print("parent continues")
+}
+</pre>
+<pre class="output">
+worker started
+worker cancelled
+parent continues
+</pre>
+
+<h2>Cancel a waiting task</h2>
+<p>Cancelling a task does not automatically cancel another task it is waiting for. Here, the observer stops waiting while the download task continues:</p>
+<pre class="code" data-run>
+Task {
+    let download = Task {
+        await Task.sleep(0.01)
+        return "download complete"
+    }
+    let observer = Task {
+        print("observer waiting")
+        print(await download)
+    }
+
+    await Task.yield()
+    observer.cancel()
+    do {
+        try await observer
+    } catch let error as CancellationError {
+        print("observer cancelled")
+    }
+    print(await download)
+}
+</pre>
+<pre class="output">
+observer waiting
+observer cancelled
+download complete
+</pre>
+
+<h2>Check the current task</h2>
+<p><code>Task.isCancelled()</code> reports whether the currently running task has a cancellation request. Cancelling a child does not cancel its parent:</p>
+<pre class="code" data-run>
+Task {
+    print(Task.isCancelled())
+}
+</pre>
+<pre class="output">
+false
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>t.cancel()</code></td><td>Marks the task; the scheduler closes its coroutine when cancellation takes effect</td><td>Preserves cancellation ordering</td></tr>
+<tr><td><code>catch let e as CancellationError</code></td><td>A type test of the thrown value</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="coroutines.html">Coroutines →</a></li>
+  <li><a href="tasks.html">Tasks</a></li>
+  <li><a href="catching.html">Handling errors</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

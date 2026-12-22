@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standard library · Tork docs</title>
+<meta name="description" content="Explore Tork's standard library, including strings, tables, numbers, coroutines and tasks.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/index">
+<main class="wrap docs"><article class="prose">
+<h1>Standard library</h1>
+<p class="lead">Tork's standard library provides functions and types for everyday work, from primitive values, strings and tables to coroutines and tasks.</p>
+<p>An embedding host can open the standard library with <code>tk_openlibs</code>, and a build can leave individual libraries out. The <code>task</code> scheduler is optional.</p>
+<p><code>Int</code>, <code>Double</code>, <code>String</code>, raw tables, <code>Buffer</code> and native <code>Vector</code> operations stay in stdlib, alongside <code>Bit32</code>, <code>Coroutine</code>, <code>Task</code>, <code>Debug</code> and <code>os</code>. <a href="../batteries/math.html">Math</a> and <a href="../batteries/concurrency.html">Concurrency</a> are optional batteries: use <code>import Math</code> or <code>import Concurrency</code>. Opening stdlib neither registers nor loads them.</p>
+<h2>A quick example</h2>
+<p>Use string and table methods together to prepare values for display:</p>
+<pre class="code" data-run>
+let tools = "lamp,rope,map".split(separator: ",")
+print("Tools:", tools.joined(separator: " / "))
+print("Count:", #tools)
+</pre>
+<pre class="output">
+Tools:	lamp / rope / map
+Count:	3
+</pre>
+<h2>Explore the library</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Library</th><th>What it provides</th></tr></thead>
+<tbody>
+<tr><td><a href="base.html">Global functions</a></td><td>Print values, inspect types, work with tables and make protected calls.</td></tr>
+<tr><td><a href="types.html">Type values</a></td><td>Create and convert values with <code>Int</code>, <code>Double</code>, <code>String</code>, <code>Buffer</code> and <code>Vector</code>.</td></tr>
+<tr><td><a href="string.html">String</a></td><td>Work with bytes, substrings, case, splitting and plain-text search.</td></tr>
+<tr><td><a href="patterns.html">String patterns</a></td><td>Find, match and replace text using Tork's pattern syntax.</td></tr>
+<tr><td><a href="table.html">Table methods</a></td><td>Append, insert, remove, sort and join table elements.</td></tr>
+<tr><td><a href="integer.html">Int</a></td><td>Work with 64-bit integers using bitwise and unsigned operations.</td></tr>
+<tr><td><a href="bit32.html">Bit32</a></td><td>Perform 32-bit bitwise operations on numbers.</td></tr>
+<tr><td><a href="vector.html">Vector</a></td><td>Create and operate on three-component floating-point vectors.</td></tr>
+<tr><td><a href="buffer.html">Buffer</a></td><td>Read, write and pack data in fixed-size byte buffers.</td></tr>
+<tr><td><a href="utf8.html">String UTF-8</a></td><td>Use the UTF-8 character pattern and string methods for Unicode scalars.</td></tr>
+<tr><td><a href="coroutine.html">Coroutine</a></td><td>Create, resume, yield from and close coroutines.</td></tr>
+<tr><td><a href="task.html">Task</a></td><td>Schedule cooperative tasks and await their results.</td></tr>
+<tr><td><a href="os.html">os</a></td><td>Read a clock and work with UTC dates and times.</td></tr>
+<tr><td><a href="debug.html">Debug</a></td><td>Inspect call information and produce tracebacks.</td></tr>
+</tbody></table></div>
+
+<h2>Positions and ranges</h2>
+<p>Many library positions use 1-based indexes and inclusive ranges. Where supported, negative positions count from the end. Buffer byte offsets and bit positions start at 0. Check each function for its indexing rules; error messages number arguments from 1.</p>
+
+<div class="callout note"><p><strong>Loading code</strong>The runtime library has no <code>loadString</code>; an embedding host loads code with <code>tk_load</code>. The <code>tork</code> command provides a <code>loadString</code> built on the compiler.</p></div>
+
+<p>The core <code>os</code> library does not provide file, process or environment access. Optional libraries beyond the standard library are available as <a href="../batteries/index.html">batteries</a>.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Eligible built-in call</td><td>A register-based fast call, with the same result as its C function</td><td>Avoids generic call overhead</td></tr>
+<tr><td>Library omitted from a build</td><td>Its names are unavailable</td><td>Can reduce host binary size</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="base.html">Global functions →</a></li>
+  <li><a href="../language/index.html">The language</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

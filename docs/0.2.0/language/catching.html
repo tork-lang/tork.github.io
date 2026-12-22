@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handling errors · Tork docs</title>
+<meta name="description" content="Handle Tork errors with do/catch, try?, pcall and xpcall.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/catching">
+<main class="wrap docs"><article class="prose">
+<h1>Handling errors</h1>
+<p class="lead">Handle errors with <code>do</code>/<code>catch</code>, turn a failure into <code>nil</code> with <code>try?</code>, or use <code>pcall</code> and <code>xpcall</code> for protected calls.</p>
+<h2>Catch an error</h2>
+<p>This example catches a <code>DigError</code>, uses <code>try?</code> to provide a fallback, and captures another thrown value with <code>pcall</code>:</p>
+<pre class="code" data-run>
+class DigError {
+    var reason: String
+}
+
+func dig(_ depth: Double) throws -&gt; String {
+    if depth &gt; 10 { throw DigError(reason: &quot;too deep&quot;) }
+    return &quot;dug \(depth) m&quot;
+}
+
+do {
+    print(try dig(3))
+    print(try dig(50))
+} catch let e as DigError {
+    print(&quot;failed: \(e.reason)&quot;)
+}
+
+print((try? dig(99)) ?? &quot;nothing&quot;)
+
+let (ok, err) = pcall({ throw &quot;boom&quot; })
+print(ok)
+print(err)
+</pre>
+<pre class="output">
+dug 3 m
+failed: too deep
+nothing
+false
+boom
+</pre>
+
+<p><code>catch let e as T</code> handles a value that matches <code>T</code>. A bare <code>catch</code> handles the thrown value as <code>error</code>; if no catch matches, the error is re-raised.</p>
+
+<h2>Handle different errors</h2>
+<p>Use a typed catch for a known error and a bare catch for anything else. Here, an empty name produces an <code>InputError</code>, while <code>"?"</code> produces a string error:</p>
+<pre class="code" data-run>
+class InputError {
+    var message: String
+}
+
+func validate(_ text: String) throws -&gt; String {
+    if text == "" { throw InputError(message: "name is empty") }
+    if text == "?" { throw "unsupported name" }
+    return text
+}
+
+func show(_ text: String) {
+    do {
+        print(try validate(text))
+    } catch let problem as InputError {
+        print("Invalid: \(problem.message)")
+    } catch {
+        print("Other: \(error)")
+    }
+}
+
+show("Ada")
+show("")
+show("?")
+</pre>
+<pre class="output">
+Ada
+Invalid: name is empty
+Other: unsupported name
+</pre>
+
+<h2>Use a fallback with try?</h2>
+<p><code>try?</code> keeps all results on success and returns one <code>nil</code> on failure. Wrap the expression in parentheses before applying <code>??</code>, because <code>try?</code> extends over the expression to its right:</p>
+<pre class="code" data-run>
+func lookup(_ name: String) throws -&gt; String {
+    if name == "lamp" { return "in stock" }
+    throw "not found"
+}
+
+let available = (try? lookup("lamp")) ?? "unavailable"
+let missing = (try? lookup("rope")) ?? "unavailable"
+print(available)
+print(missing)
+</pre>
+<pre class="output">
+in stock
+unavailable
+</pre>
+
+<h2>Transform an error with xpcall</h2>
+<p><code>xpcall</code> runs a protected function and passes a thrown value to an error handler. It returns a success flag and, on failure, the handler's result:</p>
+<pre class="code" data-run>
+func load() throws -&gt; String {
+    throw "missing configuration"
+}
+
+let (ok, result) = xpcall({ try load() }, { problem in
+    return "Could not start: \(problem)"
+})
+print(ok, result)
+</pre>
+<pre class="output">
+false	Could not start: missing configuration
+</pre>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>do</code> / <code>catch</code></td><td>An in-frame protected region, with instructions to install and remove the handler</td><td>Faster than <code>pcall</code> with a newly allocated closure</td></tr>
+<tr><td><code>try? f(x)</code></td><td>A protected region around the operand</td><td>Parity with <code>pcall(f, x)</code></td></tr>
+<tr><td><code>pcall</code> and <code>xpcall</code></td><td>Protected function calls</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="async-await.html">async and await →</a></li>
+  <li><a href="throwing.html">Throwing errors</a></li>
+  <li><a href="type-checks.html">Type checks and casts</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

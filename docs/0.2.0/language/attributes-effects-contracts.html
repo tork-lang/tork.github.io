@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attributes, effects and contracts · Tork docs</title>
+<meta name="description" content="Enforce purity, bounded control flow, host effect boundaries, and erased contracts statically with zero runtime cost.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/attributes-effects-contracts">
+<main class="wrap docs"><article class="prose">
+<h1>Attributes, effects and contracts</h1>
+<p class="lead">Functions, methods, initializers, protocol requirements, function types and host definition files can carry safety attributes, domain effect tags and lightweight contracts. <a href="../toolchain/check.html#safety-and-contracts"><code>tork check</code></a> verifies them statically, and the compiler erases them to zero bytes by default.</p>
+
+<pre class="code" data-run data-title="clamp.tork">
+@pure
+@bounded
+@requires(lo &lt;= hi)
+@ensures(result &gt;= lo)
+@ensures(result &lt;= hi)
+func clamp(_ v: Double, _ lo: Double, _ hi: Double) -&gt; Double {
+    if v &lt; lo { return lo }
+    if v &gt; hi { return hi }
+    return v
+}
+
+print(clamp(15, 0, 10))
+print(clamp(-3, 0, 10))
+</pre>
+<pre class="output">
+10
+0
+</pre>
+
+<p>Place attributes before the declaration (and before <code>public</code>, <code>static</code>, <code>override</code> or <code>async</code>). You can stack multiple <code>@requires</code>, <code>@ensures</code>, <code>@effect</code> and <code>@forbid</code> attributes; repeating single-use attributes (<code>@discardableResult</code>, <code>@pure</code>, <code>@nothrow</code>, <code>@bounded</code>) reports <code>E1159</code>, and misplaced or unknown attributes report <code>E1158</code> or <code>E1175</code>.</p>
+
+<h2>Structural safety attributes</h2>
+
+<h3>Purity with <code>@pure</code></h3>
+<p><code>@pure</code> proves (<code>E1177</code>) that a function writes no outer, captured, module or receiver/parameter paths, neither throws unhandled errors nor suspends (<code>async</code>), performs no host <code>@effect(...)</code>, and calls only <code>@pure</code> functions:</p>
+<pre class="code" data-run data-title="pure.tork">
+@pure
+func lerp(_ a: Double, _ b: Double, _ t: Double) -&gt; Double {
+    return a + (b - a) * t
+}
+
+@pure
+func midpoint(_ a: Double, _ b: Double) -&gt; Double {
+    return lerp(a, b, 0.5)
+}
+
+print(midpoint(10, 20))
+</pre>
+<pre class="output">
+15
+</pre>
+
+<h3>Exception safety with <code>@nothrow</code></h3>
+<p><code>@nothrow</code> guarantees (<code>E1162</code> / <code>E1163</code>) that no unhandled error escapes the function. Any throwing call inside must be handled with <code>do</code>/<code>catch</code> or converted with <code>try?</code>:</p>
+<pre class="code" data-run data-title="nothrow.tork">
+func parsePositive(_ text: String) throws -&gt; Double {
+    let n = Double(text)
+    if n == nil || n &lt;= 0 {
+        throw &quot;invalid positive number&quot;
+    }
+    return n
+}
+
+@nothrow
+func parseOrDefault(_ text: String, _ fallback: Double) -&gt; Double {
+    do {
+        return try parsePositive(text)
+    } catch {
+        return fallback
+    }
+}
+
+print(parseOrDefault(&quot;42&quot;, 1))
+print(parseOrDefault(&quot;-5&quot;, 1))
+</pre>
+<pre class="output">
+42
+1
+</pre>
+
+<h3>Bounded control flow with <code>@bounded</code></h3>
+<p><code>@bounded</code> guarantees (<code>E1178</code>) no <code>while</code> or <code>repeat</code> loops, no direct or mutual recursion, and calls only to other <code>@bounded</code> functions. Finite <code>for ... in</code> and range loops (such as <code>1...#xs</code>) are allowed:</p>
+<pre class="code" data-run data-title="bounded.tork">
+@pure
+@bounded
+func weightedSum(_ xs: [Double]) -&gt; Double {
+    var total = 0.0
+    for i in 1...#xs {
+        total += (xs[i] ?? 0) * i
+    }
+    return total
+}
+
+print(weightedSum([10, 20, 30]))
+</pre>
+<pre class="output">
+140
+</pre>
+
+<h2>Host-declared domain effects</h2>
+<p>A host <a href="../toolchain/packages.html#types-of-host-modules">definition file</a> (<code>types.tork</code>) or a Tork module can declare custom capability tags with <code>effect Name</code>, tag functions that trigger them with <code>@effect(Name, ...)</code>, and forbid them across entire call trees with <code>@forbid(Name, ...)</code> (<code>E1176</code>, <code>E1179</code>). Because <code>effect</code> is contextual, it can still be used as a normal variable name.</p>
+<pre class="code" data-run data-title="effects.tork">
+effect WorldWrite
+effect AssetLoad
+
+var heroX = 0.0
+
+@effect(WorldWrite)
+func moveHero(_ dx: Double) {
+    heroX += dx
+}
+
+@forbid(AssetLoad)
+func stepFrame(_ dt: Double) {
+    moveHero(dt * 10)
+}
+
+typealias StepHook = @forbid(AssetLoad) (Double) -&gt; ()
+
+func runHook(_ hook: StepHook, _ dt: Double) {
+    hook(dt)
+}
+
+runHook(stepFrame, 0.5)
+print(heroX)
+</pre>
+<pre class="output">
+5
+</pre>
+
+<ul>
+  <li><strong>Transitive checking:</strong> if <code>stepFrame</code> later calls a helper that performs <code>AssetLoad</code>, <code>tork check</code> reports <code>E1179</code> with the call chain connecting them.</li>
+  <li><strong>Attributed function types:</strong> callback parameters and <code>typealias</code> signatures accept <code>@pure</code>, <code>@nothrow</code>, <code>@bounded</code>, <code>@effect(...)</code> and <code>@forbid(...)</code>, verifying closures contextually at the call site.</li>
+  <li><strong>Strict mode:</strong> run <code>tork check --effects=strict</code> to also report unknown-effect callees (<code>E1164</code>) inside non-<code>async</code>, non-<code>throws</code>, or constrained functions.</li>
+</ul>
+
+<h3>Built-in standard library and battery effects</h3>
+<p>Tork's standard library declares six global capability effects usable anywhere without an import, and optional batteries declare their own domain effects:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Scope</th><th>Effect</th><th>Tagged operations</th></tr></thead>
+<tbody>
+<tr><td>Stdlib (global)</td><td><code>Console</code></td><td><code>print</code>, <code>Inspect.dump</code>, <code>Logging.StreamLogHandler</code></td></tr>
+<tr><td>Stdlib (global)</td><td><code>Clock</code></td><td><code>OS.clock</code>, <code>OS.time</code>, <code>OS.date</code>, <code>Foundation.Date.now</code>, <code>Duration.measure</code>, <code>Task.sleep</code>, <code>Task.delay</code></td></tr>
+<tr><td>Stdlib (global)</td><td><code>DynamicLoad</code></td><td><code>load</code>, <code>require</code></td></tr>
+<tr><td>Stdlib (global)</td><td><code>Debug</code></td><td><code>Debug.info</code>, <code>Debug.traceback</code></td></tr>
+<tr><td>Stdlib (global)</td><td><code>Task</code></td><td><code>Task</code>, <code>Task.spawn</code>, <code>Task.yield</code>, <code>Task.isCancelled</code>, <code>Concurrency</code></td></tr>
+<tr><td>Stdlib (global)</td><td><code>Coroutine</code></td><td><code>Coroutine.*</code></td></tr>
+<tr><td><code>Math</code> / <code>Foundation</code></td><td><code>Random</code></td><td><code>Math.random</code>, <code>Math.seedRandom</code>, global <code>shuffle</code>/<code>randomElement</code>, <code>Foundation.UUID()</code> (isolated <code>RandomGenerator</code> is deterministic)</td></tr>
+<tr><td><code>IO</code></td><td><code>IORead</code>, <code>IOWrite</code></td><td>Filesystem reads/writes, <code>FileManager</code>, <code>FileHandle</code></td></tr>
+<tr><td><code>System</code></td><td><code>ProcessSpawn</code>, <code>EnvRead</code>, <code>EnvWrite</code>, <code>ProcessExit</code></td><td><code>Process</code>, <code>Pipe</code>, <code>Environment</code>, <code>processIdentifier</code>, <code>exit</code></td></tr>
+<tr><td><code>Logging</code></td><td><code>Log</code></td><td><code>Logger</code> level methods and <code>log(...)</code></td></tr>
+</tbody></table></div>
+
+<h2>Lightweight contracts</h2>
+<p><code>@requires(expr)</code> specifies a precondition proved at every call site (<code>E1180</code>) and assumed inside the function body. <code>@ensures(expr)</code> specifies a postcondition proved at every <code>return</code> (<code>E1181</code>) and propagated into the caller's control-flow state.</p>
+<p>Contract expressions cover a decidable subset (<code>E1175</code>): nullability (<code>x != nil</code>, <code>x == nil</code>), type checks (<code>x is T</code>), numeric bounds and comparisons (including collection <code>.count()</code>), conjunction <code>&amp;&amp;</code>, and <code>result == true =&gt; expr</code> implications inside <code>@ensures</code>.</p>
+
+<h3>Preconditions and bounds</h3>
+<p>A range loop <code>1...scores.count()</code> automatically satisfies <code>@requires(i &gt;= 1 &amp;&amp; i &lt;= xs.count())</code> inside the loop body:</p>
+<pre class="code" data-run data-title="bounds.tork">
+@pure
+@bounded
+@requires(i &gt;= 1 &amp;&amp; i &lt;= xs.count())
+func itemAt(_ xs: [Double], _ i: Double) -&gt; Double {
+    return xs[i] ?? 0
+}
+
+let scores = [10.0, 25.0, 40.0]
+var sum = 0.0
+for i in 1...scores.count() {
+    sum += itemAt(scores, i)
+}
+print(sum)
+</pre>
+<pre class="output">
+75
+</pre>
+
+<h3>Postconditions and flow narrowing</h3>
+<p>When a predicate carries <code>@ensures(result == true =&gt; target != nil)</code>, checking it in an <code>if</code> condition narrows <code>target</code> to non-nil inside the branch without extra unwrapping (<code>--explain</code> marks the narrowing with <code>contract</code> provenance):</p>
+<pre class="code" data-run data-title="narrowing.tork">
+class Player {
+    var hp: Double
+}
+
+@pure
+@bounded
+@ensures(result == true =&gt; target != nil)
+func isAlive(_ target: Player?) -&gt; Bool {
+    return target != nil &amp;&amp; target.hp &gt; 0
+}
+
+let hero: Player? = Player(hp: 50)
+if isAlive(hero) {
+    hero.hp -= 15
+    print(hero.hp)
+}
+</pre>
+<pre class="output">
+35
+</pre>
+
+<h3>Opt-in runtime checks</h3>
+<p>In default builds and normal <code>tork run</code> execution, contracts are completely erased. During development or testing, pass <code>--check-contracts</code> to turn <code>@requires</code> and <code>@ensures</code> into runtime assertions at function entry and return:</p>
+<pre class="code" data-lang="shell" data-title="shell">
+tork run --check-contracts game.tork
+tork test --check-contracts
+</pre>
+<p>C hosts using <code>libtork</code> can enable the same runtime assertions by setting <code>tkc_Options.check_contracts = 1</code> (<a href="../embedding/c-api.html">C API</a>).</p>
+
+<h2>Overrides and protocols</h2>
+<p>Subclasses and protocol conformances preserve behavioral contracts (<code>E1182</code>): an override or conforming method cannot strengthen <code>@requires</code>, weaken <code>@ensures</code>, or introduce an <code>@effect</code> forbidden by the base declaration.</p>
+<pre class="code" data-run data-title="protocol-contracts.tork">
+protocol DamageModel {
+    @pure
+    @bounded
+    @requires(raw &gt;= 0)
+    @ensures(result &gt;= 0)
+    func apply(_ raw: Double) -&gt; Double
+}
+
+class HalfArmor: DamageModel {
+    @pure
+    @bounded
+    @requires(raw &gt;= 0)
+    @ensures(result &gt;= 0)
+    func apply(_ raw: Double) -&gt; Double {
+        return raw * 0.5
+    }
+}
+
+let model: DamageModel = HalfArmor()
+print(model.apply(30))
+</pre>
+<pre class="output">
+15
+</pre>
+
+<h2>Checker diagnostics</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>E1158</code> / <code>E1159</code></td><td>Unknown or misplaced attribute, or duplicate single-use attribute (<code>@discardableResult</code>, <code>@pure</code>, <code>@nothrow</code>, <code>@bounded</code>).</td></tr>
+<tr><td><code>E1162</code> / <code>E1163</code></td><td>Unhandled throwing call inside a non-throwing or <code>@nothrow</code> function.</td></tr>
+<tr><td><code>E1164</code></td><td>Call with unknown effects under <code>tork check --effects=strict</code>.</td></tr>
+<tr><td><code>E1175</code> / <code>E1176</code></td><td>Malformed contract expression or undeclared <code>effect</code> tag in <code>@effect</code> / <code>@forbid</code>.</td></tr>
+<tr><td><code>E1177</code></td><td><code>@pure</code> violation (outer mutation, throw, <code>async</code>, host effect, or impure callee).</td></tr>
+<tr><td><code>E1178</code></td><td><code>@bounded</code> violation (<code>while</code>/<code>repeat</code> loop, recursion, or unbounded callee).</td></tr>
+<tr><td><code>E1179</code></td><td><code>@forbid</code> violation (forbidden effect reached directly or transitively).</td></tr>
+<tr><td><code>E1180</code> / <code>E1181</code></td><td><code>@requires</code> precondition not proved at call site, or <code>@ensures</code> postcondition not proved at <code>return</code>.</td></tr>
+<tr><td><code>E1182</code></td><td>Override or protocol conformance strengthens preconditions, weakens postconditions, or adds forbidden effects.</td></tr>
+</tbody></table></div>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>@pure</code>, <code>@nothrow</code>, <code>@bounded</code>, <code>effect</code>, <code>@effect</code>, <code>@forbid</code></td><td>Nothing: verified statically by <code>tork check</code> and omitted from bytecode</td><td>No runtime cost</td></tr>
+<tr><td><code>@requires</code>, <code>@ensures</code> (default)</td><td>Nothing: erased during compilation like type annotations</td><td>No runtime cost</td></tr>
+<tr><td><code>@requires</code>, <code>@ensures</code> (<code>--check-contracts</code>)</td><td>Assertion guards lowered at function entry and each <code>return</code></td><td>Opt-in for testing &amp; debug runs</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="varargs.html">Variadic functions →</a></li>
+  <li><a href="functions.html">Defining functions</a></li>
+  <li><a href="../toolchain/check.html#safety-and-contracts">Type checker</a></li>
+  <li><a href="../toolchain/packages.html#types-of-host-modules">Host definition files</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

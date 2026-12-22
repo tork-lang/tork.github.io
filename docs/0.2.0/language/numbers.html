@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numbers · Tork docs</title>
+<meta name="description" content="Learn how Tork represents doubles and 64-bit integers, and how their arithmetic works.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/numbers">
+<main class="wrap docs"><article class="prose">
+<h1>Numbers</h1>
+<p class="lead">Tork has two numeric types: <code>Double</code> for floating-point numbers and <code>Int</code> for 64-bit integers. Write an unsuffixed literal such as <code>42</code> for a double, or add <code>i</code> to write an integer, as in <code>42i</code>.</p>
+<h2>Doubles</h2>
+<p>Doubles use IEEE 754 floating-point representation. With double operands, <code>/</code> performs floating-point division, <code>~/</code> divides and rounds down, and <code>%</code> gives the floored modulo. Tork uses <code>~/</code> because <code>//</code> starts a comment.</p>
+<p>Use <code>^</code> for exponentiation. It binds more tightly than unary minus, so <code>-2 ^ 2</code> means <code>-(2 ^ 2)</code>:</p>
+<pre class="code" data-run>
+print(7 / 2, 7 ~/ 2, 7 % 2, 2 ^ 10)
+print(-2 ^ 2)
+print(-7 ~/ 2, -7 % 2)
+</pre>
+<pre class="output">
+3.5	3	1	1024
+-4
+-4	1
+</pre>
+
+<p>Numeric literals can use separators and different bases, for example <code>1_000_000</code>, <code>0x2A</code> and <code>0b101010</code>. Doubles also support fractional and exponent forms such as <code>3.25</code>, <code>1e-9</code> and <code>0x1p4</code>.</p>
+<h2>Integers</h2>
+<p>Two integers support <code>+ - * / ~/ %</code> and comparisons; unary <code>-</code> is also available. For integer operands, <code>/</code> truncates toward zero, <code>~/</code> rounds down, and <code>%</code> takes the divisor's sign.</p>
+<p>Addition, subtraction, multiplication and unary negation wrap on overflow. Division by <code>0i</code> is an error, as is dividing <code>Int.min</code> by <code>-1i</code> with <code>/</code> or <code>~/</code>.</p>
+<p>Use the <a href="../library/integer.html"><code>Int</code></a> library for bit operations, unsigned operations and conversions. Integer and double keys occupy different table slots: <code>t[1i]</code> and <code>t[1]</code> are distinct.</p>
+<pre class="code" data-run>
+let a = 42i
+let b = 8i
+print(type(of: a))
+print(a + b)
+print(a / b, a % b)
+print(b &lt; a)
+</pre>
+<pre class="output">
+integer
+50
+5	2
+true
+</pre>
+<p>In this example, <code>type(of: a)</code> returns <code>"integer"</code>. For a <code>Double</code>, it returns <code>"number"</code>.</p>
+
+<div class="callout warning"><p><strong>Convert between numeric types explicitly</strong>Arithmetic cannot mix an integer and a double: <code>1i + 2</code> raises an error. Convert with <code>Double(n)</code> or <code>Int(x)</code>. The <code>^</code> and <code>..</code> operators do not accept integers; use <code>String(n)</code> to convert one to text.</p></div>
+
+<p>For scalar functions and constants such as <code>sqrt</code>, <code>floor</code> and <code>pi</code>, use <code>import Math</code> and the <a href="../batteries/math.html">Math battery</a>. Primitive conversions and <code>Int</code> operations remain available without an import.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Unsuffixed literal</td><td>A double</td><td>Parity</td></tr>
+<tr><td><code>~/</code> and <code>%</code></td><td>Floor division and floored modulo</td><td>Parity</td></tr>
+<tr><td><code>42i</code></td><td>A 64-bit integer</td><td>Parity</td></tr>
+<tr><td>Integer arithmetic operators</td><td>The same instructions as doubles; the integer path runs after the double test fails</td><td>Parity</td></tr>
+<tr><td>Other <code>Int</code> operations</td><td>Library calls</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="strings.html">Strings →</a></li>
+  <li><a href="operators.html">Operators</a></li>
+  <li><a href="../library/integer.html">Int</a></li>
+  <li><a href="../batteries/math.html">Math</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

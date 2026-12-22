@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditionals · Tork docs</title>
+<meta name="description" content="Choose which code to run with if, else, guard and conditional expressions in Tork.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/conditionals">
+<main class="wrap docs"><article class="prose">
+<h1>Conditionals</h1>
+<p class="lead">Use <code>if</code> to run a block when a condition is true. Add <code>else if</code> and <code>else</code> branches to handle other cases.</p>
+<p>Conditions do not require parentheses. For a choice between two values, use the conditional expression <code>condition ? yes : no</code>:</p>
+<pre class="code" data-run>
+func label(_ hp: Double) -&gt; String {
+    if hp &lt;= 0 {
+        return &quot;down&quot;
+    } else if hp &lt; 10 {
+        return &quot;low&quot;
+    } else {
+        return &quot;ok&quot;
+    }
+}
+print(label(0), label(4), label(40))
+let hp = 4
+print(hp &gt; 0 ? &quot;alive&quot; : &quot;dead&quot;)
+</pre>
+<pre class="output">
+down	low	ok
+alive
+</pre>
+
+<p>The conditional expression evaluates only the selected branch. A condition can be any value: only <code>nil</code> and <code>false</code> are false. The logical operators <code>&amp;&amp;</code> and <code>||</code> short-circuit and return one of their operands. Learn more in <a href="booleans-and-nil.html">Booleans and nil</a>.</p>
+<h2>Exit early with guard</h2>
+<p>Use <code>guard</code> when execution should leave the current scope if a condition fails. Its <code>else</code> block must end with <code>return</code>, <code>throw</code>, <code>break</code> or <code>continue</code>, as appropriate for the surrounding code. Use <code>guard let</code> to bind a value that must not be <code>nil</code>; see <a href="optionals.html">Optionals</a>.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>if</code> / <code>else</code></td><td>A test and a jump</td><td>Parity</td></tr>
+<tr><td><code>c ? a : b</code></td><td>A test and a jump; only the selected branch is evaluated</td><td>Parity</td></tr>
+<tr><td><code>&amp;&amp;</code> and <code>||</code></td><td>Short-circuiting evaluation that returns one operand</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="loops.html">Loops →</a></li>
+  <li><a href="optionals.html">Optionals</a></li>
+  <li><a href="switch.html">Switch</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

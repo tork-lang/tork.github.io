@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demos · Tork</title>
+<meta name="description" content="Live Tork scripting driving a pure-C99 3D software renderer in WebAssembly. Edit the scene script, spawn meshes, and hot-reload in real time.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="" data-nav="demo">
+<main>
+<div class="wrap demo-wrap">
+  <div class="pg-head">
+    <div>
+      <h1>3D Demo</h1>
+      <p class="muted">Real-time Tork scripting embedded in a pure-C99 3D software renderer in WebAssembly. Edit the script and hot-reload live.</p>
+    </div>
+    <div class="pg-tools">
+      <select id="presets" aria-label="Scene presets">
+        <option value="ring">Orbiting Ring</option>
+        <option value="spiral">Spiral Tower</option>
+        <option value="wave">Wave Grid</option>
+        <option value="solar">Solar System</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" type="button" id="reset">Reset</button>
+    </div>
+  </div>
+
+  <div class="demo-shell" id="demo-shell">
+    <section class="demo-stage" aria-label="3D Viewport">
+      <div class="demo-bar">
+        <div class="demo-metrics" id="metrics" aria-live="polite">Loading WebAssembly…</div>
+        <div class="demo-actions">
+          <button class="demo-btn" type="button" id="pause" disabled>Pause</button>
+          <button class="demo-btn" type="button" id="reset-cam" disabled>Reset View</button>
+          <button class="demo-btn" type="button" id="toggle-editor" title="Toggle editor (F1)">Expand</button>
+        </div>
+      </div>
+      <div class="demo-canvas-wrap" id="canvas-wrap">
+        <canvas id="viewport" width="720" height="520" tabindex="0" aria-label="Interactive 3D scene viewport"></canvas>
+        <div class="demo-loading" id="loading">Loading 3D Demo…</div>
+        <div class="demo-hint">Drag: Orbit · Scroll: Zoom · WASD/QE: Move · Space: Pause</div>
+        <div class="demo-canvas-err" id="canvas-err" hidden></div>
+      </div>
+    </section>
+
+    <section class="demo-editor-pane" id="editor-pane" aria-label="Live Tork script editor">
+      <div class="pg-bar demo-ed-bar">
+        <span class="pg-file">scene.tork</span>
+        <div class="demo-spawn-group">
+          <button class="demo-btn" type="button" id="add-cube" disabled title="Insert a cube and reload">+Cube</button>
+          <button class="demo-btn" type="button" id="add-pyramid" disabled title="Insert a pyramid and reload">+Pyr</button>
+          <button class="demo-btn" type="button" id="add-sphere" disabled title="Insert a sphere and reload">+Sphere</button>
+        </div>
+        <button class="pg-run" type="button" id="run" disabled>Run <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8L7 4Z" fill="currentColor" stroke="none"/></svg> <kbd>⌘↵</kbd></button>
+      </div>
+      <div class="editor demo-editor" id="editor">
+        <div class="gutter" id="gutter" aria-hidden="true">1</div>
+        <div class="edit-area">
+          <pre aria-hidden="true"><code id="hl"></code></pre>
+          <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Tork scene script"></textarea>
+        </div>
+      </div>
+      <div class="demo-status" id="status" role="status" aria-live="polite">Loading 3D Demo…</div>
+      <div class="demo-console" id="console" hidden>
+        <div class="demo-console-bar">
+          <span>Console</span>
+          <button class="demo-btn" type="button" id="clear-console">Clear</button>
+        </div>
+        <pre id="console-out"></pre>
+      </div>
+    </section>
+  </div>
+
+  <div class="demo-notes">
+    <div class="card">
+      <h3>Pure C99 in WebAssembly</h3>
+      <p>The exact <code>examples/embed-game-engine</code> host, <code>libtork</code>, the <code>Math</code> battery, and a Z-buffered 3D software rasterizer compiled to WebAssembly with zero WebGL or SDL dependencies.</p>
+    </div>
+    <div class="card">
+      <h3>Transactional hot-reload</h3>
+      <p>Every Run compiles into a staged scene and swaps VM states atomically. Syntax or runtime errors are reported in the status bar while the last valid 3D scene keeps running.</p>
+    </div>
+    <div class="card">
+      <h3>Native <code>Vector</code> bindings</h3>
+      <p>Scripts call <code>Engine.spawn</code>, <code>Engine.setSky</code>, and <code>Engine.setCamera</code>, and mutate <code>Entity</code> userdata directly with native 3-float vectors. <a href="docs/0.2.0/embedding/index.html">Embedding docs</a> · <a href="https://github.com/tork-lang/tork/tree/main/examples/embed-game-engine">Source</a></p>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="presets-data">
+{
+  "ring": "// Real-time 3D scene script for examples/embed-game-engine.\n// Edit live inside the window (Cmd/Ctrl+R or Cmd/Ctrl+Enter to run).\nimport Engine\nimport Math\n\nEngine.setSky(top: Vector(0.06, 0.10, 0.20), bottom: Vector(0.18, 0.25, 0.38))\n\nlet center = Engine.spawn(\n    kind: \"cube\",\n    position: Vector(0, 1.1, 0),\n    color: Vector(0.95, 0.45, 0.22),\n    scale: Vector(1.2, 1.2, 1.2),\n    name: \"center\"\n)\n\n// Change ringCount or add more Engine.spawn(...) calls and press Run!\nlet ringCount = 6\nvar ring: [Engine.Entity] = []\nfor i in 1...ringCount {\n    let angle = (i - 1) * (Math.pi * 2 / ringCount)\n    let kind = i % 2 == 0 ? \"pyramid\" : \"sphere\"\n    let col = i % 2 == 0 ? Vector(0.24, 0.80, 0.96) : Vector(0.42, 0.92, 0.56)\n    ring.append(Engine.spawn(\n        kind: kind,\n        position: Vector(Math.cos(angle) * 3.4, 0.9, Math.sin(angle) * 3.4),\n        color: col,\n        scale: Vector(0.75, 0.75, 0.75)\n    ))\n}\n\n/// Animates every entity in the 3D scene; called by the host each frame.\n///\n/// - Parameter dt: Frame delta time in seconds.\npublic func update(_ dt: Double) {\n    let t = Engine.time()\n    center.rotate(Vector(dt * 0.65, dt * 1.05, 0))\n    for (i, item) in ring.enumerated() {\n        let angle = t * 0.75 + (i - 1) * (Math.pi * 2 / ringCount)\n        let y = 0.9 + Math.sin(t * 2.4 + i) * 0.35\n        item.position = Vector(Math.cos(angle) * 3.4, y, Math.sin(angle) * 3.4)\n        item.rotate(Vector(0, dt * 1.4, dt * 0.45))\n    }\n}\n",
+  "spiral": "// Rising double-helix tower driven by Tork.\nimport Engine\nimport Math\n\nEngine.setSky(top: Vector(0.08, 0.06, 0.16), bottom: Vector(0.26, 0.14, 0.28))\n\nlet steps = 14\nvar strandA: [Engine.Entity] = []\nvar strandB: [Engine.Entity] = []\n\nfor i in 1...steps {\n    let f = (i - 1) / steps\n    let y = 0.35 + (i - 1) * 0.32\n    strandA.append(Engine.spawn(\n        kind: i % 3 == 0 ? \"sphere\" : \"cube\",\n        position: Vector(2.2, y, 0),\n        color: Vector(0.95, 0.38 + f * 0.45, 0.25 + f * 0.55),\n        scale: Vector(0.55, 0.55, 0.55)\n    ))\n    strandB.append(Engine.spawn(\n        kind: i % 3 == 0 ? \"pyramid\" : \"cube\",\n        position: Vector(-2.2, y, 0),\n        color: Vector(0.22 + f * 0.35, 0.78, 0.96 - f * 0.35),\n        scale: Vector(0.55, 0.55, 0.55)\n    ))\n}\n\n/// Rotates both strands around the vertical axis.\n///\n/// - Parameter dt: Frame delta time in seconds.\npublic func update(_ dt: Double) {\n    let t = Engine.time()\n    for i in 1...steps {\n        let a = t * 1.1 + i * 0.48\n        let r = 2.0 + Math.sin(t * 1.6 + i * 0.35) * 0.35\n        let y = 0.35 + (i - 1) * 0.32\n        strandA[i].position = Vector(Math.cos(a) * r, y, Math.sin(a) * r)\n        strandA[i].rotate(Vector(dt * 0.8, dt * 1.3, 0))\n        strandB[i].position = Vector(Math.cos(a + Math.pi) * r, y, Math.sin(a + Math.pi) * r)\n        strandB[i].rotate(Vector(0, -dt * 1.3, dt * 0.8))\n    }\n}\n",
+  "wave": "// 5x5 undulating wave grid with orbiting spheres.\nimport Engine\nimport Math\n\nEngine.setSky(top: Vector(0.04, 0.12, 0.18), bottom: Vector(0.12, 0.28, 0.34))\n\nlet size = 5\nlet spacing = 1.25\nvar tiles: [Engine.Entity] = []\n\nfor gx in 1...size {\n    for gz in 1...size {\n        let x = (gx - 3) * spacing\n        let z = (gz - 3) * spacing\n        tiles.append(Engine.spawn(\n            kind: \"cube\",\n            position: Vector(x, 0.6, z),\n            color: Vector(0.25, 0.72, 0.88),\n            scale: Vector(0.85, 0.45, 0.85)\n        ))\n    }\n}\n\nlet orbA = Engine.spawn(\n    kind: \"sphere\",\n    position: Vector(0, 2.4, 0),\n    color: Vector(0.98, 0.56, 0.24),\n    scale: Vector(0.8, 0.8, 0.8),\n    name: \"orbA\"\n)\nlet orbB = Engine.spawn(\n    kind: \"pyramid\",\n    position: Vector(0, 2.4, 0),\n    color: Vector(0.95, 0.84, 0.32),\n    scale: Vector(0.75, 0.75, 0.75),\n    name: \"orbB\"\n)\n\n/// Ripples every tile based on distance from the center.\n///\n/// - Parameter dt: Frame delta time in seconds.\npublic func update(_ dt: Double) {\n    let t = Engine.time()\n    var idx = 1\n    for gx in 1...size {\n        for gz in 1...size {\n            let x = (gx - 3) * spacing\n            let z = (gz - 3) * spacing\n            let dist = Math.sqrt(x * x + z * z)\n            let wave = Math.sin(dist * 1.2 - t * 3.2)\n            let tile = tiles[idx]\n            tile.position = Vector(x, 0.65 + wave * 0.45, z)\n            tile.color = Vector(0.22 + (wave + 1) * 0.34, 0.55 + (wave + 1) * 0.18, 0.90)\n            idx += 1\n        }\n    }\n    orbA.position = Vector(Math.cos(t * 1.3) * 2.8, 2.5 + Math.sin(t * 2.6) * 0.3, Math.sin(t * 1.3) * 2.8)\n    orbB.position = Vector(Math.cos(-t * 1.7) * 1.6, 2.7 + Math.cos(t * 2.2) * 0.3, Math.sin(-t * 1.7) * 1.6)\n    orbB.rotate(Vector(0, dt * 2.0, 0))\n}\n",
+  "solar": "// Mini solar system with orbiting planets and a moon.\nimport Engine\nimport Math\n\nEngine.setSky(top: Vector(0.02, 0.03, 0.08), bottom: Vector(0.08, 0.11, 0.20))\n\nlet sun = Engine.spawn(\n    kind: \"sphere\",\n    position: Vector(0, 1.4, 0),\n    color: Vector(1.0, 0.76, 0.22),\n    scale: Vector(1.7, 1.7, 1.7),\n    name: \"sun\"\n)\nlet inner = Engine.spawn(\n    kind: \"sphere\",\n    position: Vector(2.4, 1.4, 0),\n    color: Vector(0.92, 0.42, 0.28),\n    scale: Vector(0.55, 0.55, 0.55),\n    name: \"inner\"\n)\nlet earth = Engine.spawn(\n    kind: \"sphere\",\n    position: Vector(4.0, 1.4, 0),\n    color: Vector(0.25, 0.68, 0.96),\n    scale: Vector(0.85, 0.85, 0.85),\n    name: \"earth\"\n)\nlet moon = Engine.spawn(\n    kind: \"cube\",\n    position: Vector(4.9, 1.4, 0),\n    color: Vector(0.84, 0.86, 0.90),\n    scale: Vector(0.28, 0.28, 0.28),\n    name: \"moon\"\n)\nlet comet = Engine.spawn(\n    kind: \"pyramid\",\n    position: Vector(-5.2, 2.2, 0),\n    color: Vector(0.45, 0.95, 0.72),\n    scale: Vector(0.55, 0.55, 0.55),\n    name: \"comet\"\n)\n\n/// Advances planetary orbits each frame.\n///\n/// - Parameter dt: Frame delta time in seconds.\npublic func update(_ dt: Double) {\n    let t = Engine.time()\n    sun.rotate(Vector(0, dt * 0.4, 0))\n    inner.position = Vector(Math.cos(t * 1.9) * 2.3, 1.4, Math.sin(t * 1.9) * 2.3)\n    let ex = Math.cos(t * 0.95) * 4.0\n    let ez = Math.sin(t * 0.95) * 4.0\n    earth.position = Vector(ex, 1.4, ez)\n    earth.rotate(Vector(0, dt * 1.8, 0))\n    moon.position = Vector(ex + Math.cos(t * 4.2) * 1.05, 1.55 + Math.sin(t * 4.2) * 0.2, ez + Math.sin(t * 4.2) * 1.05)\n    moon.rotate(Vector(dt * 1.5, dt * 2.0, 0))\n    comet.position = Vector(Math.cos(-t * 0.65) * 5.2, 1.8 + Math.sin(t * 1.3) * 0.8, Math.sin(-t * 0.65) * 3.4)\n    comet.rotate(Vector(dt * 1.2, dt * 2.4, dt * 0.9))\n}\n"
+}
+</script>
+</main>
+<script src="js/nav.js?v=6"></script>
+<script src="js/highlight.js"></script>
+<script src="js/site.js?v=17"></script>
+<script src="demo/engine.js?v=3"></script>
+<script src="js/demo.js?v=3"></script>
+</body>
+</html>

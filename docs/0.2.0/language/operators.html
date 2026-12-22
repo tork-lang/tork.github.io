@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operators · Tork docs</title>
+<meta name="description" content="Explore Tork operators, their precedence and associativity, and how to perform bit operations.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/operators">
+<main class="wrap docs"><article class="prose">
+<h1>Operators</h1>
+<p class="lead">Tork provides operators for arithmetic, concatenation, comparisons, logical expressions and more. The table below shows how expressions are grouped.</p>
+<p><code>^</code> means exponentiation. For bit operations, use functions from the <a href="../library/bit32.html"><code>Bit32</code></a> and <a href="../library/integer.html"><code>Int</code></a> libraries; Tork has no bitwise operators.</p>
+<h2>Precedence</h2>
+<p>Operators higher in the table bind more tightly. Associativity determines how operators at the same level are grouped: left to right or right to left.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Level</th><th>Operators</th><th>Associativity</th></tr></thead>
+<tbody>
+<tr><td>postfix</td><td><code>x!</code> <code>x?.y</code> <code>f(...)</code> <code>a[i]</code> <code>a.b</code></td><td>left</td></tr>
+<tr><td>exponent</td><td><code>^</code></td><td>right</td></tr>
+<tr><td>prefix</td><td><code>-x</code> <code>!x</code> <code>#x</code></td><td>right</td></tr>
+<tr><td>multiplicative</td><td><code>*</code> <code>/</code> <code>~/</code> <code>%</code></td><td>left</td></tr>
+<tr><td>additive</td><td><code>+</code> <code>-</code></td><td>left</td></tr>
+<tr><td>concatenation</td><td><code>..</code></td><td>right</td></tr>
+<tr><td>range</td><td><code>..&lt;</code> <code>...</code></td><td>none</td></tr>
+<tr><td>nil-coalescing</td><td><code>??</code></td><td>right</td></tr>
+<tr><td>comparison</td><td><code>==</code> <code>!=</code> <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code> <code>is</code></td><td>none</td></tr>
+<tr><td>logical and</td><td><code>&amp;&amp;</code></td><td>left</td></tr>
+<tr><td>logical or</td><td><code>||</code></td><td>left</td></tr>
+<tr><td>ternary</td><td><code>c ? a : b</code></td><td>right</td></tr>
+<tr><td>assignment</td><td><code>=</code> <code>+=</code> <code>-=</code> <code>*=</code> <code>/=</code> <code>~/=</code> <code>%=</code> <code>^=</code> <code>..=</code> <code>??=</code></td><td>right</td></tr>
+</tbody></table></div>
+
+<p>For example, multiplication binds before addition, and exponentiation groups from right to left:</p>
+<pre class="code" data-run>
+print(2 + 3 * 4)
+print(2 ^ 3 ^ 2)
+print(-2 ^ 2)
+let s = &quot;a&quot; .. &quot;b&quot; .. &quot;c&quot;
+print(s)
+</pre>
+<pre class="output">
+14
+512
+-4
+abc
+</pre>
+
+<div class="callout warning"><p><strong>Comparisons do not chain</strong>Expressions such as <code>a &lt; b &lt; c</code> are compile errors. Write <code>a &lt; b &amp;&amp; b &lt; c</code> to test both comparisons.</p></div>
+
+<p>Ranges such as <code>1...10</code> and <code>0..&lt;n</code> are available in <code>for</code> and <code>case</code>; they are not values. Learn about <code>??</code> and <code>?.</code> in <a href="optionals.html">Optionals</a>, or see <a href="operator-methods.html">Operator methods</a> to define operators on a type.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>+ - * / % ^</code></td><td>Arithmetic operations; division behavior depends on the numeric type</td><td>Parity</td></tr>
+<tr><td><code>~/</code></td><td>Floor division</td><td>Parity</td></tr>
+<tr><td><code>..</code></td><td>String concatenation; a chain uses one instruction</td><td>Parity</td></tr>
+<tr><td><code>#</code></td><td>Length</td><td>Parity</td></tr>
+<tr><td><code>c ? a : b</code></td><td>A test and a jump; only the selected branch runs</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="arrays.html">Arrays →</a></li>
+  <li><a href="numbers.html">Numbers</a></li>
+  <li><a href="optionals.html">Optionals</a></li>
+  <li><a href="operator-methods.html">Operator methods</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

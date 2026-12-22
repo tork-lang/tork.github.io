@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variadic functions · Tork docs</title>
+<meta name="description" content="Accept and forward extra arguments with Tork variadic functions and named parameter packs.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/varargs">
+<main class="wrap docs"><article class="prose">
+<h1>Variadic functions</h1>
+<p class="lead">A variadic function accepts any number of extra arguments. Use a final <code>...</code> parameter to work with them directly, or a named parameter such as <code>xs: T...</code> to pack them into a table.</p>
+<p>In this example, <code>log</code> forwards the extra arguments to <code>String(format:)</code>. <code>select("#", ...)</code> counts them, and assigning <code>select(1, ...)</code> to one name keeps its first result. The <code>sum</code> function uses a named pack to iterate over its arguments:</p>
+<pre class="code" data-run>
+func log(_ fmt: String, ...) {
+    print(String(format: fmt, ...))
+    let n = select(&quot;#&quot;, ...)
+    let first = select(1, ...)
+    print(n)
+    print(first)
+}
+log(&quot;n=%d %s&quot;, 3, &quot;moles&quot;)
+
+func sum(_ xs: Double...) -&gt; Double {
+    var total = 0
+    for x in xs { total += x }
+    return total
+}
+print(sum(1, 2, 3))
+</pre>
+<pre class="output">
+n=3 moles
+2
+3
+6
+</pre>
+
+<div class="callout tip"><p><strong>Counting arguments that include nil</strong>A named pack allocates an array, and <code>#xs</code> may not equal the number of arguments when they include <code>nil</code>. Use bare <code>...</code> with <code>select("#", ...)</code> when the count must include nils. Bare varargs do not allocate an array merely to hold the arguments.</p></div>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>...</code></td><td>A vararg expression for forwarding, <code>select</code> and expansion</td><td>Parity</td></tr>
+<tr><td><code>xs: T...</code></td><td>Arguments packed into an array without a separate count field</td><td>Parity with <code>[...]</code>; allocates an array</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="multiple-results.html">Multiple results →</a></li>
+  <li><a href="functions.html">Defining functions</a></li>
+  <li><a href="../library/base.html">Global functions</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functions in tables · Tork docs</title>
+<meta name="description" content="Declare functions in Tork table fields and define methods that receive self.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/table-functions">
+<main class="wrap docs"><article class="prose">
+<h1>Functions in tables</h1>
+<p class="lead">You can declare a function directly in a table field. Give it a first parameter named <code>self</code> to define a method that receives the calling value.</p>
+<p>Here, <code>utils.clamp</code> is a plain function. <code>Account.deposit</code> is a method: the account is passed as <code>self</code> when <code>acct.deposit(5)</code> is called.</p>
+<pre class="code" data-run>
+var utils = [:]
+func utils.clamp(_ v: Double, _ lo: Double, _ hi: Double) -&gt; Double {
+    if v &lt; lo { return lo }
+    if v &gt; hi { return hi }
+    return v
+}
+print(utils.clamp(12, 0, 10))
+
+var Account = [:]
+func Account.deposit(self, _ v: Double) {
+    self.balance += v
+}
+var acct = [balance: 10]
+setMetatable(acct, [__index: Account])
+acct.deposit(5)
+print(acct.balance)
+</pre>
+<pre class="output">
+10
+15
+</pre>
+
+<p>The method is found through <code>acct</code>'s metatable, whose <code>__index</code> points to <code>Account</code>. Its first parameter must be named <code>self</code>, without an argument label or type annotation.</p>
+<p>You can declare a function in a nested field with <code>func a.b.c(...)</code>; the declaration follows the existing fields and assigns the function to the last one.</p>
+<p>Tork uses dot syntax for both method calls and plain calls. The compiler decides whether to pass a receiver; see <a href="method-calls.html">Method calls</a> for the rules. A caseless <code>enum</code> is another way to group plain functions under a name.</p>
+<h2>Group utility functions</h2>
+<p>A table can keep related operations together. These conversion functions don't need a receiver, so neither declares <code>self</code>:</p>
+<pre class="code" data-run>
+var temperature = [:]
+
+func temperature.toFahrenheit(_ celsius: Double) -&gt; Double {
+    return celsius * 9 / 5 + 32
+}
+
+func temperature.toCelsius(_ fahrenheit: Double) -&gt; Double {
+    return (fahrenheit - 32) * 5 / 9
+}
+
+print(temperature.toFahrenheit(20))
+print(temperature.toCelsius(68))
+</pre>
+<pre class="output">
+68
+20
+</pre>
+
+<h2>Choose a callback by name</h2>
+<p>Functions are values, so a table can also serve as a small command registry. Look up the name first, then call the function if it exists:</p>
+<pre class="code" data-run>
+var commands = [:]
+
+func commands.greet(_ name: String) -&gt; String {
+    return "Hello, \(name)!"
+}
+
+func commands.farewell(_ name: String) -&gt; String {
+    return "See you, \(name)!"
+}
+
+let command = "greet"
+if let action = commands[command] {
+    print(action("Ada"))
+} else {
+    print("Unknown command")
+}
+</pre>
+<pre class="output">
+Hello, Ada!
+</pre>
+<p>The lookup returns <code>nil</code> when the name is missing. Calling the retrieved value as <code>action("Ada")</code> is a plain function call; no receiver is passed.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>func a.b(...)</code></td><td>A function assigned to a table field when the declaration runs</td><td>Parity</td></tr>
+<tr><td>A first parameter named <code>self</code></td><td>A method; a method call passes the receiver</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="../language/types.html">Types overview →</a></li>
+  <li><a href="method-calls.html">Method calls</a></li>
+  <li><a href="functions.html">Defining functions</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

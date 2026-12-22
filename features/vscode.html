@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VS Code Extension · Features · Tork</title>
+<meta name="description" content="Explore the official Tork for VS Code extension: semantic highlighting, tork lsp diagnostics & Explain proofs, DAP debugger, Test Explorer with contract checks, inline REPL evaluation, disassembly, and crash symbolication.">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../" data-nav="features" data-subnav="vscode">
+<main>
+
+<section class="sec-hero">
+  <div class="wrap sec-hero-in">
+    <p class="eyebrow">Official VS Code Extension</p>
+    <h1>Full IDE experience.<br>Powered by one binary.</h1>
+    <p class="lead">Tork for VS Code brings semantic highlighting, live <code>tork lsp</code> diagnostics and <code>Explain</code> proofs, a full DAP debugger, Test Explorer with runtime contract profiles, inline REPL evaluation, live doc previews, bytecode disassembly, and off-device crash symbolication—with the native <code>tork</code> executable bundled inside each platform <code>.vsix</code>.</p>
+    <div class="sec-hero-stats">
+      <div class="sec-stat">
+        <strong>0 setup</strong>
+        <span>each platform <code>.vsix</code> bundles the native <code>tork</code> binary</span>
+      </div>
+      <div class="sec-stat">
+        <strong>LSP + DAP + REPL</strong>
+        <span>diagnostics, debugging, tests, and inline eval from one CLI</span>
+      </div>
+      <div class="sec-stat">
+        <strong>5 platforms</strong>
+        <span><code>darwin-arm64</code>, <code>darwin-x64</code>, <code>linux-x64</code>, <code>linux-arm64</code>, <code>win32-x64</code></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec-lab-band" id="workbench">
+  <div class="wrap">
+    <div class="sec-section-head">
+      <div>
+        <p class="eyebrow">Interactive Workbench Tour</p>
+        <h2>Click through every VS Code capability.</h2>
+        <p class="muted">Switch modes below to inspect how the extension integrates <code>tork lsp</code>, <code>tork debug --dap</code>, <code>tork repl --json</code>, <code>tork test</code>, and <code>tork disasm</code> / <code>symbolicate</code> directly inside VS Code.</p>
+      </div>
+    </div>
+
+    <div class="feat-tabs" role="tablist" aria-label="VS Code feature tour">
+      <button type="button" class="feat-tab feat-tab-accent active" role="tab" aria-selected="true" data-vs-tab="lsp">LSP &amp; Explain</button>
+      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-vs-tab="debug">Debugger (DAP)</button>
+      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-vs-tab="inline">Inline Eval</button>
+      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-vs-tab="tests">Test Explorer</button>
+      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-vs-tab="tools">Disasm &amp; Symbolicate</button>
+    </div>
+
+    <div class="feat-summary-strip">
+      <div><strong id="vs-title">Language Server, Inlay Hints &amp; Explain</strong> · <span class="muted" id="vs-sub">Live diagnostics, @effect completion, quick fixes, and cursor type proofs</span></div>
+      <code id="vs-cmd">tork lsp</code>
+    </div>
+
+    <div class="vscode-win vscode-stage" aria-live="polite">
+      <div class="vscode-title">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span id="vs-win-title">score.tork — Visual Studio Code (Tork)</span>
+        <span class="sec-bar-tag" id="vs-win-shortcut">Cmd+. Quick Fix · Tork: Explain</span>
+      </div>
+      <div class="vscode-body vscode-body-lg">
+        <div class="vscode-side" id="vs-sidebar"></div>
+        <div class="vscode-main" id="vs-main"></div>
+      </div>
+      <div class="vscode-status">
+        <span id="vs-status-left">⚙ Tork LSP: Ready</span>
+        <span id="vs-status-right">Click Tork status item for quick actions · UTF-8 · Tork</span>
+      </div>
+    </div>
+
+    <div class="vs-highlights" id="vs-highlights"></div>
+  </div>
+</section>
+
+<section class="sec-section" id="commands">
+  <div class="wrap">
+    <div class="sec-section-head">
+      <div>
+        <p class="eyebrow">Commands, Shortcuts &amp; Tasks</p>
+        <h2>Every workflow one shortcut or command away.</h2>
+        <p class="muted">Open the Command Palette (<code>Cmd+Shift+P</code> / <code>Ctrl+Shift+P</code>) or click the <strong>Tork</strong> status bar item for one-click access to every tool.</p>
+      </div>
+    </div>
+
+    <div class="feat-cli-grid">
+      <div class="feat-cli-card">
+        <code>Ctrl+Enter</code>
+        <p><strong>Evaluate Selection or Declaration Inline:</strong> runs code in a persistent per-folder <code>tork repl --json</code> session and renders <code>⇒ value</code> right beside the line (<code>Ctrl+Alt+Enter</code> runs the whole file; <code>Esc</code> clears).</p>
+      </div>
+      <div class="feat-cli-card">
+        <code>Tork: Explain</code>
+        <p>Opens a structured panel for the symbol or diagnostic at the cursor: inferred vs. expected types, source facts, assumptions, choices, and applicable fixes.</p>
+      </div>
+      <div class="feat-cli-card">
+        <code>Tork: Fix All</code>
+        <p>Applies all safe lint fixes and formats the file using <code>.torkrc</code> rules. Supports format-and-fix on save via <code>source.fixAll.tork</code>.</p>
+      </div>
+      <div class="feat-cli-card">
+        <code>Tork: Disassemble File</code>
+        <p>Opens a read-only register bytecode view (<code>tork disasm</code>) at your chosen <code>tork.disasm.optimizationLevel</code> (<code>-O0</code>, <code>-O1</code>, or <code>-O2</code>).</p>
+      </div>
+      <div class="feat-cli-card">
+        <code>Tork: Preview Documentation</code>
+        <p>Renders the active file's <code>tork doc</code> API reference in VS Code's Markdown preview and updates live on every save.</p>
+      </div>
+      <div class="feat-cli-card">
+        <code>Tork: Symbolicate Crash Trace...</code>
+        <p>Pick a stripped crash log and off-device <code>release.map</code> to recover original files, lines, and symbols side-by-side.</p>
+      </div>
+      <div class="feat-cli-card">
+        <code>Tork: Run / Debug File</code>
+        <p>Editor title-bar play &amp; debug buttons launch <code>tork run</code> or <code>tork debug --dap</code> with optional <code>checkContracts: true</code>.</p>
+      </div>
+      <div class="feat-cli-card">
+        <code>Tork: New Package...</code>
+        <p>Scaffolds a complete package (<code>Package.tork</code>, <code>Sources/</code>, <code>Tests/</code>, <code>.torkrc</code>) via <code>tork new</code> in a chosen folder.</p>
+      </div>
+      <div class="feat-cli-card">
+        <code>$tork &amp; $tork-lint Tasks</code>
+        <p>Built-in VS Code task provider for <code>check</code>, <code>lint</code>, <code>fmt</code>, <code>test --check-contracts</code>, hardened <code>build</code>, and <code>bench</code> with clickable Problems panel matchers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec-section" id="settings">
+  <div class="wrap">
+    <div class="sec-section-head">
+      <div>
+        <p class="eyebrow">Grammar, Snippets &amp; Schema</p>
+        <h2>First-class syntax, <code>.torkrc</code> schema, and settings.</h2>
+        <p class="muted">Zero configuration needed to start—and full control when you want custom binaries, contract-checked debug runs, or fix-on-save.</p>
+      </div>
+    </div>
+
+    <div class="sec-host-grid">
+      <div class="code-win">
+        <div class="code-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name">.vscode/settings.json</span>
+          <span class="sec-bar-tag">Extension Settings</span>
+        </div>
+        <pre><code class="language-shell">{
+  // Leave empty to use the bundled tork inside the .vsix
+  "tork.path": "",
+  "tork.languageServer": true,
+
+  // Enable runtime @requires/@ensures checks when running/debugging
+  "tork.checkContracts": true,
+  "tork.disasm.optimizationLevel": 2,
+
+  // Apply safe lint fixes and format on save
+  "editor.codeActionsOnSave": {
+    "source.fixAll.tork": "explicit"
+  }
+}</code></pre>
+      </div>
+
+      <div class="code-win">
+        <div class="code-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name">.torkrc (validated by schemas/torkrc.schema.json)</span>
+          <span class="sec-bar-tag">Auto-reloaded</span>
+        </div>
+        <pre><code class="language-shell">{
+  "aliases": {
+    "game": "./Sources/Game"
+  },
+  "lint": {
+    "W1007": "warn"
+  },
+  "format": {
+    "indent": 4,
+    "lineWidth": 100
+  }
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec-section" id="install">
+  <div class="wrap">
+    <div class="sec-section-head">
+      <div>
+        <p class="eyebrow">Install</p>
+        <h2>Install from <code>tork-vscode</code> or build from source.</h2>
+        <p class="muted">The VS Code extension lives in <a href="https://github.com/tork-lang/tork-vscode"><code>tork-lang/tork-vscode</code></a> and automatically uses the <code>tork</code> binary on your <code>PATH</code> (or a custom <code>tork.path</code> setting).</p>
+      </div>
+      <a class="btn btn-primary btn-sm arrow" href="https://github.com/tork-lang/tork-vscode">Open tork-vscode on GitHub</a>
+    </div>
+
+    <div class="sec-host-grid">
+      <div class="code-win">
+        <div class="code-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name">1. Install the Tork CLI</span>
+          <span class="sec-bar-tag">macOS · Linux · Windows</span>
+        </div>
+        <pre><code class="language-shell"># macOS &amp; Linux
+curl -fsSL https://raw.githubusercontent.com/tork-lang/tork/main/scripts/install.sh | sh
+
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/tork-lang/tork/main/scripts/install.ps1 | iex
+
+tork --version   # tork 0.2.0</code></pre>
+      </div>
+
+      <div class="code-win">
+        <div class="code-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name">2. Install the VS Code extension</span>
+          <span class="sec-bar-tag">tork-lang/tork-vscode</span>
+        </div>
+        <pre><code class="language-shell"># Clone and install the extension into VS Code
+git clone https://github.com/tork-lang/tork-vscode.git
+cd tork-vscode
+./install.sh</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script src="../js/nav.js?v=6"></script>
+<script src="../js/highlight.js"></script>
+<script src="../js/site.js?v=17"></script>
+<script src="../js/features-vscode.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protocols · Tork docs</title>
+<meta name="description" content="Describe shared requirements with Tork protocols and check conforming types.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/protocols">
+<main class="wrap docs"><article class="prose">
+<h1>Protocols</h1>
+<p class="lead">A protocol describes requirements that conforming types must meet. Use protocols to write functions that work with different types through a shared interface.</p>
+<p>Protocol requirements can include instance and static methods, initializers, and typed <code>var</code> or <code>let</code> properties. The optional <a href="../toolchain/check.html"><code>tork check</code></a> tool checks conformance; protocol declarations and conformance lists are erased at runtime.</p>
+<h2>Declare and use a protocol</h2>
+<p>Here, <code>Enemy</code> declares conformance to <code>Damageable</code>. The <code>damage</code> function accepts a value of that protocol type and calls its required method:</p>
+<pre class="code" data-run>
+protocol Damageable {
+    func hit(_ damage: Double)
+}
+
+class Enemy: Damageable {
+    var hp = 10.0
+    func hit(_ damage: Double) { hp -= damage }
+}
+
+func damage(_ target: Damageable, _ amount: Double) {
+    target.hit(amount)
+}
+
+let enemy = Enemy()
+damage(enemy, 3)
+print(enemy.hp)
+</pre>
+<pre class="output">
+7
+</pre>
+
+<h2>Share an interface across types</h2>
+<p>A protocol can require both a property and a method. Different classes can meet those requirements in their own way:</p>
+<pre class="code" data-run>
+protocol Named {
+    var name: String
+    func describe() -&gt; String
+}
+
+class Player: Named {
+    var name: String
+    func describe() -&gt; String { "Player: \(name)" }
+}
+
+class Tool: Named {
+    var name: String
+    func describe() -&gt; String { "Tool: \(name)" }
+}
+
+func show(_ item: Named) {
+    print(item.describe())
+}
+
+show(Player(name: "Ada"))
+show(Tool(name: "pick"))
+</pre>
+<pre class="output">
+Player: Ada
+Tool: pick
+</pre>
+
+<h2>Check conformance</h2>
+<p>Run <code>tork check</code> to check requirements. For example, the checker reports <code>E1037</code> for this class because it does not implement <code>describe()</code>:</p>
+<pre class="code" data-title="missing-requirement.tork" data-fragment>
+protocol Named {
+    var name: String
+    func describe() -&gt; String
+}
+
+class Tool: Named {
+    var name: String
+}
+</pre>
+<div class="callout important"><p><strong>Protocols are not runtime values</strong>You cannot use a protocol as a runtime type test, such as <code>enemy is Damageable</code>. Conformance is checked by the optional checker, not by the running program.</p></div>
+<div class="callout note"><p><strong>Conformance in extensions</strong>The language reference also describes declaring conformance in an extension. In the current checker, a type declared conforming only through an extension may be rejected when passed to a protocol-typed parameter. Declaring conformance on the class, as in the examples above, avoids this case.</p></div>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Protocol declaration and conformance list</td><td>Erased by the compiler</td><td>No runtime cost</td></tr>
+<tr><td>Methods declared by a type</td><td>Ordinary functions on its type table</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="operator-methods.html">Operator methods →</a></li>
+  <li><a href="extensions.html">Extensions</a></li>
+  <li><a href="annotations.html">Type annotations</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

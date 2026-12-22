@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math · Tork docs</title>
+<meta name="description" content="The Math battery: scalar functions, random streams, collection randomness, Vector4, Quaternion, Matrix, geometry and easing.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="batteries/math">
+<main class="wrap docs"><article class="prose">
+<h1>Math</h1>
+<p class="lead">The Math battery provides scalar functions, constants, random streams, Vector4, Quaternion, Matrix, geometry and easing. Use <code>import Math</code> to load the module.</p>
+<p>Native <a href="../library/vector.html">Vector</a> construction and operations remain in stdlib and need no import. Math angles use radians unless a function converts between degrees and radians.</p>
+<pre class="code" data-run>
+import Math
+print(Math.floor(3.7), Math.sqrt(9), Math.clamped(12, 0, 10))
+print(Math.round(1.5), Math.sign(-4))
+print(Math.lerp(0, 10, 0.5))
+print(String(format: &quot;%.5f&quot;, Math.pi))
+</pre>
+<pre class="output">
+3	3	10
+2	-1
+5
+3.14159
+</pre>
+
+<h2>Scalar functions and constants</h2>
+<p>All functions below are members of the imported <code>Math</code> module. Exponentiation uses the <code>^</code> operator.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Members</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>abs(x)</code>, <code>sign(x)</code></td><td>absolute value; -1, 0 or 1 for the sign</td></tr>
+<tr><td><code>floor(x)</code>, <code>ceil(x)</code>, <code>round(x)</code>, <code>trunc(x)</code></td><td>round down, up, to nearest (halves away from zero), or toward zero</td></tr>
+<tr><td><code>min(x, ...)</code>, <code>max(x, ...)</code></td><td>minimum or maximum of one or more numbers</td></tr>
+<tr><td><code>sqrt(x)</code>, <code>cbrt(x)</code>, <code>hypot(x, y)</code>, <code>exp(x)</code></td><td>square root, cube root, Euclidean hypotenuse, e raised to x</td></tr>
+<tr><td><code>log(x, base?)</code>, <code>log2(x)</code>, <code>log10(x)</code></td><td>natural logarithm unless a base is supplied; base-2 and base-10 logarithms</td></tr>
+<tr><td><code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code></td><td>trigonometric functions</td></tr>
+<tr><td><code>asin(x)</code>, <code>acos(x)</code>, <code>atan(x)</code>, <code>atan2(y, x)</code></td><td>inverse trigonometric functions, returning radians</td></tr>
+<tr><td><code>sinh(x)</code>, <code>cosh(x)</code>, <code>tanh(x)</code></td><td>hyperbolic functions</td></tr>
+<tr><td><code>degrees(x)</code>, <code>radians(x)</code></td><td>convert radians to degrees or degrees to radians</td></tr>
+<tr><td><code>truncatingRemainder(x, y)</code></td><td>remainder with quotient truncated toward zero</td></tr>
+<tr><td><code>integerAndFraction(x)</code></td><td>integer part and fractional part, as two Doubles</td></tr>
+<tr><td><code>fractionAndExponent(x)</code>, <code>scale(x, exponent)</code></td><td>split x into fraction and base-2 exponent; multiply x by 2 raised to an integer exponent</td></tr>
+<tr><td><code>isFinite(x)</code>, <code>isInfinite(x)</code>, <code>isNaN(x)</code>, <code>isApproximatelyEqual(a, b, tolerance?)</code></td><td>classify a number or compare with tolerance</td></tr>
+<tr><td><code>pi</code>, <code>tau</code>, <code>e</code>, <code>phi</code>, <code>sqrt2</code></td><td>numeric constants</td></tr>
+<tr><td><code>infinity</code>, <code>nan</code></td><td>positive infinity and NaN</td></tr>
+</tbody></table></div>
+
+<h3 class="fn" id="clamped">Math.clamped(x, lo, hi) -&gt; Double</h3>
+<p>Returns <code>x</code> limited to the inclusive range <code>lo...hi</code> (<code>@pure @bounded @requires(lo &lt;= hi)</code>).</p>
+
+<h3 class="fn" id="lerp">Math.lerp(a, b, t) -&gt; Double</h3>
+<p>Interpolates between <code>a</code> and <code>b</code>, preserving the exact endpoint when <code>t == 1</code>.</p>
+
+<h3 class="fn" id="map">Math.map(x, inLo, inHi, outLo, outHi) -&gt; Double</h3>
+<p>Maps <code>x</code> linearly from the input range to the output range.</p>
+
+<h3 class="fn" id="random">Math.random(n?) / Math.random(lo, hi) -&gt; Double</h3>
+<p>With no arguments, returns a number in <code>[0, 1)</code>. With one argument it returns a whole number from 1 through <code>n</code>; with two, from <code>lo</code> through <code>hi</code>. Use <code>Math.seedRandom(seed)</code> to seed the generator.</p>
+
+<h3 class="fn" id="noise">Math.noise(x, y?, z?) -&gt; Double</h3>
+<p>Returns Perlin noise at a point in one, two or three dimensions, approximately in <code>-1...1</code>. Omitted coordinates default to zero.</p>
+
+<h2>Examples</h2>
+<h3>Map a progress value</h3>
+<p>Convert a progress fraction to a percentage and keep it in range.</p>
+<pre class="code" data-run>
+import Math
+let progress = 0.65
+let percent = Math.map(progress, 0, 1, 0, 100)
+print(Math.clamped(percent, 0, 100))
+</pre>
+<pre class="output">
+65
+</pre>
+<h3>Repeat a random sequence</h3>
+<p>Setting the same seed produces the same sequence.</p>
+<pre class="code" data-run>
+import Math
+Math.seedRandom(7)
+let first = Math.random()
+Math.seedRandom(7)
+print(Math.random() == first)
+</pre>
+<pre class="output">
+true
+</pre>
+<h3>Round a measurement</h3>
+<p>Rounding halves moves away from zero.</p>
+<pre class="code" data-run>
+import Math
+print(Math.round(2.5), Math.round(-2.5))
+</pre>
+<pre class="output">
+3	-3
+</pre>
+
+<h2 id="random-streams">Random streams</h2>
+<p><code>Math.random</code> and <code>Math.seedRandom</code> share a per-state PCG32 stream (non-cryptographic; do not use for secrets or security tokens). The default stream is also used by collection randomness and Foundation UUIDs. Repeated imports do not reseed it, and importing Foundation consumes no draws.</p>
+<p><code>Math.RandomGenerator(seed)</code> creates an independent xoshiro256** generator. Its seed is the Double bit pattern, including the distinction between positive and negative zero. Reproducibility depends on the algorithm, seed and sequence of operations.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>g.wholeNumber(lo, hi)</code></td><td>a whole-valued Double in the inclusive interval; finite integral bounds in [-2^63, 2^63), lo ≤ hi, and hi - lo &lt; 2^53 are required</td></tr>
+<tr><td><code>g.double(lo?, hi?)</code></td><td>defaults to 0 and 1; uses <code>lo + u * (hi - lo)</code> with a 53-bit draw and 0 ≤ u &lt; 1; floating rounding can reach an endpoint</td></tr>
+<tr><td><code>g.bool()</code></td><td>a boolean from the high bit of one draw</td></tr>
+</tbody></table></div>
+<pre class="code" data-run>
+import Math
+let first = Math.RandomGenerator(7)
+let second = Math.RandomGenerator(7)
+print(first.wholeNumber(1, 100) == second.wholeNumber(1, 100))
+</pre>
+<pre class="output">
+true
+</pre>
+
+<h2 id="collection-randomness">Collection randomness</h2>
+<p>These functions use Math's default stream when the generator is omitted or nil, or an explicit <code>Math.RandomGenerator</code>. They process the contiguous 1-based sequence up to its first nil, ignoring hash entries.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>Math.shuffle(table, generator?)</code></td><td>shuffles the sequence in place; returns no value and rejects readonly tables</td></tr>
+<tr><td><code>Math.shuffled(table, generator?)</code></td><td>a new shuffled array containing only that sequence, with no metatable</td></tr>
+<tr><td><code>Math.randomElement(table, generator?)</code></td><td>one sequence element, or nil when empty</td></tr>
+</tbody></table></div>
+<p>Empty selection and shuffles of fewer than two elements consume no draws. A supplied generator is still validated.</p>
+<pre class="code" data-run>
+import Math
+Math.seedRandom(7)
+var values = [1, 2, 3, 4, 5]
+Math.shuffle(values)
+print(values.joined(","))
+let copy = Math.shuffled([1, 2, 3], Math.RandomGenerator(7))
+print(copy.count(), Math.randomElement(["lamp"]))
+</pre>
+<pre class="output">
+2,3,1,4,5
+3	lamp
+</pre>
+
+<h2>Vectors, matrices and curves</h2>
+<p>The following types and functions belong to Math. <code>Math.Vector4</code>, <code>Math.Quaternion</code> and <code>Math.Matrix</code> store double components; producing a native Vector rounds to floats. Each <code>Math.Matrix()</code> creates a fresh identity matrix.</p>
+<h2>Transform a point</h2>
+<p>A translation matrix moves a point; it does not change the original vector.</p>
+<pre class="code" data-run>
+import Math
+let move = Math.Matrix.translation(Vector(2, 0, 0))
+let point = Vector(1, 3, 0)
+print(move.transform(point))
+</pre>
+<pre class="output">
+3, 3, 0
+</pre>
+
+<h2>Ease a transition</h2>
+<p>Easing functions map progress to a curve.</p>
+<pre class="code" data-run>
+import Math
+print(Math.Easing.linear(0.25), Math.Easing.inOutCubic(1))
+</pre>
+<pre class="output">
+0.25	1
+</pre>
+
+
+<h2>API reference</h2>
+<p>The following tables list the public members and their behavior.</p>
+<h3 id="vector4">Math.Vector4</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>Math.Vector4(x, y, z, w)</code>, <code>Math.Vector4(v, w)</code></td><td>from four numbers, or a vector and <code>w</code></td></tr>
+<tr><td><code>Math.Vector4.zero</code>, <code>.one</code></td><td>The all-zero and all-one vectors.</td></tr>
+<tr><td><code>p.x</code>, <code>p.y</code>, <code>p.z</code>, <code>p.w</code></td><td>the components (read only)</td></tr>
+<tr><td><code>+</code>, <code>-</code> (a <code>Vector4</code>), <code>*</code>, <code>/</code> (a <code>Vector4</code> or a number, either side for <code>*</code>), unary <code>-</code>, <code>==</code></td><td>new values</td></tr>
+<tr><td><code>dot(q)</code>, <code>magnitude()</code>, <code>magnitudeSquared()</code>, <code>normalized()</code>, <code>lerp(to, t)</code></td><td>Return the dot product, magnitude, squared magnitude, unit vector or interpolation result (<code>@pure @bounded</code>).</td></tr>
+<tr><td><code>xyz()</code></td><td>the vector of the first three components</td></tr>
+<tr><td><code>String(v)</code></td><td><code>Vector4(1, 2, 3, 4)</code></td></tr>
+</tbody></table></div>
+<h3 id="quaternion">Math.Quaternion</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>Math.Quaternion(x, y, z, w)</code></td><td>from its components</td></tr>
+<tr><td><code>Math.Quaternion(axis, angle)</code></td><td>the rotation by <code>angle</code> around the vector <code>axis</code> (normalized first)</td></tr>
+<tr><td><code>Math.Quaternion.identity</code></td><td>The identity rotation.</td></tr>
+<tr><td><code>Math.Quaternion.between(from, to)</code></td><td>the shortest rotation taking the direction <code>from</code> to <code>to</code></td></tr>
+<tr><td><code>q.x</code>, <code>q.y</code>, <code>q.z</code>, <code>q.w</code></td><td>the components (read only)</td></tr>
+<tr><td><code>q * r</code></td><td>the composition: <code>r</code>&#x27;s rotation, then <code>q</code>&#x27;s</td></tr>
+<tr><td><code>q * v</code></td><td>the vector <code>v</code> rotated</td></tr>
+<tr><td><code>conjugate()</code>, <code>inverse()</code>, <code>normalized()</code>, <code>magnitude()</code>, <code>dot(r)</code></td><td>Return the conjugate, inverse, unit quaternion, magnitude or dot product (<code>@pure @bounded</code>).</td></tr>
+<tr><td><code>slerp(to, t)</code></td><td>spherical interpolation along the shorter arc</td></tr>
+<tr><td><code>angle()</code>, <code>axis()</code></td><td>the rotation&#x27;s angle and unit axis (the x axis for the identity)</td></tr>
+<tr><td><code>==</code>, <code>String(q)</code></td><td><code>Quaternion(0, 0, 0, 1)</code></td></tr>
+</tbody></table></div>
+<h3 id="matrix">Math.Matrix</h3>
+<p>A 4×4 matrix in column-major order, for column vectors (<code>m * v</code>).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>Math.Matrix()</code>, <code>Math.Matrix.identity</code></td><td>the identity matrix</td></tr>
+<tr><td><code>Math.Matrix(t)</code></td><td>from a table of 16 numbers, column by column</td></tr>
+<tr><td><code>Math.Matrix.translation(v)</code>, <code>Math.Matrix.scale(s)</code></td><td><code>s</code> is a vector or a number</td></tr>
+<tr><td><code>Math.Matrix.rotation(q)</code>, <code>Math.Matrix.rotation(axis, angle)</code></td><td>from a <code>Quaternion</code>, or an axis and an angle</td></tr>
+<tr><td><code>Math.Matrix.perspective(fovy, aspect, near, far)</code></td><td>right-handed, clip depth <code>-1..1</code></td></tr>
+<tr><td><code>Math.Matrix.orthographic(left, right, bottom, top, near, far)</code></td><td>the same conventions</td></tr>
+<tr><td><code>Math.Matrix.lookAt(eye, target, up)</code></td><td>a view matrix looking down <code>-z</code></td></tr>
+<tr><td><code>m.element(row, column)</code></td><td>1-based</td></tr>
+<tr><td><code>m * n</code></td><td>the product; <code>m * p</code> for a <code>Vector4</code> gives a <code>Vector4</code></td></tr>
+<tr><td><code>m.transform(point)</code></td><td>the vector <code>point</code> with w = 1, divided by the result&#x27;s w when that is not 0 or 1</td></tr>
+<tr><td><code>m.transformDirection(v)</code></td><td>the vector <code>v</code> with w = 0</td></tr>
+<tr><td><code>transposed()</code>, <code>determinant()</code></td><td>Return the transpose or determinant of the matrix.</td></tr>
+<tr><td><code>inverse()</code></td><td>the inverse, or nil when the matrix is singular</td></tr>
+<tr><td><code>toArray()</code></td><td>the 16 numbers, column by column</td></tr>
+<tr><td><code>==</code>, <code>String(m)</code></td><td>four rows, <code>Matrix([1, 0, 0, 0], ...)</code></td></tr>
+</tbody></table></div>
+<h3 id="geometry">Interpolation, easing and geometry</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>Math.lerp(a, b, t)</code></td><td>scalar interpolation with exact t=1 endpoint handling</td></tr>
+<tr><td><code>Math.inverseLerp(a, b, v)</code></td><td>the <code>t</code> of <code>v</code> between the numbers <code>a</code> and <code>b</code> (0 when equal)</td></tr>
+<tr><td><code>Math.map(v, fromLow, fromHigh, toLow, toHigh)</code></td><td>Maps a value linearly between ranges.</td></tr>
+<tr><td><code>Math.clamped(x, lo, hi)</code>, <code>Math.smoothstep(edge0, edge1, x)</code></td><td>numbers (<code>@pure @bounded</code>)</td></tr>
+<tr><td><code>Math.radians(degrees)</code>, <code>Math.degrees(radians)</code></td><td>Convert degrees to radians or radians to degrees.</td></tr>
+<tr><td><code>Math.bezier(p0, p1, p2, p3, t)</code>, <code>Math.catmullRom(p0, p1, p2, p3, t)</code></td><td>cubic curves through numbers or vectors</td></tr>
+<tr><td><code>Math.Easing.linear(t)</code> and <code>Math.Easing.&lt;in, out, inOut&gt;&lt;Quad, Cubic, Quart, Quint, Sine, Expo, Circ, Back, Elastic, Bounce&gt;(t)</code></td><td>the usual easing curves on <code>0..1</code>, as <code>Math.Easing.inOutCubic(t)</code></td></tr>
+<tr><td><code>Math.rayPlane(origin, direction, point, normal)</code></td><td>the distance <code>t &gt;= 0</code> along the ray (in units of <code>direction</code>) where it meets the plane, or nil</td></tr>
+<tr><td><code>Math.raySphere(origin, direction, center, radius)</code></td><td>the nearest <code>t &gt;= 0</code>, or nil</td></tr>
+<tr><td><code>Math.rayBox(origin, direction, min, max)</code></td><td>the nearest <code>t &gt;= 0</code> for the axis-aligned box, or nil</td></tr>
+<tr><td><code>Math.rayTriangle(origin, direction, a, b, c)</code></td><td>the <code>t &gt;= 0</code> where the ray meets the triangle, or nil</td></tr>
+<tr><td><code>Math.closestPointOnSegment(p, a, b)</code></td><td>a vector</td></tr>
+</tbody></table></div>
+
+<h2>More examples</h2>
+<h3>Interpolate a value</h3>
+<p>Use <code>Math.lerp</code> to find a value between two endpoints.</p>
+<pre class="code" data-run>
+import Math
+print(Math.lerp(10, 30, 0.25))
+</pre>
+<pre class="output">
+15
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Math functions use ordinary calls, including saved functions and calls through shadowed or reassigned bindings. Vector4, Quaternion and Matrix are userdata. Their String descriptions are for display; Matrix output is not a flat-table initializer.</p>
+<p>A host links <code>libtork_math.a</code> and calls <code>tork_open_math(L)</code> to register the loader. Registration creates no global or module payload; the first import initializes the per-state canonical module. Failed loading can be retried. Embedded bytecode works without the compiler. See <a href="../embedding/configuration.html#link-batteries">Link batteries</a>.</p>
+<p>Embedding hosts reserve three consecutive userdata tags for Math. The default base is <code>TORK_MATH_UTAG = 100</code>; set it when compiling the Math battery and the host if the range is already in use.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="../library/vector.html">Native Vector →</a></li>
+  <li><a href="../library/integer.html">Int</a></li>
+  <li><a href="concurrency.html">Concurrency</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

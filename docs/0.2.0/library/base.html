@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global functions · Tork docs</title>
+<meta name="description" content="Print values, inspect types, handle errors and work with tables using Tork's global functions.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/base">
+<main class="wrap docs"><article class="prose">
+<h1>Global functions</h1>
+<p class="lead">Use these functions to print values, inspect types, handle errors and work directly with tables and metatables.</p>
+<p>They are available in the global environment alongside <code>_G</code> and <code>_VERSION</code>. For conversions such as <code>String(value)</code> and <code>Int(text)</code>, see <a href="types.html">Type values</a>.</p>
+<ul class="fn-list">
+  <li><a href="#print">print</a></li>
+  <li><a href="#type">type(of:)</a></li>
+  <li><a href="#typeName">typeName(of:)</a></li>
+  <li><a href="#select">select</a></li>
+  <li><a href="#assert">assert</a></li>
+  <li><a href="#error">error</a></li>
+  <li><a href="#pcall">pcall</a></li>
+  <li><a href="#xpcall">xpcall</a></li>
+  <li><a href="#rawEqual">rawEqual</a></li>
+  <li><a href="#rawGet">rawGet</a></li>
+  <li><a href="#rawSet">rawSet</a></li>
+  <li><a href="#rawCount">rawCount</a></li>
+  <li><a href="#getMetatable">getMetatable</a></li>
+  <li><a href="#setMetatable">setMetatable</a></li>
+  <li><a href="#pairs">pairs</a></li>
+  <li><a href="#next">next</a></li>
+</ul>
+
+<h2>Output and types</h2>
+<h3 class="fn" id="print">print(...)</h3>
+<p>Writes each argument as text, separated by tabs, followed by a newline. Values are converted in the same way as <code>String(value)</code>.</p>
+<pre class="code" data-run>
+let name = "Mole"
+let tools = 3
+print(name, "has", tools, "tools")
+</pre>
+<pre class="output">
+Mole	has	3	tools
+</pre>
+
+<h3 class="fn" id="type">type(of: value) -&gt; String</h3>
+<p>Returns the value's runtime type: <code>"nil"</code>, <code>"boolean"</code>, <code>"number"</code>, <code>"integer"</code>, <code>"string"</code>, <code>"table"</code>, <code>"function"</code>, <code>"vector"</code>, <code>"buffer"</code>, <code>"thread"</code> or <code>"userdata"</code>.</p>
+<pre class="code" data-run>
+print(type(of: 42), type(of: 42i), type(of: "42"))
+</pre>
+<pre class="output">
+number	integer	string
+</pre>
+
+<h3 class="fn" id="typeName">typeName(of: value) -&gt; String</h3>
+<p>Returns the name provided by a class or host through its metatable's <code>__type</code> field. If there is no custom name, it returns the same name as <code>type(of:)</code>.</p>
+<pre class="code" data-run>
+let point = setMetatable([:], [__type: "Point"])
+print(type(of: point), typeName(of: point))
+</pre>
+<pre class="output">
+table	Point
+</pre>
+
+<h2>Arguments and errors</h2>
+<h3 class="fn" id="select">select(index, ...) -&gt; ...</h3>
+<p>Returns the arguments starting at a 1-based position. A negative position counts from the end; pass <code>"#"</code> to count the arguments instead.</p>
+<pre class="code" data-run>
+print(select("#", "pick", "lamp", "rope"))
+print(select(-2, "pick", "lamp", "rope"))
+</pre>
+<pre class="output">
+3
+lamp	rope
+</pre>
+
+<h3 class="fn" id="assert">assert(value, message?, ...) -&gt; ...</h3>
+<p>Checks that <code>value</code> is neither <code>nil</code> nor <code>false</code>. On success, it returns all its arguments; otherwise, it raises the supplied message or <code>"assertion failed"</code>.</p>
+<pre class="code" data-run>
+let capacity = 4
+assert(capacity &gt; 0, "capacity must be positive")
+print("Ready")
+</pre>
+<pre class="output">
+Ready
+</pre>
+
+<h3 class="fn" id="error">error(message, level?)</h3>
+<p>Raises an error with the given value. For a string message, <code>level</code> chooses which caller's source position to include: it defaults to 1; use 0 to leave the position out.</p>
+<pre class="code" data-run>
+let (ok, problem) = pcall({ error("Unknown tool", 0) })
+print(ok, problem)
+</pre>
+<pre class="output">
+false	Unknown tool
+</pre>
+
+<h3 class="fn" id="pcall">pcall(function, ...) -&gt; (Bool, ...)</h3>
+<p>Calls a function with the remaining arguments and catches errors. It returns <code>true</code> followed by the results, or <code>false</code> and the error value. For language-level error handling, see <a href="../language/catching.html">Catching errors</a>.</p>
+<pre class="code" data-run>
+func divide(_ a: Double, by b: Double) -&gt; Double {
+    if b == 0 { error("Cannot divide by zero", 0) }
+    return a / b
+}
+print(pcall(divide, 12, 3))
+print(pcall(divide, 12, 0))
+</pre>
+<pre class="output">
+true	4
+false	Cannot divide by zero
+</pre>
+
+<h3 class="fn" id="xpcall">xpcall(function, handler, ...) -&gt; (Bool, ...)</h3>
+<p>Works like <code>pcall</code>, but passes an error to <code>handler</code> before returning it. The handler's result replaces the original error.</p>
+<pre class="code" data-run>
+func loadTool(_ name: String) {
+    error("Unknown tool: " .. name, 0)
+}
+let (ok, message) = xpcall(loadTool, { (problem) in "Could not load: " .. problem }, "map")
+print(ok, message)
+</pre>
+<pre class="output">
+false	Could not load: Unknown tool: map
+</pre>
+
+<h2>Iterating over tables</h2>
+<h3 class="fn" id="pairs">pairs(table) -&gt; iterator, table, nil</h3>
+<p>Returns an iterator over a table's keys and values. A <code>for</code> loop can also iterate over the table directly. Do not rely on the order of hash keys.</p>
+<pre class="code" data-run>
+let supplies = [lamps: 2, ropes: 3]
+var total = 0
+for (name, count) in pairs(supplies) {
+    total += count
+}
+print(total)
+</pre>
+<pre class="output">
+5
+</pre>
+
+<h3 class="fn" id="next">next(table, key?) -&gt; (key?, value)</h3>
+<p>Returns the next key and value in a table's traversal. Omit the key or pass <code>nil</code> to start; after the last entry, it returns <code>nil</code>. Hash-key order is unspecified.</p>
+<pre class="code" data-run>
+let settings = [theme: "dark"]
+let (key, value) = next(settings)
+print(key, value)
+print(next(settings, key))
+</pre>
+<pre class="output">
+theme	dark
+nil
+</pre>
+
+<h2>Metatables and raw operations</h2>
+<p>Metatables can customize table behavior. Raw operations bypass the corresponding metamethod, which is useful when implementing that behavior. They do not bypass read-only protection.</p>
+<h3 class="fn" id="getMetatable">getMetatable(value) -&gt; Any</h3>
+<p>Returns a value's metatable, or <code>nil</code> if it has none. If the metatable defines <code>__metatable</code>, the function returns that field instead.</p>
+<pre class="code" data-run>
+let item = setMetatable([:], [__metatable: "protected"])
+print(getMetatable(item))
+print(getMetatable([:]))
+</pre>
+<pre class="output">
+protected
+nil
+</pre>
+
+<h3 class="fn" id="setMetatable">setMetatable(table, metatable) -&gt; table</h3>
+<p>Sets a table's metatable and returns the table. Pass <code>nil</code> to remove it. A protected metatable cannot be replaced, and a read-only table cannot have its metatable changed.</p>
+<pre class="code" data-run>
+let defaults = [color: "orange"]
+let helmet = setMetatable([:], [__index: defaults])
+print(helmet.color)
+</pre>
+<pre class="output">
+orange
+</pre>
+<p>A table literal bound directly to <code>let</code> is read-only; use <code>var</code> when the table needs to change. See <a href="../language/variables.html">Variables and scope</a> for the rules.</p>
+
+<h3 class="fn" id="rawGet">rawGet(table, key) -&gt; Any</h3>
+<p>Reads a stored value without invoking <code>__index</code>. It returns <code>nil</code> when the key is absent, even if the metatable supplies a default.</p>
+<pre class="code" data-run>
+let settings = setMetatable([:], [__index: [theme: "light"]])
+print(settings.theme, rawGet(settings, "theme"))
+</pre>
+<pre class="output">
+light	nil
+</pre>
+
+<h3 class="fn" id="rawSet">rawSet(table, key, value) -&gt; table</h3>
+<p>Stores a value without invoking <code>__newindex</code> and returns the table. The key cannot be <code>nil</code> or NaN, and the table must be writable.</p>
+<pre class="code" data-run>
+var counts = [:]
+rawSet(counts, "lamps", 2)
+print(counts.lamps)
+</pre>
+<pre class="output">
+2
+</pre>
+
+<h3 class="fn" id="rawEqual">rawEqual(a, b) -&gt; Bool</h3>
+<p>Compares two values without invoking <code>__eq</code>. For tables, it checks whether both values refer to the same table.</p>
+<pre class="code" data-run>
+var first = [name: "lamp"]
+let same = first
+var second = [name: "lamp"]
+print(rawEqual(first, same), rawEqual(first, second))
+</pre>
+<pre class="output">
+true	false
+</pre>
+
+<h3 class="fn" id="rawCount">rawCount(value) -&gt; Double</h3>
+<p>Returns a table's array length or a string's byte length without invoking <code>__len</code>. For tables with gaps, the length is a border of the array part, not the total number of keys.</p>
+<pre class="code" data-run>
+print(rawCount(["pick", "lamp", "rope"]))
+print(rawCount("hello"))
+</pre>
+<pre class="output">
+3
+5
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>How it works</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td>Eligible built-in call</td><td>Uses a register-based fast call with the same result as its C function</td><td>Avoids generic call overhead</td></tr>
+<tr><td>Raw table operation</td><td>Accesses or compares values without the corresponding metamethod</td><td>Skips customized behavior</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="types.html">Type values →</a></li>
+  <li><a href="table.html">Table methods</a></li>
+  <li><a href="../language/catching.html">Catching errors</a></li>
+  <li><a href="../language/variables.html">Variables and scope</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

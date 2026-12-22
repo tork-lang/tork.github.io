@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundation: Data and dates · Tork docs</title>
+<meta name="description" content="Use Foundation to work with bytes, moments in time, durations and UUIDs.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="batteries/foundation-data">
+<main class="wrap docs"><article class="prose">
+<h1>Foundation: Data and dates</h1>
+<p class="lead">Use Foundation to work with bytes, moments in time, durations and UUIDs.</p>
+<p>Part of <a href="foundation.html">Foundation</a>. Import the module or select a member before using it.</p>
+<h2>Example</h2>
+<pre class="code" data-run>
+import Foundation.Data
+let message = Data(&quot;Hi&quot;)
+print(message.hexEncodedString(), message.count())
+</pre>
+<pre class="output">
+4869	2
+</pre>
+
+<h2>Data</h2>
+<p>Bytes, held in a growable <code>buffer</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>Data(contents)</code></td><td>from a string, a <code>Buffer</code>, a table of byte values, or another <code>Data</code> (empty when omitted)</td></tr>
+<tr><td><code>Data.fromBase64(s)</code>, <code>Data.fromHex(s)</code></td><td>the decoded data, or nil if malformed</td></tr>
+<tr><td><code>d.count()</code>, <code>d.isEmpty()</code>, <code>d[i]</code> (a byte value, 0-based)</td><td>Return the size, test whether it is empty, or read/write a byte by its 0-based offset.</td></tr>
+<tr><td><code>d.append(x)</code></td><td>a string, a <code>Buffer</code>, a <code>Data</code>, a table of bytes, or a byte value</td></tr>
+<tr><td><code>d.subdata(from: offset, count: n)</code></td><td><code>n</code> bytes starting at 0-based <code>offset</code></td></tr>
+<tr><td><code>d.toString()</code>, <code>d.toBuffer()</code>, <code>d.removeAll()</code></td><td>the bytes as a string, a <code>Buffer</code> copy, or clear stored bytes</td></tr>
+<tr><td><code>d.base64EncodedString()</code>, <code>d.hexEncodedString()</code></td><td>lowercase hex</td></tr>
+<tr><td><code>d == e</code>, <code>String(d)</code> (<code>&quot;N bytes&quot;</code>)</td><td>Compare data by content, or describe its byte count as text.</td></tr>
+</tbody></table></div>
+<h2>Date and Duration</h2>
+<h3><code>Date(timeIntervalSince1970)</code> &amp; <code>Date.now()</code></h3>
+<p>a moment, as seconds since 1970-01-01 UTC. <code>Date(t)</code> is <code>@pure @bounded</code>; <code>Date.now()</code> reads the wall clock (<code>@effect(Clock)</code> via <code>OS.time</code>).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>Date.now()</code></td><td>current wall-clock date (<code>@effect(Clock)</code>)</td></tr>
+<tr><td><code>d.timeIntervalSince1970</code></td><td>a stored field</td></tr>
+<tr><td><code>d.timeIntervalSince(other)</code></td><td>seconds (<code>@pure @bounded</code>)</td></tr>
+<tr><td><code>d.addingTimeInterval(s)</code></td><td>a new <code>Date</code> (<code>@pure @bounded</code>)</td></tr>
+<tr><td><code>d + duration</code>, <code>d - duration</code> (a <code>Date</code>), <code>d - other</code> (a <code>Duration</code>)</td><td>Add or subtract a duration to get a date; subtract dates to get a duration.</td></tr>
+<tr><td><code>d.components()</code></td><td><code>{year, month, day, hour, minute, second, weekday}?</code> in UTC (<code>@pure @bounded</code>); <code>weekday</code> is 1 for Sunday</td></tr>
+<tr><td><code>==</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>String(d)</code> (ISO 8601 UTC, <code>2026-10-19T12:00:00Z</code>)</td><td>Compare dates or format a date as an ISO 8601 UTC string (<code>@pure @bounded</code>).</td></tr>
+</tbody></table></div>
+<h3><code>Duration</code></h3>
+<p>a length of time in seconds (an immutable stored field <code>seconds</code>, a number).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>Duration.seconds(n)</code>, <code>.milliseconds(n)</code>, <code>.microseconds(n)</code>, <code>.nanoseconds(n)</code></td><td>Create a duration from the given unit (<code>@pure @bounded</code>).</td></tr>
+<tr><td><code>Duration.measure(body)</code></td><td>how long <code>body()</code> took, from <code>OS.clock</code> (<code>@effect(Clock)</code>)</td></tr>
+<tr><td><code>+</code>, <code>-</code>, unary <code>-</code>, <code>* number</code>, <code>/ number</code>, <code>/ Duration</code> (a number), <code>==</code>, <code>&lt;</code>, <code>&lt;=</code></td><td>Perform arithmetic or compare durations; dividing by a duration returns a number.</td></tr>
+<tr><td><code>String(d)</code></td><td><code>&quot;1.5 seconds&quot;</code>, <code>&quot;250.0 milliseconds&quot;</code> below a second</td></tr>
+</tbody></table></div>
+<h2>UUID</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>UUID()</code></td><td>infallible version 4 UUID from the canonical Math default stream (<code>@effect(Random)</code>; non-cryptographic)</td></tr>
+<tr><td><code>UUID.fromString(text)</code></td><td>parses 8-4-4-4-12 hexadecimal text into <code>UUID?</code> (<code>@pure @bounded</code>)</td></tr>
+<tr><td><code>try UUID.parse(text)</code></td><td>parses 8-4-4-4-12 hexadecimal text, throwing <code>Foundation.UUIDError</code> when invalid</td></tr>
+<tr><td><code>u.uuidString</code></td><td>the upper-case text form, a stored field</td></tr>
+<tr><td><code>==</code>, <code>String(x)</code></td><td>Compare UUID values or return the uppercase UUID text.</td></tr>
+</tbody></table></div>
+
+<h2>Foundation.Path</h2>
+<p>A value type for file paths, after swift-system&#x27;s <code>FilePath</code>. Paths are handled lexically; nothing here touches the file system.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>Foundation.Path(string)</code></td><td>a path; repeated <code>/</code> are collapsed and a trailing <code>/</code> removed (except the root)</td></tr>
+<tr><td><code>p.string</code></td><td>the path as a string (a stored field)</td></tr>
+<tr><td><code>p.isAbsolute()</code></td><td>starts with <code>/</code></td></tr>
+<tr><td><code>p.components()</code></td><td>the components, without the root</td></tr>
+<tr><td><code>p.lastComponent()</code></td><td>the last component, or nil for <code>/</code> and the empty path</td></tr>
+<tr><td><code>p.pathExtension()</code> (Swift URL&#x27;s name; <code>extension</code> is a keyword)</td><td>what follows the last <code>.</code> of the last component, or nil (none for <code>.</code>, <code>..</code> or <code>.hidden</code>)</td></tr>
+<tr><td><code>p.stem()</code></td><td>the last component without its extension, or nil</td></tr>
+<tr><td><code>p.appending(component...)</code></td><td>a new path with the components added</td></tr>
+<tr><td><code>p.removingLastComponent()</code></td><td>the parent path (<code>&quot;.&quot;</code> for a relative single component, <code>/</code> for <code>/</code>)</td></tr>
+<tr><td><code>p.lexicallyNormalized()</code></td><td><code>.</code> removed and <code>x/..</code> folded; leading <code>..</code> kept on relative paths</td></tr>
+<tr><td><code>String(p)</code>, <code>p == q</code>, <code>p .. &quot;x&quot;</code></td><td>the string; equal strings; concatenation gives a string</td></tr>
+</tbody></table></div>
+<p>Foundation.Path needs no System library and performs no I/O. Its values can be passed to System by the caller.</p>
+<h2>Work with a date</h2>
+<p>A date stores seconds since the Unix epoch; its components are UTC.</p>
+<pre class="code" data-run>
+import Foundation.Date
+let start = Date(0)
+let day = start.addingTimeInterval(86400)
+let fields = day.components()!
+print(fields.year, fields.month, fields.day)
+</pre>
+<pre class="output">
+1970	1	2
+</pre>
+
+<h2>More examples</h2>
+<h3>Decode Base64</h3>
+<p>Decode a Base64 string and read the resulting bytes as text.</p>
+<pre class="code" data-run>
+import Foundation.Data
+let decoded = Data.fromBase64(&quot;SGk=&quot;)!
+print(decoded.toString(), decoded.count())
+</pre>
+<pre class="output">
+Hi	2
+</pre>
+<h3>Parse a UUID</h3>
+<p>A valid UUID can be parsed without creating a random one.</p>
+<pre class="code" data-run>
+import Foundation.UUID
+let id = try UUID.parse(&quot;550e8400-e29b-41d4-a716-446655440000&quot;)
+print(id.uuidString)
+</pre>
+<pre class="output">
+550E8400-E29B-41D4-A716-446655440000
+</pre>
+
+<ul class="see-also"><li><a href="foundation.html">Foundation overview</a></li><li><a href="json.html">JSON</a></li></ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

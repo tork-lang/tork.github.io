@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threads and calls · Tork docs</title>
+<meta name="description" content="One stack of registers per thread. No C recursion for Tork calls.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="internals/threads">
+<main class="wrap docs"><article class="prose">
+<h1>Threads and calls</h1>
+<p class="lead">Each Tork thread has a value stack and an array of call frames. Frames use stack offsets so stack growth can rebase open upvalues without rewriting every frame.</p>
+<p>A C callback reads arguments at indexes <code>1...n</code> and returns the number of results it pushed. It can suspend by returning <code>tk_yield</code>. Tork-to-Tork calls do not recurse through C, so a coroutine can yield through nested Tork calls.</p>
+<p>Errors unwind to a protected frame. <code>do</code>/<code>catch</code> creates a protected region, while <code>pcall</code> protects a function call.</p>
+<h2>Yield through a nested call</h2>
+<p>A coroutine can suspend from a nested Tork function and resume at the same point.</p>
+<pre class="code" data-run>
+func work() {
+    Coroutine.yield(&quot;ready&quot;)
+    print(&quot;resumed&quot;)
+}
+let worker = Coroutine.create({ work() })
+print(Coroutine.resume(worker))
+print(Coroutine.resume(worker))
+</pre>
+<pre class="output">
+true	ready
+resumed
+true
+</pre>
+<h2>Catch an error around a call</h2>
+<p>A protected call returns a success flag and either results or the error value.</p>
+<pre class="code" data-run>
+func fail() { error(&quot;not ready&quot;, 0) }
+let (ok, message) = pcall(fail)
+print(ok, message)
+</pre>
+<pre class="output">
+false	not ready
+</pre>
+<h2>Tracebacks and frames</h2>
+<p>There is no tail-call elimination: <code>return f(x)</code> keeps the call and return as separate operations, so tracebacks can show the intermediate frame.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Frames store offsets into a thread’s stack. When the stack grows, open upvalues that point into it are rebased.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="instructions.html">Instruction set →</a></li>
+  <li><a href="../language/coroutines.html">Coroutines</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

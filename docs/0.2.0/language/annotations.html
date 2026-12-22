@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type annotations · Tork docs</title>
+<meta name="description" content="Use optional Tork type annotations for values, functions and the type checker.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/annotations">
+<main class="wrap docs"><article class="prose">
+<h1>Type annotations</h1>
+<p class="lead">Type annotations describe the values a binding, parameter or function result is expected to hold. They are optional and can be checked with <a href="../toolchain/check.html"><code>tork check</code></a>.</p>
+<p>The compiler parses and erases annotations; they do not perform runtime type checks. This example names a table shape with <code>typealias</code> and annotates an array:</p>
+<pre class="code" data-run>
+typealias Point = { x: Double, y: Double }
+let p: Point = [x: 1, y: 2]
+var names: [String] = [&quot;Ada&quot;, &quot;Bo&quot;]
+print(p.x, names[1])
+</pre>
+<pre class="output">
+1	Ada
+</pre>
+
+<h2>Check annotations</h2>
+<p>Run <code>tork check</code> to find inconsistencies between annotations and values. For example, the checker reports <code>E1002</code> for this assignment; running it without the checker still prints <code>42</code> because the annotation does not enforce a runtime type:</p>
+<pre class="code" data-title="mismatch.tork" data-fragment>
+let name: String = 42
+print(name)
+</pre>
+
+<h2>Optional values</h2>
+<p>Write <code>T?</code> when a value may be <code>nil</code>. This function accepts a missing name and supplies a default:</p>
+<pre class="code" data-run>
+func greet(_ name: String?) -&gt; String {
+    return "Hello, \(name ?? "explorer")!"
+}
+
+print(greet("Ada"))
+print(greet(nil))
+</pre>
+<pre class="output">
+Hello, Ada!
+Hello, explorer!
+</pre>
+
+<h2>Dictionary annotations</h2>
+<p>Use <code>[K: V]</code> for a dictionary's key and value types. A dictionary lookup may return <code>nil</code> when the key is missing, so this function provides a default:</p>
+<pre class="code" data-run>
+let scores: [String: Double] = ["Ada": 3, "Bo": 5]
+
+func score(of name: String) -&gt; Double {
+    return scores[name] ?? 0
+}
+
+print(score(of: "Ada"))
+print(score(of: "Cy"))
+</pre>
+<pre class="output">
+3
+0
+</pre>
+
+<h2>Function types</h2>
+<p>Use a function type to describe its parameters and result. Here, <code>double</code> holds a closure that takes and returns a <code>Double</code>:</p>
+<pre class="code" data-run>
+let double: (Double) -&gt; Double = { (value: Double) -&gt; Double in
+    return value * 2
+}
+
+print(double(4))
+</pre>
+<pre class="output">
+8
+</pre>
+<p>Imported types can also appear in annotations. For example, after <code>import Foundation.Date</code>, you can use <code>Date</code> as a type name.</p>
+
+<h2 id="groups">Groups of labeled parameters</h2>
+<p>A function type can have labels. <code>= nil</code> marks a parameter that a call may leave out. Functions that take the same labeled parameters declare them once, as a group, and paste the group into each function type with <code>...</code>:</p>
+<pre class="code" data-run>
+typealias Frame = (width: Double? = nil, height: Double? = nil)
+
+func box(_ title: String, width: Double? = nil, height: Double? = nil) -&gt; String {
+    return &quot;\(title) \(width ?? 0)x\(height ?? 0)&quot;
+}
+
+let panel: (String, ...Frame) -&gt; String = box
+print(panel(&quot;panel&quot;, height: 40))
+</pre>
+<pre class="output">
+panel 0x40
+</pre>
+<p><code>(String, ...Frame) -&gt; String</code> is the same type as <code>(String, width: Double? = nil, height: Double? = nil) -&gt; String</code>. Every parameter of a group has a label, and a group can paste other groups. A group is not a type: it can only be pasted into a function type's parameters (<code>E1173</code>), and a label that ends up twice in one function type is an error (<code>E1174</code>). Groups are most useful in a <a href="../toolchain/check.html#host-modules">definition file</a>, where a library declares many functions that share labels.</p>
+
+<h2>Type syntax</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>Double</code>, <code>Int</code>, <code>String</code>, <code>Bool</code>, <code>Nil</code>, <code>Vector</code>, <code>Buffer</code>, <code>Thread</code>, <code>Userdata</code></td><td>Built-in value types.</td></tr>
+<tr><td><code>Any</code>, <code>Unknown</code>, <code>Never</code></td><td>See <a href="special-types.html">Special types</a>.</td></tr>
+<tr><td><code>T?</code></td><td><code>T</code> or <code>nil</code>.</td></tr>
+<tr><td><code>A | B</code>, <code>A &amp; B</code></td><td>Union and intersection types.</td></tr>
+<tr><td><code>&quot;idle&quot; | &quot;run&quot;</code>, <code>true</code></td><td>Literal types.</td></tr>
+<tr><td><code>[T]</code>, <code>[K: V]</code></td><td>Array and dictionary types.</td></tr>
+<tr><td><code>{ x: Double, y: Double }</code></td><td>A table shape.</td></tr>
+<tr><td><code>{ let x: T, set y: T }</code></td><td>Read-only <code>x</code> and write-only <code>y</code>; <code>var</code> permits both.</td></tr>
+<tr><td><code>(A, B) -&gt; R</code></td><td>A function type; <code>()</code> and <code>Void</code> represent no results.</td></tr>
+<tr><td><code>@pure (A) -&gt; R</code>, <code>@forbid(E) (A) -&gt; ()</code></td><td>An attributed function type with safety or host-effect constraints.</td></tr>
+<tr><td><code>(String, style: String? = nil) -&gt; R</code></td><td>A function type with labels; <code>= nil</code> marks a parameter a call may leave out.</td></tr>
+<tr><td><code>(String, ...Frame) -&gt; R</code></td><td>A function type with a group of labeled parameters pasted in.</td></tr>
+<tr><td><code>(Double...) -&gt; ()</code></td><td>A variadic function type.</td></tr>
+<tr><td><code>typeof(expr)</code></td><td>The type of an expression.</td></tr>
+<tr><td><code>x as T</code></td><td>A checker-only cast; see <a href="type-checks.html">Type checks and casts</a>.</td></tr>
+<tr><td><code>typealias</code>, <code>public typealias</code></td><td>A local or exported name for a type, or for a group of labeled parameters.</td></tr>
+</tbody></table></div>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Annotations, type aliases and casts</td><td>Parsed, then erased by the compiler</td><td>No runtime cost</td></tr>
+<tr><td>Groups of labeled parameters</td><td>Nothing: only the type checker reads them</td><td>No runtime cost</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="generics.html">Generics →</a></li>
+  <li><a href="special-types.html">Special types</a></li>
+  <li><a href="../toolchain/check.html">Type checker</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

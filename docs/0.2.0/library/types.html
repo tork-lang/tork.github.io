@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type values · Tork docs</title>
+<meta name="description" content="Convert values and create integers, numbers, strings and buffers with Tork's type values.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/types">
+<main class="wrap docs"><article class="prose">
+<h1>Type values</h1>
+<p class="lead">Use <code>Int</code>, <code>Double</code>, <code>String</code> and <code>Buffer</code> to convert values and create text or byte buffers.</p>
+<p>Each type value can be called like a function and has static members for other ways to construct values. For example, <code>Int(exactly: value)</code> calls <code>Int.exactly(value)</code>.</p>
+<ul class="fn-list">
+  <li><a href="#int">Int</a></li>
+  <li><a href="#exactly">Int(exactly:)</a></li>
+  <li><a href="#double">Double</a></li>
+  <li><a href="#string">String</a></li>
+  <li><a href="#format">String(format:)</a></li>
+  <li><a href="#repeating">String(repeating:)</a></li>
+  <li><a href="#bytes">String from bytes and scalars</a></li>
+  <li><a href="#buffer">Buffer</a></li>
+  <li><a href="#packing">Buffer(packing:)</a></li>
+</ul>
+
+<h2>Integers and numbers</h2>
+<h3 class="fn" id="int">Int(value) / Int(text, radix: base) -&gt; Int?</h3>
+<p>Converts a number to an integer by truncating toward zero, or parses a string as an integer. String conversion returns <code>nil</code> if the text is not a valid integer. The default base is 10; use <code>radix:</code> to read a base from 2 through 36.</p>
+<pre class="code" data-run>
+print(Int(3.7), Int(-3.7))
+print(Int(" 42 "), Int("ff", radix: 16), Int("oops"))
+</pre>
+<pre class="output">
+3	-3
+42	255	nil
+</pre>
+<p>An <code>Int</code> is unchanged. Converting NaN, infinity or a number outside the integer range raises an error. Use <code>Int.min</code> and <code>Int.max</code> for the 64-bit signed limits.</p>
+
+<h3 class="fn" id="exactly">Int(exactly: value) -&gt; Int?</h3>
+<p>Returns an integer only when the number is whole and within the integer range. Unlike <code>Int(value)</code>, this conversion does not discard a fractional part.</p>
+<pre class="code" data-run>
+let measurements = [12.0, 12.5]
+for measurement in measurements {
+    if let whole = Int(exactly: measurement) {
+        print("Whole:", whole)
+    } else {
+        print("Not a whole integer")
+    }
+}
+</pre>
+<pre class="output">
+Whole:	12
+Not a whole integer
+</pre>
+
+<h3 class="fn" id="double">Double(value) / Double(text, radix: base) -&gt; Double?</h3>
+<p>Converts an <code>Int</code> to the nearest floating-point number, leaves a number unchanged, or parses a string. An invalid string or unsupported value returns <code>nil</code>. With <code>radix:</code>, the string is read as an integer in the given base, from 2 through 36.</p>
+<pre class="code" data-run>
+print(Double(5i), Double("3.25"))
+print(Double("ff", radix: 16), Double("unknown"))
+</pre>
+<pre class="output">
+5	3.25
+255	nil
+</pre>
+<div class="callout note"><p><strong>Precision</strong>Some 64-bit integers cannot be represented exactly as a <code>Double</code>. Conversion rounds to the nearest representable number.</p></div>
+
+<h2>Strings</h2>
+<h3 class="fn" id="string">String(value) -&gt; String</h3>
+<p>Converts a value to text. A value with a <code>__tostring</code> metamethod uses its result; a buffer becomes a string containing its bytes.</p>
+<pre class="code" data-run>
+let score = 42
+let message = "Score: " .. String(score)
+print(message, String(true))
+</pre>
+<pre class="output">
+Score: 42	true
+</pre>
+
+<h3 class="fn" id="format">String(format: format, ...) -&gt; String</h3>
+<p>Formats values using <code>printf</code>-style conversions, including width and precision. For example, <code>%03d</code> pads an integer to three digits and <code>%.2f</code> shows two decimal places.</p>
+<pre class="code" data-run>
+let order = 7
+let price = 12.5
+print(String(format: "Order %03d: %.2f", order, price))
+</pre>
+<pre class="output">
+Order 007: 12.50
+</pre>
+
+<h3 class="fn" id="repeating">String(repeating: text, count: n, separator: separator?) -&gt; String</h3>
+<p>Returns the text repeated <code>n</code> times, with an optional separator between copies. The separator defaults to an empty string; a count of zero or less produces an empty string.</p>
+<pre class="code" data-run>
+let divider = String(repeating: "-", count: 5)
+let path = String(repeating: "step", count: 3, separator: " / ")
+print(divider)
+print(path)
+</pre>
+<pre class="output">
+-----
+step / step / step
+</pre>
+
+<h3 class="fn" id="bytes">String(bytes: ...) / String(unicodeScalars: ...) -&gt; String</h3>
+<p><code>String(bytes:)</code> creates a string from byte values between 0 and 255. <code>String(unicodeScalars:)</code> encodes the given code points as UTF-8.</p>
+<pre class="code" data-run>
+let greeting = String(bytes: 72, 105)
+let name = String(unicodeScalars: 77, 111, 108, 233)
+print(greeting, name)
+</pre>
+<pre class="output">
+Hi	Molé
+</pre>
+<p>See <a href="string.html">String methods</a> for working with the resulting text and <a href="utf8.html">UTF-8</a> for Unicode operations.</p>
+
+<h2>Buffers</h2>
+<h3 class="fn" id="buffer">Buffer(text) / Buffer(count: n) -&gt; Buffer</h3>
+<p><code>Buffer(text)</code> creates a buffer containing the string's bytes. <code>Buffer(count: n)</code> creates a fixed-size buffer filled with zero bytes. <code>String(buffer)</code> converts the bytes back to a string.</p>
+<pre class="code" data-run>
+let bytes = Buffer("Hi")
+print(bytes.count(), bytes.readUInt8(at: 0))
+print(String(bytes))
+let empty = Buffer(count: 4)
+print(empty.readUInt8(at: 0))
+</pre>
+<pre class="output">
+2	72
+Hi
+0
+</pre>
+<p>Buffer offsets start at 0. See <a href="buffer.html">Buffer methods</a> for reading and writing bytes and other values.</p>
+
+<h3 class="fn" id="packing">Buffer(packing: format, ...) -&gt; Buffer</h3>
+<p>Packs values according to a format string. Use <code>unpacked(format:)</code> to read them back; it also returns the offset after the values. <code>Buffer.packedSize(format:)</code> returns the size of a fixed-size format.</p>
+<pre class="code" data-run>
+let format = "&lt;i2i2"
+let coordinates = Buffer(packing: "&lt;i2i2", 12, 34)
+let (x, y, nextOffset) = coordinates.unpacked(format: format)
+print(x, y, nextOffset)
+print(Buffer.packedSize(format: format))
+</pre>
+<pre class="output">
+12	34	4
+4
+</pre>
+<p>Here <code>&lt;</code> selects little-endian byte order and each <code>i2</code> stores a signed two-byte integer.</p>
+
+<h2>Labeled initializers</h2>
+<p>The compiler maps a labeled initializer to a static member when you call the global type name directly. If you need a function value, use the static member explicitly:</p>
+<pre class="code" data-run>
+let toWhole = Int.exactly
+print(toWhole(8.0), toWhole(8.5))
+</pre>
+<pre class="output">
+8	nil
+</pre>
+<div class="callout warning"><p><strong>Keep the type name</strong>A call through an alias such as <code>let convert = Int; convert(exactly: value)</code> does not select <code>Int.exactly</code>: the label matches no parameter, so <code>Int(value)</code> runs, and <code>tork check</code> reports the call. Use the global type name or take <code>Int.exactly</code> directly.</p></div>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>How it works</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td>Eligible conversion call</td><td>Uses a register-based fast call with the same result as its C function</td><td>Avoids generic call overhead</td></tr>
+<tr><td><code>Int(exactly: value)</code></td><td>The compiler selects the static member <code>Int.exactly</code></td><td>No label lookup at runtime</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="string.html">String methods →</a></li>
+  <li><a href="buffer.html">Buffer methods</a></li>
+  <li><a href="../language/numbers.html">Numbers</a></li>
+  <li><a href="../language/functions.html">Functions</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

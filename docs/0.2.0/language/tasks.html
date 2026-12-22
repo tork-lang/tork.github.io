@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks · Tork docs</title>
+<meta name="description" content="Create Tork tasks, await results, yield to other tasks and handle failures.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/tasks">
+<main class="wrap docs"><article class="prose">
+<h1>Tasks</h1>
+<p class="lead">Tasks let asynchronous work suspend and resume cooperatively. Use <code>Task { }</code> to queue a closure, then await its handle when you need the result.</p>
+<h2>Start tasks with async let</h2>
+<p><code>Task { }</code> queues its closure for the scheduler's next turn. Inside an async context, <code>async let</code> starts work as a task and binds a handle. Await the handles to get their results:</p>
+<pre class="code" data-run>
+async func fetch(_ name: String, _ seconds: Double) -&gt; String {
+    await Task.sleep(seconds)
+    return &quot;\(name) arrived&quot;
+}
+
+Task {
+    async let a = fetch(&quot;pick&quot;, 0.05)
+    async let b = fetch(&quot;lamp&quot;, 0.02)
+    let (ra, rb) = await (a, b)
+    print(ra, rb)
+}
+print(&quot;waiting&quot;)
+</pre>
+<pre class="output">
+waiting
+pick arrived	lamp arrived
+</pre>
+
+<p>The main program prints <code>waiting</code> before the queued task runs. The results of <code>await (a, b)</code> are returned in handle order, even though the lamp has a shorter delay.</p>
+
+<h2>Await a task handle</h2>
+<p><code>Task</code> is a callable library table; <code>Task { }</code> passes it a trailing closure. The returned handle lets another task wait for the result:</p>
+<pre class="code" data-run>
+Task {
+    let job = Task {
+        await Task.sleep(0.01)
+        return "map ready"
+    }
+
+    print("preparing")
+    let result = await job
+    print(result)
+}
+</pre>
+<pre class="output">
+preparing
+map ready
+</pre>
+
+<h2>Yield to other tasks</h2>
+<p>Tasks in one Tork state run on one thread. They switch at suspension points, so <code>Task.yield()</code> lets other ready tasks run before the current task resumes:</p>
+<pre class="code" data-run>
+Task {
+    print("first task: start")
+    await Task.yield()
+    print("first task: resume")
+}
+
+Task {
+    print("second task")
+}
+</pre>
+<pre class="output">
+first task: start
+second task
+first task: resume
+</pre>
+
+<h2>Handle a task failure</h2>
+<p>Awaiting a failed task rethrows its error. Use <code>try await</code> and a catch block to handle it. An error from a task that nobody awaits goes to the host's task error handler.</p>
+<pre class="code" data-run>
+Task {
+    let job = Task { throw "file unavailable" }
+    do {
+        let _ = try await job
+    } catch {
+        print("Task failed:", error)
+    }
+}
+</pre>
+<pre class="output">
+Task failed:	file unavailable
+</pre>
+<p>The <code>tork</code> command drives the scheduler after the main program. An embedding host drives it itself; the task scheduler can be omitted from a core build. See <a href="../library/task.html">The task scheduler</a> and <a href="cancellation.html">Cancellation</a>.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>Task { }</code></td><td>A queued coroutine and a result record</td><td>O(1) queued construction</td></tr>
+<tr><td><code>async let x = f(a)</code></td><td>A task with <code>f</code> and its arguments passed directly, without a closure</td><td>Parity with <code>Task(f, a)</code></td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="cancellation.html">Cancellation →</a></li>
+  <li><a href="async-await.html">async and await</a></li>
+  <li><a href="../library/task.html">Task</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

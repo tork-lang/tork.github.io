@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embedding &amp; Footprint · Features · Tork</title>
+<meta name="description" content="Embed Tork in C or C++ with a two-file pure-C99 amalgamation, strip unused modules with compile-time flags, lock down the sandbox, and explore C host examples.">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../" data-nav="features" data-subnav="embedding">
+<main>
+
+<section class="sec-hero">
+  <div class="wrap sec-hero-in">
+    <p class="eyebrow">Embedding &amp; Footprint</p>
+    <h1>Drop in two files.<br>Own the sandbox.</h1>
+    <p class="lead"><code>libtork</code> compiles as a standalone CMake library or a two-file pure-C99 amalgamation (<code>tork.c</code> + <code>tork.h</code>). Omit the compiler and unused standard modules with preprocessor flags, cap memory and instructions, and ship on desktop, mobile, or WebAssembly.</p>
+    <div class="sec-hero-stats">
+      <div class="sec-stat">
+        <strong>2 files</strong>
+        <span><code>tork.c</code> + <code>tork.h</code> amalgamation, zero external deps</span>
+      </div>
+      <div class="sec-stat">
+        <strong>306 KB</strong>
+        <span><code>TORK_NO_COMPILER</code> Linux x64 <code>-O2</code> text size (−43%)</span>
+      </div>
+      <div class="sec-stat">
+        <strong>4 targets</strong>
+        <span>macOS, Linux, Windows (MSVC), and WebAssembly (Emscripten)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec-lab-band" id="configurator">
+  <div class="wrap">
+    <div class="sec-section-head">
+      <div>
+        <p class="eyebrow">Interactive Build Configurator</p>
+        <h2>Trim libtork down to only what your host needs.</h2>
+        <p class="muted">Toggle compile-time feature macros below. Sizes use real per-module <code>.text</code> measurements from <code>tests/libtork/dist.py</code> on Linux x86_64 (<code>-O2</code>). Every configuration is tested in CI.</p>
+      </div>
+      <div class="sec-presets" role="group" aria-label="Embedding presets">
+        <button type="button" class="sec-preset active" data-embed-preset="full">Full (Dev)</button>
+        <button type="button" class="sec-preset" data-embed-preset="game">Game Runtime</button>
+        <button type="button" class="sec-preset sec-preset-full" data-embed-preset="minimal">Minimal VM</button>
+      </div>
+    </div>
+
+    <div class="feat-cfg-layout">
+      <div class="feat-cfg-panel">
+        <div class="feat-cfg-group">
+          <h3>Core subsystems</h3>
+          <div class="feat-cfg-chips" id="cfg-core"></div>
+        </div>
+        <div class="feat-cfg-group">
+          <h3>Standard library modules</h3>
+          <div class="feat-cfg-chips" id="cfg-libs"></div>
+        </div>
+        <div class="feat-cfg-group">
+          <h3>Hardening &amp; sandbox</h3>
+          <div class="feat-cfg-chips" id="cfg-extra"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="feat-meter">
+          <div class="feat-meter-head">
+            <div>
+              <span class="metric-label">Estimated machine code (.text, x64 -O2)</span>
+              <strong class="feat-meter-val" id="cfg-size">538.0 KB</strong>
+            </div>
+            <span class="metric-badge badge-neutral" id="cfg-delta">full build baseline</span>
+          </div>
+          <div class="feat-meter-track" aria-hidden="true">
+            <div class="feat-meter-fill" id="cfg-bar" style="width:100%"></div>
+          </div>
+          <span class="muted" style="font-size:12.5px" id="cfg-note">Includes compiler, task scheduler, and all 11 standard library modules.</span>
+        </div>
+
+        <div class="sec-cli">
+          <span class="sec-cli-prompt" aria-hidden="true">$</span>
+          <code id="cfg-cmd">cc -std=c99 -O2 -Ibuild/dist host.c build/dist/tork.c -lm -o app</code>
+          <button type="button" class="btn btn-soft btn-sm" id="cfg-copy">Copy</button>
+        </div>
+
+        <div class="code-win">
+          <div class="code-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="name">host.c — generated for your configuration</span>
+            <span class="sec-bar-tag">Pure C99</span>
+          </div>
+          <pre style="margin:0;padding:16px 18px;font:12.5px/1.6 var(--mono);overflow-x:auto"><code id="cfg-host-code"></code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec-section" id="examples">
+  <div class="wrap">
+    <div class="sec-section-head">
+      <div>
+        <p class="eyebrow">C Host Examples</p>
+        <h2>Four complete hosts in <code>examples/</code>.</h2>
+        <p class="muted">Every C host builds against <code>libtork</code>'s public headers only and is compiled and verified in CI on every commit.</p>
+      </div>
+      <a class="link-arrow" href="https://github.com/tork-lang/tork/tree/main/examples">Browse examples on GitHub</a>
+    </div>
+
+    <div class="feat-bat-grid">
+      <a class="feat-bat-card" href="https://github.com/tork-lang/tork/tree/main/examples/embed-c">
+        <div class="feat-bat-top"><h3>embed-c</h3><span class="feat-bat-tag">Minimal C</span></div>
+        <p>Minimal C99 host that opens a state, registers a native C function, loads a Tork script, and reads its return value.</p>
+        <code class="bat-imp">examples/embed-c</code>
+      </a>
+
+      <a class="feat-bat-card" href="https://github.com/tork-lang/tork/tree/main/examples/embed-game">
+        <div class="feat-bat-top"><h3>embed-game</h3><span class="feat-bat-tag">Game Loop</span></div>
+        <p>Game-loop host exposing entity userdata, per-frame <code>tk_taskstep</code> cooperative coroutines, and sandboxed script callbacks.</p>
+        <code class="bat-imp">examples/embed-game</code>
+      </a>
+
+      <a class="feat-bat-card" href="../demo.html">
+        <div class="feat-bat-top"><h3>embed-game-engine</h3><span class="feat-bat-tag">Live 3D Wasm</span></div>
+        <p>Real-time 3D software-rendered demo with live script hot-reloading, Math vectors, and both native SDL and WebAssembly builds.</p>
+        <span class="link-arrow">Launch live 3D demo</span>
+      </a>
+
+      <a class="feat-bat-card" href="https://github.com/tork-lang/tork/tree/main/examples/cli-tool">
+        <div class="feat-bat-top"><h3>cli-tool</h3><span class="feat-bat-tag">CLI Script</span></div>
+        <p>Standalone command-line word-counter script using <code>System</code> and <code>IO</code> batteries, runnable directly via <code>tork run</code>.</p>
+        <code class="bat-imp">examples/cli-tool</code>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="band sec-section">
+  <div class="wrap">
+    <div class="sec-section-head">
+      <div>
+        <p class="eyebrow">Go Further</p>
+        <h2>Embedding documentation.</h2>
+      </div>
+    </div>
+    <div class="sec-pillars">
+      <div class="sec-card sec-pillar-card">
+        <div class="sec-pillar-num">01 · Integration</div>
+        <h3>Amalgamation &amp; CMake</h3>
+        <p>Drop <code>tork.c</code> and <code>tork.h</code> into any project or link <code>libtork</code> via <code>add_subdirectory</code>. Prebuilt amalgamation tarballs ship on every GitHub Release.</p>
+        <a class="link-arrow" href="../docs/0.2.0/embedding/index.html">Embedding guide</a>
+      </div>
+      <div class="sec-card sec-pillar-card">
+        <div class="sec-pillar-num">02 · Host API</div>
+        <h3>C API reference</h3>
+        <p>Stack-based C99 API for pushing values, registering C closures, creating typed userdata with metatables, and calling Tork functions safely with <code>tk_pcall</code>.</p>
+        <a class="link-arrow" href="../docs/0.2.0/embedding/c-api.html">C API reference</a>
+      </div>
+      <div class="sec-card sec-pillar-card">
+        <div class="sec-pillar-num">03 · Isolation</div>
+        <h3>Sandbox &amp; interrupts</h3>
+        <p>Freeze global tables with <code>tk_sandbox</code>, isolate per-script threads with <code>tk_sandboxthread</code>, cap heap bytes, and preempt infinite loops cleanly.</p>
+        <a class="link-arrow" href="../docs/0.2.0/embedding/sandbox.html">Sandbox &amp; interrupts</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script src="../js/nav.js?v=6"></script>
+<script src="../js/highlight.js"></script>
+<script src="../js/site.js?v=17"></script>
+<script src="../js/features-embed.js?v=1"></script>
+</body>
+</html>

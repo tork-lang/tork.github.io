@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The tork command · Tork docs</title>
+<meta name="description" content="Run, build, test, format, check, and debug.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="toolchain/index">
+<main class="wrap docs"><article class="prose">
+<h1>The tork command</h1>
+<p class="lead">Use <code>tork</code> to run programs, manage packages and use the formatter, checker, test runner, debugger and other tools.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Command</th><th>Page</th></tr></thead>
+<tbody>
+<tr><td><code>tork</code> and <code>tork run</code></td><td><a href="run.html">Running and the REPL</a></td></tr>
+<tr><td><code>tork new</code></td><td><a href="packages.html">Packages</a></td></tr>
+<tr><td><code>tork build</code></td><td><a href="build.html">Building</a></td></tr>
+<tr><td><code>tork symbolicate</code></td><td><a href="build.html#symbolicating-stripped-traces">Symbolicating stripped traces</a></td></tr>
+<tr><td><code>tork test</code>, <code>tork bench</code></td><td><a href="test.html">Tests and benchmarks</a></td></tr>
+<tr><td><code>tork fmt</code></td><td><a href="fmt.html">Formatter</a></td></tr>
+<tr><td><code>tork lint</code></td><td><a href="lint.html">Linter</a></td></tr>
+<tr><td><code>tork check</code></td><td><a href="check.html">Type checker</a></td></tr>
+<tr><td><code>tork lsp</code></td><td><a href="editors.html">Editors and the LSP</a></td></tr>
+<tr><td><code>tork doc</code></td><td><a href="doc.html">Documentation</a></td></tr>
+<tr><td><code>tork debug</code></td><td><a href="debug.html">Debugger</a></td></tr>
+<tr><td><code>tork disasm</code></td><td><a href="disasm.html">Disassembler</a></td></tr>
+</tbody></table></div>
+
+<p>The tools share the compiler’s lexer and parser. This release runs programs with <code>tork run</code>; building standalone executables is not yet supported.</p>
+<pre class="code" data-lang="shell" data-title="shell">
+tork run hello.tork
+tork --version
+</pre>
+
+<h2>Try a package workflow</h2>
+<p>Create a package, run its executable and execute its generated test:</p>
+<pre class="code" data-lang="shell">
+tork new demo
+cd demo
+tork run demo Ada
+tork test
+</pre>
+<p>The program prints <code>Hello, Ada!</code>. The test runner then reports the generated greeting test and a summary.</p>
+<h2>Check the installed command</h2>
+<p>Use these commands to see the installed version and available subcommands:</p>
+<pre class="code" data-lang="shell">
+tork --version
+tork --help
+</pre>
+<p>Commands generally return 0 on success, 1 for a reported failure, and 2 for a usage or operation error. The checker also returns 1 for warnings; see each command’s page for its exit behavior.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>The tools share the compiler’s lexer and parser. Tool-specific analysis runs in the <code>tork</code> command; it does not add tool hooks to libtork.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="run.html">Running and the REPL →</a></li>
+  <li><a href="../start/install.html">Installing Tork</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

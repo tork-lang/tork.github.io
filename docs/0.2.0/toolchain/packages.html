@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packages · Tork docs</title>
+<meta name="description" content="Package.tork, targets, dependencies, the types of a host's modules, and tork new.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="toolchain/packages">
+<main class="wrap docs"><article class="prose">
+<h1>Packages</h1>
+<p class="lead">A package groups a manifest, source targets and tests. Create one with <code>tork new name</code>, then run commands from its directory.</p>
+<pre class="code" data-lang="text" data-title="layout">
+greet/
+├── Package.tork
+├── .torkrc
+├── Sources/
+│   ├── greet/main.tork
+│   └── GreetCore/greeting.tork
+└── Tests/GreetCoreTests/greeting_test.tork
+</pre>
+
+<p>The manifest is Tork code evaluated with the standard library and no <code>require</code>. <code>Package</code> takes the package's <code>name:</code>, then <code>products:</code>, <code>dependencies:</code>, <code>targets:</code> and <code>types:</code>, any of which can be left out.</p>
+<pre class="code" data-lang="text" data-title="Package.tork">
+let package = Package(
+    name: &quot;greet&quot;,
+    products: [
+        .executable(name: &quot;greet&quot;, targets: [&quot;greet&quot;]),
+        .library(name: &quot;GreetCore&quot;, targets: [&quot;GreetCore&quot;]),
+    ],
+    dependencies: [],
+    targets: [
+        .executable(name: &quot;greet&quot;, dependencies: [&quot;GreetCore&quot;]),
+        .library(name: &quot;GreetCore&quot;),
+        .test(name: &quot;GreetCoreTests&quot;, dependencies: [&quot;GreetCore&quot;]),
+    ]
+)
+</pre>
+
+<p>An executable target lives in <code>Sources/&lt;name&gt;/</code> and has a <code>main.tork</code>. A library target is <code>Sources/&lt;name&gt;/</code>. A test target is <code>Tests/&lt;name&gt;/</code>. <code>tork</code> writes its own files under <code>.build/</code>. In a package, <code>tork run</code> with no file runs the executable product.</p>
+<h2>Create and run a package</h2>
+<p>The generated executable imports the library target. Run the default product, pass it a name, and run its test:</p>
+<pre class="code" data-lang="shell">
+tork new demo
+cd demo
+tork run
+tork run demo Ada
+tork test
+</pre>
+<p>The two runs print <code>Hello, world!</code> and <code>Hello, Ada!</code>. The generated package also includes a test of its greeting function.</p>
+<h2>Import a library target</h2>
+<p>For the generated <code>demo</code> package, the executable can import the <code>DemoCore</code> target and call its public function:</p>
+<pre class="code" data-lang="tork" data-title="Sources/demo/main.tork" data-fragment>
+import DemoCore
+print(DemoCore.greeting("Ada"))
+</pre>
+
+<h2 id="dependencies">Depend on another package</h2>
+<p>A dependency is the package in another folder, named by its path relative to this package's folder. Nothing is downloaded, and there are no versions:</p>
+<pre class="code" data-lang="tork" data-title="timer/Package.tork" data-fragment>
+let package = Package(
+    name: &quot;timer&quot;,
+    products: [.executable(name: &quot;timer&quot;, targets: [&quot;timer&quot;])],
+    dependencies: [.package(path: &quot;../widgets&quot;)],
+    targets: [.executable(name: &quot;timer&quot;)],
+)
+</pre>
+<p>The folder must have a <code>Package.tork</code>. A dependency gives this package's files the host modules whose types it declares (below), for <code>tork check</code> and the language server. Its own dependencies are read too. Its targets are not part of this package: <code>tork run</code>, <code>tork test</code> and <code>tork build</code> load this package's own targets. A missing folder or manifest, a cycle among packages, or two packages that declare the same module is an error that names the manifest.</p>
+
+<h2 id="host-types">Declare the types of a host's module</h2>
+<p>A module that a host registers from C has no Tork source for the tools to read. The package that provides it lists where its types are, as a TypeScript package's <code>&quot;types&quot;</code> field does:</p>
+<pre class="code" data-lang="tork" data-title="widgets/Package.tork" data-fragment>
+let package = Package(
+    name: &quot;Widgets&quot;,
+    types: [
+        Widgets: [&quot;types.tork&quot;],
+    ],
+)
+</pre>
+<ul>
+  <li><code>types:</code> maps each module's name to its files, relative to the package's folder. Only those files are read; no folder is searched.</li>
+  <li>The first file is the module's <a href="check.html#host-modules">definition file</a>. Any others are the module's Tork part, the code the host runs over the module's table. Definition files may also declare host domain effects with <code>effect Name</code> and attach <code>@pure</code>, <code>@nothrow</code>, <code>@bounded</code>, <code>@effect(...)</code>, <code>@forbid(...)</code>, <code>@requires(...)</code> and <code>@ensures(...)</code> to host APIs and callback parameters.</li>
+  <li>In this package and in every package that depends on it, <code>import Widgets</code> has the module's type. Elsewhere a host's module is <code>Any</code>.</li>
+  <li>A package can have <code>types:</code> and nothing else. The files serve only the tools: at run time the host registers the module.</li>
+  <li>A battery's name, an empty list or a missing file is an error that names the manifest.</li>
+</ul>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>The manifest is evaluated in a sandbox (<code>tk_sandbox</code>) with the standard library only, no <code>require</code>, <code>print</code> suppressed, a memory limit and an execution timeout. Batteries, including Math, Concurrency and System, are unavailable in the manifest. Package, target and product names must be plain single-segment names, and <code>types:</code> paths must stay inside the package's folder. To find the types of a host's modules, <code>tork check</code> runs the manifest of a checked file's package, and those of its dependencies, in the same sandbox, once per run.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="build.html">Building →</a></li>
+  <li><a href="../language/modules.html">Modules</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

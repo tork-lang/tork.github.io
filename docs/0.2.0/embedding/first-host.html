@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first host · Tork docs</title>
+<meta name="description" content="A state, the libraries, one string, then close.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="embedding/first-host">
+<main class="wrap docs"><article class="prose">
+<h1>Your first host</h1>
+<p class="lead">Create a Tork state, open the standard libraries, run a source string and close the state. This example uses the generated amalgamation.</p>
+<pre class="code" data-lang="c" data-title="host.c">
+#include &lt;stdio.h&gt;
+#include &quot;tork.h&quot;
+
+int main(void) {
+    tk_State *L = tk_newstate(NULL, NULL, NULL);
+    if (L == NULL) return 1;
+    tk_openlibs(L);
+    tk_sandbox(L);
+
+    int status = tk_dostring(L, &quot;print(\&quot;hello from Tork\&quot;)&quot;);
+    if (status != TK_OK) {
+        const char *message = tk_tostring(L, -1);
+        fprintf(stderr, &quot;%s\n&quot;, message ? message : &quot;Tork error&quot;);
+    }
+    tk_close(L);
+    return status == TK_OK ? 0 : 1;
+}
+</pre>
+
+<p><code>tk_dostring</code> compiles and runs a source string. The example opens the libraries before calling <code>tk_sandbox</code>, which freezes the shared global environment. Register any host functions before sandboxing. A host that ships bytecode can use <code>tk_load</code> and omit the compiler.</p>
+<p>This host opens primitive APIs, Coroutine and Task. Math and Concurrency require their separate battery archives and loader registration; see <a href="configuration.html#link-batteries">Link batteries</a>.</p>
+<h2>Build and run</h2>
+<p>From the repository root, generate the amalgamation and compile the example as <code>host.c</code>:</p>
+<pre class="code" data-lang="shell">
+make dist
+cc -std=c99 -Ibuild/dist host.c build/dist/tork.c -lm -o build/host
+./build/host
+</pre>
+<pre class="output">hello from Tork</pre>
+<h2>Load a chunk and read its result</h2>
+<p>Use <code>tk_loadstring</code> when you want to separate compilation from execution. On success it pushes a function; <code>tk_pcall</code> calls it and leaves its requested result on the stack.</p>
+<pre class="code" data-lang="c" data-title="load.c">
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &quot;tork.h&quot;
+
+int main(void) {
+    const char *source = &quot;return 6 * 7&quot;;
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    int status = tk_loadstring(L, &quot;=example&quot;, source, strlen(source), TK_GLOBALSINDEX);
+    if (status == TK_OK) status = tk_pcall(L, 0, 1, TK_NOHANDLER);
+    if (status == TK_OK) printf(&quot;%.0f\n&quot;, tk_tonumber(L, -1));
+    tk_close(L);
+    return status == TK_OK ? 0 : 1;
+}
+</pre>
+<pre class="output">42</pre>
+<p>Check both status codes in a real host and report the error value on the stack when either step fails. Source compilation requires the compiler.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>A state owns its stack and runtime objects. Closing it releases the state and runs finalizers that are still due.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="c-api.html">The C API →</a></li>
+  <li><a href="sandbox.html">Sandbox and interrupts</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

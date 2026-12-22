@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>async and await · Tork docs</title>
+<meta name="description" content="Use async and await to write cooperative Tork tasks and handle their results.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/async-await">
+<main class="wrap docs"><article class="prose">
+<h1>async and await</h1>
+<p class="lead">Use <code>async</code> and <code>await</code> to write code that can suspend and resume. Tork tasks are cooperative: they run on one thread and switch at suspension points.</p>
+<p><code>async</code> marks a function or closure as a context where <code>await</code> is allowed. Run asynchronous work in a task, as in this example:</p>
+<pre class="code" data-run>
+async func add(_ a: Double, _ b: Double) -&gt; Double { a + b }
+
+Task {
+    print(await add(2, 3))
+}
+</pre>
+<pre class="output">
+5
+</pre>
+
+<h2>How await works</h2>
+<ul>
+  <li>Use <code>await</code> inside an <code>async func</code>, an <code>async</code> closure, or a closure passed directly to <code>Task</code>. It is a compile error outside those contexts.</li>
+  <li><code>await f(x)</code> and <code>try await f(x)</code> compile to a plain call. If the function needs to wait, it suspends the current task; <code>await</code> adds no instruction to the call.</li>
+  <li><code>await t</code> and <code>await (a, b)</code> wait for task handles through the global <code>Task.await</code>, even if a local variable is named <code>Task</code>. They return task results or rethrow the first error in argument order.</li>
+  <li><code>await</code> covers the expression to its right. To add to an awaited result, write <code>(await t) + 1</code>.</li>
+</ul>
+<h2>Suspend and resume</h2>
+<p><code>Task.sleep</code> suspends the current task for a period of time, letting other ready tasks run:</p>
+<pre class="code" data-run>
+async func fetch(_ name: String) -&gt; String {
+    await Task.sleep(0.02)
+    return &quot;\(name) arrived&quot;
+}
+Task {
+    print(await fetch(&quot;lamp&quot;))
+}
+</pre>
+<pre class="output">
+lamp arrived
+</pre>
+
+<p>A host can provide functions that suspend a task while waiting for an operation, such as an engine event, and resume it later with results. Suspending outside a task raises an error.</p>
+
+<h2>Await multiple tasks</h2>
+<p>Use <code>async let</code> to start tasks, then await their handles. Results are returned in argument order, even if the tasks finish in a different order:</p>
+<pre class="code" data-run>
+async func prepare(_ item: String) -&gt; String {
+    await Task.sleep(0.01)
+    return "ready: \(item)"
+}
+
+Task {
+    async let lamp = prepare("lamp")
+    async let rope = prepare("rope")
+    let (first, second) = await (lamp, rope)
+    print(first)
+    print(second)
+}
+</pre>
+<pre class="output">
+ready: lamp
+ready: rope
+</pre>
+
+<h2>Handle a task error</h2>
+<p>Awaiting a task rethrows its error. Use <code>try await</code> and handle the failure with <code>do</code>/<code>catch</code>:</p>
+<pre class="code" data-run>
+async func load(_ name: String) throws -&gt; String {
+    await Task.sleep(0.01)
+    if name != "map" { throw "not found" }
+    return "map loaded"
+}
+
+Task {
+    let job = Task { try await load("compass") }
+    do {
+        print(try await job)
+    } catch {
+        print("Load failed:", error)
+    }
+}
+</pre>
+<pre class="output">
+Load failed:	not found
+</pre>
+<p>The <code>tork</code> command drives the task scheduler after the main program. An embedding host drives it itself; the Task scheduler is optional in a core build. See <a href="../library/task.html">The task scheduler</a>.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>async func</code> and an async closure</td><td>An ordinary function with a flag for the debugger and type checker</td><td>Parity</td></tr>
+<tr><td><code>await f(x)</code></td><td>A plain call</td><td>Parity with a call that yields</td></tr>
+<tr><td><code>await t</code></td><td>A call to global <code>Task.await</code></td><td>Parity with waiting on the task directly</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="tasks.html">Tasks →</a></li>
+  <li><a href="coroutines.html">Coroutines</a></li>
+  <li><a href="../library/task.html">Task</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

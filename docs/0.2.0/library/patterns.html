@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String patterns · Tork docs</title>
+<meta name="description" content="Tork&#x27;s pattern matcher: classes, captures, and the four searches.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="library/patterns">
+<main class="wrap docs"><article class="prose">
+<h1>String patterns</h1>
+<p class="lead">Use Tork patterns to find, capture and replace parts of a string. Patterns have their own syntax and are not regular expressions.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Class</th><th>Matches</th></tr></thead>
+<tbody>
+<tr><td><code>%a</code> / <code>%A</code></td><td>a letter, or not a letter</td></tr>
+<tr><td><code>%d</code> / <code>%D</code></td><td>a digit, or not a digit</td></tr>
+<tr><td><code>%l</code> <code>%u</code> <code>%w</code></td><td>lower case, upper case, a letter or digit</td></tr>
+<tr><td><code>%s</code> <code>%p</code> <code>%c</code></td><td>space, punctuation, a control character</td></tr>
+<tr><td><code>%g</code> <code>%x</code> <code>%z</code></td><td>a graphic character, a hex digit, the zero byte</td></tr>
+<tr><td><code>%bxy</code></td><td>a balanced pair that starts with <code>x</code> and ends with <code>y</code></td></tr>
+<tr><td><code>.</code></td><td>any byte</td></tr>
+<tr><td><code>[abc]</code> <code>[^abc]</code></td><td>a set, or its complement</td></tr>
+</tbody></table></div>
+
+<p>Uppercase class letters match the complement. <code>*</code>, <code>+</code>, <code>-</code> and <code>?</code> control repetition; <code>-</code> is the non-greedy form of <code>*</code>. Parentheses capture text, and <code>%1</code> through <code>%9</code> refer back to captures. <code>%f[set]</code> matches a boundary where the next byte belongs to the set and the previous byte does not.</p>
+<pre class="code" data-run>
+print(&quot;mole-12&quot;.firstMatch(of: &quot;%a+&quot;))
+print(&quot;mole-12&quot;.firstMatch(of: &quot;%d+&quot;))
+let (s, e, cap) = &quot;hp: 70&quot;.rangeOfFirstMatch(of: &quot;(%d+)&quot;)
+print(s, e, cap)
+let (replaced, n) = &quot;a-b-c&quot;.replacingMatches(of: &quot;-&quot;, with: &quot;/&quot;)
+print(replaced, n)
+</pre>
+<pre class="output">
+mole
+12
+5	6	70
+a/b/c	2
+</pre>
+
+<h3 class="fn" id="find">s.rangeOfFirstMatch(of: pattern, from: i?) -&gt; ...</h3>
+<p>Returns the 1-based start and end byte positions of the first match, followed by any captures; returns <code>nil</code> when there is no match. Use <code>firstRange(of:)</code> for plain text.</p>
+
+<h3 class="fn" id="match">s.firstMatch(of: pattern, from: i?) -&gt; ...</h3>
+<p>Returns the captures of the first match, or the whole match when there are no captures. Returns <code>nil</code> when there is no match.</p>
+
+<h3 class="fn" id="gmatch">s.matches(of: pattern) -&gt; iterator</h3>
+<p>Returns an iterator over the matches, yielding each match or its captures.</p>
+
+<h3 class="fn" id="gsub">s.replacingMatches(of: pattern, with: repl, limit: n?) -&gt; (String, Double)</h3>
+<p>Returns the updated string and the number of replacements. The replacement can be a string using <code>%0</code>…<code>%9</code>, a table or a function; <code>limit</code> limits the number of matches replaced.</p>
+
+<h2>Examples</h2>
+<h3>Extract fields</h3>
+<p>Capture a name and a number from a small record.</p>
+<pre class="code" data-run>
+let (name, count) = &quot;lamps: 12&quot;.firstMatch(of: &quot;(%a+): (%d+)&quot;)
+print(name, count)
+</pre>
+<pre class="output">
+lamps	12
+</pre>
+<h3>Iterate over matches</h3>
+<p>Use <code>matches(of:)</code> to process each match.</p>
+<pre class="code" data-run>
+for number in &quot;3, 12, 5&quot;.matches(of: &quot;%d+&quot;) {
+    print(number)
+}
+</pre>
+<pre class="output">
+3
+12
+5
+</pre>
+<h3>Reformat a match</h3>
+<p>A replacement can refer to captured groups.</p>
+<pre class="code" data-run>
+let (date, replacements) = &quot;2026-11-05&quot;.replacingMatches(of: &quot;(%d+)-(%d+)-(%d+)&quot;, with: &quot;%3/%2/%1&quot;)
+print(date, replacements)
+</pre>
+<pre class="output">
+05/11/2026	1
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Pattern with no special characters</td><td>Can use a plain byte search</td><td>Searches the string for that text</td></tr>
+<tr><td>Other patterns</td><td>Use the pattern matcher</td><td>Matching work depends on the pattern and input</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="table.html">Table methods →</a></li>
+  <li><a href="string.html">String</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disassembler · Tork docs</title>
+<meta name="description" content="Bytecode listings.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="toolchain/disasm">
+<main class="wrap docs"><article class="prose">
+<h1>Disassembler</h1>
+<p class="lead">Use <code>tork disasm</code> to inspect the bytecode produced for a source file. The listing is intended for reading and may change between releases.</p>
+<pre class="code" data-lang="shell" data-title="shell">
+tork disasm file.tork
+tork disasm file.tork -O 0
+</pre>
+
+<h2>Inspect a source file</h2>
+<p>Given this <code>hello.tork</code> file:</p>
+<pre class="code" data-lang="tork" data-title="hello.tork">
+let name = "Tork"
+print("Hello, " .. name)
+</pre>
+<p>Compare the listings with and without optimization:</p>
+<pre class="code" data-lang="shell">
+tork disasm hello.tork -O 0
+tork disasm hello.tork -O 1
+</pre>
+<p>Each listing includes a function header and numbered instructions. Source line numbers appear in brackets; for example, a call to <code>print</code> appears in the main function’s listing.</p>
+<h2>Inspect several files</h2>
+<p>Pass multiple source files to print their listings one after another:</p>
+<pre class="code" data-lang="shell">
+tork disasm first.tork second.tork
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>The command compiles the source and prints a listing. The text listing is intended for inspection and is not loaded by the runtime.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="../embedding/index.html">Embedding →</a></li>
+  <li><a href="../internals/instructions.html">Instruction set</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

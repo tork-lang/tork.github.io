@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linter · Tork docs</title>
+<meta name="description" content="Warnings from .torkrc, reported as file:line:col.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="toolchain/lint">
+<main class="wrap docs"><article class="prose">
+<h1>Linter</h1>
+<p class="lead">Use <code>tork lint</code> to find potential problems in source files, such as unused locals and imports. Rules can be configured in <code>.torkrc</code>.</p>
+<p>The <code>lint</code> key of <code>.torkrc</code> sets each rule to <code>"off"</code>, <code>"warning"</code> or <code>"error"</code>. Files merge from the root down, and the nearest file wins. An unknown rule name is an error. Most rules are warnings by default; <code>UndocumentedPublic</code> and <code>UnusedParameter</code> are off until enabled. Comments cannot silence a rule.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Rule</th><th>Reports</th></tr></thead>
+<tbody>
+<tr><td><code>UnusedLocal</code> (<code>W1006</code>)</td><td>a <code>let</code> or <code>var</code> that is never read</td></tr>
+<tr><td><code>ShadowedLocal</code> (<code>W1004</code>)</td><td>a local that hides another in the same function. Not <code>if let x = x</code></td></tr>
+<tr><td><code>UnusedImport</code> (<code>W1008</code>)</td><td>an <code>import</code> whose name is never used</td></tr>
+</tbody></table></div>
+
+<p><code>UnusedResult</code> (<code>W1001</code>) comes from <code>tork check</code> and the language server: a call statement that throws away a known result, unless the function is <code>@discardableResult</code>.</p>
+<p>The language server publishes the same warnings, and can rename an unused local to <code>_</code> or delete an unused import.</p>
+<h2>Find an unused local</h2>
+<p>For this file, <code>tork lint lint-example.tork</code> reports <code>W1006</code> at the declaration of <code>unused</code>:</p>
+<pre class="code" data-lang="tork" data-title="lint-example.tork">
+func greet() {
+    let unused = 1
+    print("hello")
+}
+greet()
+</pre>
+<pre class="code" data-lang="shell">
+tork lint lint-example.tork
+</pre>
+<p>A warning alone does not make <code>tork lint</code> exit with an error. Prefix an intentionally unused name with <code>_</code>, or remove it.</p>
+<h2>Configure a rule</h2>
+<p>For example, make unused locals an error in a <code>.torkrc</code> file:</p>
+<pre class="code" data-lang="json" data-title=".torkrc">
+{
+  "lint": { "UnusedLocal": "error" }
+}
+</pre>
+<p>Rule settings also apply to checker and editor diagnostics. Run <code>tork lint --fix</code> to apply supported automatic fixes to the selected files.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>The linter examines parsed and resolved source; it does not run the program or change its runtime behavior.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="check.html">Type checker →</a></li>
+  <li><a href="../language/torkrc.html">.torkrc</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

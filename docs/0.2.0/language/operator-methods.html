@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operator methods · Tork docs</title>
+<meta name="description" content="Define operators, string descriptions and callable behavior for Tork types.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/operator-methods">
+<main class="wrap docs"><article class="prose">
+<h1>Operator methods</h1>
+<p class="lead">Define operator methods in a <code>class</code> or <code>extension</code> to give a type behavior for operations such as addition, comparison and length.</p>
+<p>These declarations set the corresponding metamethods on the type table. For other tables, you can provide metamethods with <code>setMetatable</code>.</p>
+<h2>Addition and descriptions</h2>
+<p>This vector defines <code>+</code> and a <code>description()</code> method. Printing the result uses that description:</p>
+<pre class="code" data-run>
+class Vec2 {
+    var x = 0.0
+    var y = 0.0
+    static func + (a: Vec2, b: Vec2) -&gt; Vec2 {
+        Vec2(x: a.x + b.x, y: a.y + b.y)
+    }
+    func description() -&gt; String { &quot;(\(x), \(y))&quot; }
+}
+let c = Vec2(x: 1, y: 2) + Vec2(x: 3, y: 4)
+print(c)
+</pre>
+<pre class="output">
+(4, 6)
+</pre>
+
+<h2>Prefix operators and equality</h2>
+<p>A prefix operator takes one operand. This point defines negation and equality; <code>!=</code> uses the equality metamethod as well:</p>
+<pre class="code" data-run>
+class Point {
+    var x = 0.0
+    var y = 0.0
+
+    static prefix func - (p: Point) -&gt; Point {
+        return Point(x: -p.x, y: -p.y)
+    }
+
+    static func == (a: Point, b: Point) -&gt; Bool {
+        return a.x == b.x &amp;&amp; a.y == b.y
+    }
+}
+
+let point = Point(x: 2, y: -3)
+let opposite = -point
+print(opposite.x, opposite.y)
+print(point == Point(x: 2, y: -3))
+print(point != opposite)
+</pre>
+<pre class="output">
+-2	3
+true
+true
+</pre>
+
+<h2>Customize length</h2>
+<p>Define prefix <code>#</code> to give an instance a length. This bag returns the length of its stored array:</p>
+<pre class="code" data-run>
+class Bag {
+    var items: [String]
+
+    static prefix func # (bag: Bag) -&gt; Double {
+        return #bag.items
+    }
+}
+
+let bag = Bag(items: ["pick", "lamp", "rope"])
+print(#bag)
+</pre>
+<pre class="output">
+3
+</pre>
+
+<h2>Make an instance callable</h2>
+<p>Define <code>callAsFunction</code> to call an instance like a function:</p>
+<pre class="code" data-run>
+class Greeter {
+    var name: String
+    func callAsFunction() -&gt; String { &quot;hello \(name)&quot; }
+}
+let g = Greeter(name: &quot;Ada&quot;)
+print(g())
+</pre>
+<pre class="output">
+hello Ada
+</pre>
+
+<h2>Metamethod mapping</h2>
+<p>Each declaration below writes the corresponding field on the type table, which serves as the instance's metatable:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Declaration</th><th>Metatable field</th></tr></thead>
+<tbody>
+<tr><td><code>static func +</code></td><td><code>__add</code></td></tr>
+<tr><td><code>static func -</code></td><td><code>__sub</code></td></tr>
+<tr><td><code>static func *</code></td><td><code>__mul</code></td></tr>
+<tr><td><code>static func /</code></td><td><code>__div</code></td></tr>
+<tr><td><code>static func %</code></td><td><code>__mod</code></td></tr>
+<tr><td><code>static func ^</code></td><td><code>__pow</code></td></tr>
+<tr><td><code>static func ~/</code></td><td><code>__idiv</code></td></tr>
+<tr><td><code>static func ..</code></td><td><code>__concat</code></td></tr>
+<tr><td><code>static prefix func -</code></td><td><code>__unm</code></td></tr>
+<tr><td><code>static prefix func #</code></td><td><code>__len</code></td></tr>
+<tr><td><code>static func ==</code></td><td><code>__eq</code></td></tr>
+<tr><td><code>static func &lt;</code></td><td><code>__lt</code></td></tr>
+<tr><td><code>static func &lt;=</code></td><td><code>__le</code></td></tr>
+<tr><td><code>func description() -&gt; String</code></td><td><code>__tostring</code></td></tr>
+<tr><td><code>func callAsFunction(...)</code></td><td><code>__call</code></td></tr>
+<tr><td><code>subscript</code></td><td><code>__index</code> and <code>__newindex</code></td></tr>
+<tr><td><code>func makeIterator()</code></td><td><code>__iter</code></td></tr>
+<tr><td><code>static let __name = value</code></td><td>The named field, unchanged</td></tr>
+</tbody></table></div>
+
+<p><code>!=</code>, <code>&gt;</code> and <code>&gt;=</code> use the equality and ordering metamethods. For examples of <code>subscript</code> and <code>makeIterator</code>, see <a href="subscripts.html">Subscripts and iteration</a>.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Operator function</td><td>The matching metamethod on the type table</td><td>Paid only by types that declare it</td></tr>
+<tr><td><code>description</code></td><td><code>__tostring</code>, used by <code>print</code> and <code>String(x)</code></td><td>Parity</td></tr>
+<tr><td><code>callAsFunction</code></td><td><code>__call</code></td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="subscripts.html">Subscripts and iteration →</a></li>
+  <li><a href="operators.html">Operators</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

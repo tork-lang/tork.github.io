@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batteries · Tork docs</title>
+<meta name="description" content="Optional libraries for files, collections, JSON, testing, concurrency and more.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="batteries/index">
+<main class="wrap docs"><article class="prose">
+<h1>Batteries</h1>
+<p class="lead">Batteries are optional libraries for common tasks, from working with files and JSON to testing and logging. A host chooses which batteries to make available; the <code>tork</code> command registers loaders for all of them.</p>
+<h2>Choose a battery</h2><div class="table-wrap"><table><thead><tr><th>Battery</th><th>What it provides</th></tr></thead><tbody><tr><td><a href="math.html">Math</a></td><td>Scalar functions, constants, randomness, Matrix, Quaternion, Vector4, geometry and easing.</td></tr><tr><td><a href="concurrency.html">Concurrency</a></td><td>Groups, channels, timers and streams on stdlib Task.</td></tr><tr><td><a href="io.html">IO</a></td><td>Async-first and sync file I/O, streams, buffered readers/writers, binary cursors and combinators.</td></tr><tr><td><a href="system.html">System</a></td><td>Processes, pipes, environment variables, arguments and exit.</td></tr><tr><td><a href="foundation.html">Foundation</a></td><td>Collections, <a href="json.html">JSON</a>, dates, data, lexical paths and more.</td></tr><tr><td><a href="testing.html">Testing</a></td><td>Tests, expectations, fixtures and benchmarks.</td></tr><tr><td><a href="logging.html">Logging</a></td><td>Log levels, metadata and configurable handlers.</td></tr><tr><td><a href="inspect.html">Inspect</a></td><td>Readable descriptions of values.</td></tr></tbody></table></div><h2>Availability and access</h2><p>IO and System are system-authority batteries: IO provides filesystem and stream access (<code>tork_open_io</code>) and System provides processes, pipes and the environment (<code>tork_open_system</code>) when the host enables them. The other batteries do not directly access those system resources; functions such as <code>Inspect.dump</code> and the default logging handler can still write through the host's <code>print</code>. Networking is not currently provided as a battery.</p><p>Import a module to use its members, or select an individual member with an import such as <code>import Foundation.JSON</code>. See <a href="../language/imports.html#selective-imports">Selective imports</a>.</p>
+
+<p>Math and Concurrency require explicit imports. Foundation and Testing declare Math as a dependency and load its canonical module automatically; they do not create a Math global. Concurrency depends on stdlib Task, Base and table methods, with no Math dependency.</p>
+<p>For an embedding host, link the selected archives and call their <code>tork_open_*</code> registration functions. See <a href="../embedding/configuration.html#link-batteries">Link batteries</a>. Registration does not initialize the module; imports share a cached module per state.</p>
+<h2>Primitive operations stay in stdlib</h2>
+<p>String and table operations are available independently of Foundation.</p>
+<pre class="code" data-run>
+let names = [(&quot;  hello  &quot;).trimmed()]
+print(names.first())
+</pre>
+<pre class="output">
+hello
+</pre>
+
+<h2>Select a member</h2>
+<p>A selective import makes the selected name available directly.</p>
+<pre class="code" data-run>
+import Foundation.JSON
+let settings = try JSON.decode(&quot;{\&quot;volume\&quot;: 3}&quot;)
+print(settings.volume)
+</pre>
+<pre class="output">
+3
+</pre>
+
+
+<h2>More examples</h2>
+<h3>Native vectors stay in stdlib</h3>
+<p>Native Vector operations are available without a Math import.</p>
+<pre class="code" data-run>
+let direction = Vector(0, 3, 4)
+print(Vector.magnitude(direction))
+</pre>
+<pre class="output">
+5
+</pre>
+<h3>Inspect a value</h3>
+<p>Inspect formats nested values for diagnostics.</p>
+<pre class="code" data-run>
+import Inspect
+let job = [name: &quot;dig&quot;, complete: false]
+print(Inspect.describe(job))
+</pre>
+<pre class="output">
+[complete: false, name: &quot;dig&quot;]
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>A host registers a battery loader; the module is loaded on its first import. Foundation also loads some members on first use.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="system.html">System →</a></li>
+  <li><a href="../library/index.html">Standard library</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

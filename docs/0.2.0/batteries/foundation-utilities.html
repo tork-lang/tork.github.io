@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundation: Formatters and Result · Tork docs</title>
+<meta name="description" content="Format values and represent operations that can fail.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="batteries/foundation-utilities">
+<main class="wrap docs"><article class="prose">
+<h1>Foundation: Formatters and Result</h1>
+<p class="lead">Format values and represent operations that can fail.</p>
+<p>Part of <a href="foundation.html">Foundation</a>. Import the module or select a member before using it.</p>
+<h2>Example</h2>
+<pre class="code" data-run>
+import Foundation.Result
+let result = Result.catching({ 6 * 7 })
+print(result.isSuccess(), try result.get())
+</pre>
+<pre class="output">
+true	42
+</pre>
+
+<h2>Formatters</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Members</th></tr></thead><tbody>
+<tr><td><code>NumberFormatter()</code></td><td>fields <code>minimumFractionDigits</code> (0), <code>maximumFractionDigits</code> (3), <code>usesGroupingSeparator</code> (false), <code>groupingSeparator</code> (<code>&quot;,&quot;</code>), <code>decimalSeparator</code> (<code>&quot;.&quot;</code>), <code>numberStyle</code> (<code>&quot;decimal&quot;</code> or <code>&quot;percent&quot;</code>, which multiplies by 100 and adds <code>%</code>); <code>string(from)</code></td></tr>
+<tr><td><code>DateFormatter()</code></td><td>fields <code>dateFormat</code> (default <code>&quot;yyyy-MM-dd HH:mm:ss&quot;</code>) and <code>timeZone</code> (<code>&quot;UTC&quot;</code> or <code>&quot;local&quot;</code>, default <code>&quot;UTC&quot;</code>); <code>string(from)</code> and <code>date(from)</code> (nil when the text does not match). Pattern letters: <code>yyyy</code>, <code>yy</code>, <code>MM</code>, <code>M</code>, <code>MMM</code> (Jan), <code>dd</code>, <code>d</code>, <code>HH</code>, <code>H</code>, <code>mm</code>, <code>ss</code>, <code>EEE</code> (Mon); text in <code>&#x27;...&#x27;</code> is literal</td></tr>
+<tr><td><code>ISO8601DateFormatter()</code></td><td><code>string(from)</code> (<code>2026-10-19T12:00:00Z</code>) and <code>date(from)</code>, which also accepts an offset (<code>+02:00</code>) and fractional seconds</td></tr>
+<tr><td><code>ByteCountFormatter()</code></td><td><code>string(fromByteCount)</code>: decimal units, <code>&quot;999 bytes&quot;</code>, <code>&quot;1.2 KB&quot;</code>, <code>&quot;3.4 MB&quot;</code>, <code>&quot;1 GB&quot;</code></td></tr>
+</tbody></table></div>
+<p><code>DateFormatter</code> parses fields strictly in UTC (or local time when <code>timeZone = "local"</code>), rejecting invalid calendar dates such as February 31. <code>ISO8601DateFormatter</code> likewise validates calendar dates, leap years, and numeric timezone offsets.</p>
+<h2>Result</h2>
+<p>An enum with cases <code>success(value)</code> and <code>failure(error)</code>, so <code>switch r { case .success(let v): ... case .failure(let e): ... }</code> works.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>Result.catching(body)</code></td><td><code>.success(body())</code>, or <code>.failure(error)</code> if it throws</td></tr>
+<tr><td><code>r.get() throws</code></td><td>the value, or throws the error</td></tr>
+<tr><td><code>r.isSuccess()</code></td><td>Returns whether the result is a success.</td></tr>
+<tr><td><code>r.map(f)</code>, <code>r.mapError(f)</code>, <code>r.flatMap(f)</code></td><td>new <code>Result</code>s</td></tr>
+</tbody></table></div>
+
+<h2>Format a number</h2>
+<p>Set formatter options before converting a value to text.</p>
+<pre class="code" data-run>
+import Foundation.NumberFormatter
+let formatter = NumberFormatter()
+formatter.minimumFractionDigits = 2
+print(formatter.string(from: 12.5))
+</pre>
+<pre class="output">
+12.50
+</pre>
+
+<h2>More examples</h2>
+<h3>Format a byte count</h3>
+<p>ByteCountFormatter uses decimal units.</p>
+<pre class="code" data-run>
+import Foundation.ByteCountFormatter
+let formatter = ByteCountFormatter()
+print(formatter.string(fromByteCount: 1200))
+</pre>
+<pre class="output">
+1.2 KB
+</pre>
+
+<h3>Recover from a failed result</h3>
+<p><code>Result.catching</code> stores a thrown error as a failure.</p>
+<pre class="code" data-run>
+import Foundation.Result
+let result = Result.catching({ error(&quot;missing&quot;, 0) })
+print(result.isSuccess())
+do {
+    let _ = try result.get()
+} catch {
+    print(&quot;Could not load&quot;)
+}
+</pre>
+<pre class="output">
+false
+Could not load
+</pre>
+
+<ul class="see-also"><li><a href="foundation.html">Foundation overview</a></li><li><a href="json.html">JSON</a></li><li><a href="math.html#random-streams">Math random streams</a></li></ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

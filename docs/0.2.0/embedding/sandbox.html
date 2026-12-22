@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandbox and interrupts · Tork docs</title>
+<meta name="description" content="Freeze the libraries, and stop a script between calls.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="embedding/sandbox">
+<main class="wrap docs"><article class="prose">
+<h1>Sandbox and interrupts</h1>
+<p class="lead">A host controls what scripts can access. Freeze the shared environment, give scripts separate writable environments when needed, and use interrupts and memory limits to control execution.</p>
+<ul>
+  <li><code>tk_sandbox(L)</code> freezes the globals, tables stored directly in them and their metatables, all per-type metatables and their <code>__index</code> tables (including <code>String</code> and <code>Buffer</code>), and the table methods, and marks the environment safe. The freeze is shallow for host globals: the host must separately protect nested tables and other mutable values. Builtin caching stays on.</li>
+  <li><code>tk_sandboxthread(T)</code> gives a thread its own writable environment whose <code>__index</code> is the frozen globals.</li>
+  <li>Scripts have no access to environments. Only the host reads and sets them, with <code>tk_getfenv</code> and <code>tk_setfenv</code>.</li>
+  <li><code>tk_setinterrupt</code> installs a callback. <code>tk_requestinterrupt</code> sets the flag and is safe from another thread or a signal handler. The interpreter calls the callback at the next loop back-edge or call.</li>
+  <li>Bytecode is trusted. A host that accepts code from users compiles source itself. <code>tork run --bytecode</code> is the explicit opt-in.</li>
+</ul>
+<div class="callout important"><p><strong>Loading code</strong>Use <code>tk_load</code> for Tork bytecode or <code>tk_loadstring</code> for source when the compiler is linked. The runtime does not expose a script-level <code>loadString</code>; the <code>tork</code> command provides one using the compiler.</p></div>
+
+<h2>Protect shared globals</h2>
+<p>Open the libraries and register any host functions and values before freezing the shared environment. This example checks that a script cannot replace <code>print</code>:</p>
+<pre class="code" data-lang="c" data-title="sandbox.c">
+#include &lt;stdio.h&gt;
+#include &quot;tork.h&quot;
+
+int main(void) {
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    tk_openlibs(L);
+    tk_sandbox(L);
+    int status = tk_dostring(L, &quot;print = 1&quot;);
+    printf(&quot;write rejected: %s\n&quot;, status != TK_OK ? &quot;yes&quot; : &quot;no&quot;);
+    tk_close(L);
+    return status != TK_OK ? 0 : 1;
+}
+</pre>
+<pre class="output">write rejected: yes</pre>
+<h2>Give a script its own globals</h2>
+<p>After sandboxing the shared state, create a thread and give it a writable environment over the frozen globals. Keep the thread reachable on the parent stack while it is in use:</p>
+<pre class="code" data-lang="c" data-title="isolated.c">
+#include &lt;stdio.h&gt;
+#include &quot;tork.h&quot;
+
+int main(void) {
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    tk_openlibs(L);
+    tk_sandbox(L);
+    tk_State *T = tk_newthread(L);
+    tk_sandboxthread(T);
+    int status = tk_dostring(T, &quot;counter = 1; print(counter)&quot;);
+    if (status != TK_OK) fprintf(stderr, &quot;%s\n&quot;, tk_tostring(T, -1));
+    tk_close(L);
+    return status == TK_OK ? 0 : 1;
+}
+</pre>
+<pre class="output">1</pre>
+<p>For untrusted source, configure <code>heap_limit</code>, a random <code>hash_seed</code>, pointer encoding (<code>tk_setpointerencoding</code>), and the interrupt mechanism appropriate to the host. The runtime’s bytecode loader does not prove bytecode safe.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Sandboxing freezes existing shared tables. The interrupt callback runs when a requested interrupt is observed at a call or loop back-edge.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="tasks.html">Driving tasks →</a></li>
+  <li><a href="../library/os.html">os</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

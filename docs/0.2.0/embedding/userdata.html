@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Userdata and bindings · Tork docs</title>
+<meta name="description" content="A tagged block of memory, and a metatable per tag.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="embedding/userdata">
+<main class="wrap docs"><article class="prose">
+<h1>Userdata and bindings</h1>
+<p class="lead">Use userdata to expose host-owned values and handles to Tork. Full userdata has a runtime-managed payload; light userdata holds a pointer and tag.</p>
+<ul>
+  <li><code>tk_newuserdatatagged(L, size, tag)</code> allocates. <code>tk_touserdatatagged</code> reads it back only when the tag matches.</li>
+  <li><code>tk_setuserdatadtor</code> registers cleanup for a tag. <code>tk_setuserdatamark</code> lets the host mark native objects referenced by a userdata payload.</li>
+  <li><code>tk_pushlightuserdata(L, p, tag)</code> pushes a pointer. It is not collected.</li>
+  <li>A method call <code>obj.m()</code> on userdata uses the metatable's <code>__namecall</code>.</li>
+  <li>Direct field getters, registered per tag and field name, let the interpreter read a field without a Tork call.</li>
+</ul>
+<h2>Create and read tagged userdata</h2>
+<p>Register the tag’s metatable and destructor before allocating the value. This host retrieves the payload using the same tag:</p>
+<pre class="code" data-lang="c" data-title="userdata.c">
+#include &lt;stdio.h&gt;
+#include &quot;tork.h&quot;
+
+#define HANDLE_TAG 1
+
+typedef struct Handle { int id; } Handle;
+
+static void destroy_handle(void *payload) {
+    Handle *handle = (Handle *)payload;
+    printf(&quot;released: %d\n&quot;, handle-&gt;id);
+}
+
+int main(void) {
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    tk_newtable(L);
+    tk_setuserdatametatable(L, HANDLE_TAG);
+    tk_setuserdatadtor(L, HANDLE_TAG, destroy_handle);
+    Handle *handle = (Handle *)tk_newuserdatatagged(L, sizeof *handle, HANDLE_TAG);
+    handle-&gt;id = 7;
+    tk_setglobal(L, &quot;handle&quot;);
+    tk_getglobal(L, &quot;handle&quot;);
+    Handle *found = (Handle *)tk_touserdatatagged(L, -1, HANDLE_TAG);
+    if (found != NULL) printf(&quot;handle: %d\n&quot;, found-&gt;id);
+    tk_close(L);
+    return 0;
+}
+</pre>
+<pre class="output">handle: 7
+released: 7</pre>
+<div class="callout important"><p><strong>Payload ownership</strong>The runtime owns the userdata payload. A destructor may release resources stored in that payload, but must not free the payload itself or call back into Tork.</p></div>
+<h2>Pass a non-owning pointer</h2>
+<p>For a host-owned object whose lifetime is managed elsewhere, <code>tk_pushlightuserdata(L, pointer, tag)</code> pushes a tagged pointer. Retrieve it with <code>tk_tolightuserdatatagged</code>. Keep the object alive for as long as scripts can use the pointer.</p>
+
+<pre class="code" data-lang="c" data-title="light-userdata.c">
+#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+#include &quot;tork.h&quot;
+
+int main(void) {
+    int value = 42;
+    uint32_t tag = 0;
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    tk_pushlightuserdata(L, &amp;value, 5);
+    int *found = (int *)tk_tolightuserdata(L, -1, &amp;tag);
+    if (found != NULL) printf(&quot;value: %d, tag: %u\n&quot;, *found, (unsigned)tag);
+    tk_close(L);
+    return 0;
+}
+</pre>
+<pre class="output">value: 42, tag: 5</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Full userdata is collected by the runtime; its registered destructor runs as the userdata is freed. Light userdata does not transfer ownership of the pointed-to object.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="sandbox.html">Sandbox and interrupts →</a></li>
+  <li><a href="../internals/gc.html">Garbage collector</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

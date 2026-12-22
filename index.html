@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tork: simple tools, powerful code</title>
+<meta name="description" content="Tork is a small, fast, embeddable language with Swift-like syntax and agent-friendly tooling: structured diagnostics, explanations and edit verification.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="css/site.css?v=28">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="">
+<main>
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow">A modern programming language</p>
+      <h1>Small language.<br>Big ideas.</h1>
+      <p class="lead">A small, fast, sandboxed language for games, tools and embedded scripting, with Swift-like syntax, hardened bytecode and tooling for people and coding agents.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary arrow" href="docs/0.2.0/index.html">Get Started</a>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg><span>Swift-like<br>syntax</span></div>
+        <div class="pillar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15l2 2 4-5"/></svg><span>Agent-friendly<br>tooling</span></div>
+        <div class="pillar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7ZM12 17v5"/></svg><span>Easy to<br>embed</span></div>
+        <div class="pillar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/></svg><span>Hardened &amp;<br>sandboxed</span></div>
+      </div>
+    </div>
+    <div class="hero-art"><img src="img/hero.webp" alt="A mole in a miner's helmet codes on a laptop at the mouth of a cave, next to books labelled code, games, tools and ideas." width="896" height="450" fetchpriority="high"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap write">
+    <div class="write-in">
+      <div class="code-win">
+        <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="name">ideas.tork</span><a class="run" href="playground.html#code=ZnVuYyBidWlsZChpZGVhOiBTdHJpbmcpIC0-IFN0cmluZyB7CiAgICByZXR1cm4gIkxldCdzIGJ1aWxkIFwoaWRlYSkhIgp9Cgpmb3IgbmFtZSBpbiBbImEgZ2FtZSIsICJhIHRvb2wiLCAiYSB3b3JsZCJdIHsKICAgIHByaW50KGJ1aWxkKGlkZWE6IG5hbWUpKQp9Cg" aria-label="Run in the Playground"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8L7 4Z" fill="currentColor" stroke="none"/></svg> Run</a></div>
+        <pre><code class="language-tork">func build(idea: String) -&gt; String {
+    return "Let's build \(idea)!"
+}
+
+for name in ["a game", "a tool", "a world"] {
+    print(build(idea: name))
+}</code></pre>
+        <div class="code-out">Let's build a game!
+Let's build a tool!
+Let's build a world!</div>
+      </div>
+      <div>
+        <p class="eyebrow">Clean and expressive</p>
+        <h2>Write less.<br>Do more.</h2>
+        <p>Classes, enums, optionals, closures and <code>async</code>/<code>await</code>, spelled the way you know from Swift. They compile to plain tables, closures and calls, with no runtime cost for the syntax.</p>
+        <a class="link-arrow" href="docs/0.2.0/language/index.html">Learn more</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap uses-wrap">
+    <div class="uses-head"><p class="eyebrow">Made for making</p><h2>What will you build?</h2></div>
+    <div class="uses">
+      <div class="use"><div class="use-art"><img src="img/digging.webp" alt="" loading="lazy"></div><h3>Games</h3><p>Bring scripting to your engine and connect Tork to your game objects. <a href="demo.html">Try the live 3D demo →</a></p></div>
+      <div class="use"><div class="use-art"><img src="img/building.webp" alt="" loading="lazy"></div><h3>Tools</h3><p>Build command-line tools and run them with <code>tork run</code>.</p></div>
+      <div class="use"><div class="use-art"><img src="img/coding.webp" alt="" loading="lazy"></div><h3>Apps</h3><p>Embed Tork in your app and give scripts a sandbox you control.</p></div>
+      <div class="use"><div class="use-art"><img src="img/exploring.webp" alt="" loading="lazy"></div><h3>Ideas</h3><p>Explore an idea, test it, and build on it with the Tork toolchain.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="why" id="why">
+  <div class="wrap">
+    <div class="why-head">
+      <div>
+        <p class="eyebrow">Why Tork</p>
+        <h2>A small dynamic core,<br>with Swift's spelling.</h2>
+        <p class="muted">Its semantics follow <a href="https://www.lua.org">Lua</a> and <a href="https://luau.org">Luau</a>; its spelling follows Swift. Its runtime, bytecode, instruction set and file format are its own, written from zero in pure C99.</p>
+      </div>
+      <img src="img/explorer.webp" alt="" loading="lazy" width="300">
+    </div>
+    <div class="why-grid">
+      <div class="why-card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg><h3>Zero-cost syntax</h3><p>Write expressive Swift-style code that compiles to simple primitives, with no extra runtime cost for the syntax.</p><a class="link-arrow" href="features/index.html">Explore the language</a></div>
+      <div class="why-card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7ZM12 17v5"/></svg><h3>Embeddable &amp; sandboxed</h3><p>Embed the Tork core as a C library or a two-file amalgamation. Lock down scripts with frozen environments, memory limits, interrupts, and checked <code>@effect</code> / <code>@forbid</code> capabilities.</p><a class="link-arrow" href="features/embedding.html">Explore embedding</a></div>
+      <div class="why-card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 10 3 2.5L8 15M13 15h3"/></svg><h3>IDE, LSP &amp; debugger</h3><p>Built-in <code>tork lsp</code> language server, <code>tork debug --dap</code> debugger, inline REPL evaluation, and Test Explorer—wired into the official VS Code extension.</p><a class="link-arrow" href="features/vscode.html">Explore VS Code extension</a></div>
+      <div class="why-card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><h3>Ship bytecode</h3><p>Compile scripts ahead of time without shipping the compiler. Harden release bundles with stripping, symbol mangling, per-build VM opcode profiles, ChaCha20 encryption at rest, and off-device symbolication.</p><a class="link-arrow" href="features/security.html#lab">Interactive security lab</a></div>
+      <div class="why-card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4.5 4.5 0 0 0 5.8 5.8L13 19.6a2.4 2.4 0 0 1-3.4-3.4l7.3-7.3"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/></svg><h3>Agent-friendly tooling</h3><p>Get structured diagnostics, verify <code>@pure</code>, <code>@nothrow</code>, <code>@bounded</code> and <code>@requires</code> guarantees, and check edits in memory via JSON or a retained JSONL session.</p><a class="link-arrow" href="features/agents.html">Built for coding agents</a></div>
+      <div class="why-card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7ZM2 3h20v4H2zM10 11h4"/></svg><h3>Batteries &amp; tooling</h3><p>VS Code extension, AI agent skill, and 8 optional batteries for Foundation, Math, async IO, Concurrency, System, Testing, Logging and Inspect.</p><a class="link-arrow" href="features/plugins.html">Explore plugins &amp; tooling</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="bench" id="benchmarks">
+  <div class="wrap">
+    <div class="bench-head">
+      <div>
+        <p class="eyebrow">Benchmarks</p>
+        <h2>Next to Lua and Luau.</h2>
+        <p class="bench-lead">Execution time, code size and memory use, measured against Lua and Luau. Lower is better.</p>
+      </div>
+      <a class="link-arrow bench-link" href="https://github.com/tork-lang/tork-benchmarks/blob/main/results.md">Explore all results</a>
+    </div>
+    <div class="bench-panel">
+      <div class="bench-panel-head">
+        <div class="bench-title-group">
+          <strong>Interpreter run time</strong>
+          <span>Median time · milliseconds · lower is better</span>
+        </div>
+        <div class="bench-head-tools">
+          <div class="bench-legend" aria-label="Runtimes">
+            <span class="bench-key"><i class="b-tork"></i>Tork</span>
+            <span class="bench-key"><i class="b-luau"></i>Luau</span>
+            <span class="bench-key"><i class="b-lua"></i>Lua</span>
+          </div>
+          <div class="bench-controls" hidden>
+            <span class="bench-position" aria-live="polite"></span>
+            <button type="button" class="bench-prev" aria-label="Previous benchmarks" aria-controls="bench-chart">←</button>
+            <span class="bench-dots" role="tablist" aria-label="Benchmark pages"></span>
+            <button type="button" class="bench-next" aria-label="Next benchmarks" aria-controls="bench-chart">→</button>
+            <button type="button" class="bench-all-btn" aria-pressed="false">All 12</button>
+          </div>
+        </div>
+      </div>
+      <div class="bench-chart" id="bench-chart">
+      <article class="bench-row">
+        <h3 class="bench-name">fib</h3>
+        <div class="bench-bars">
+          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:70.2%"></span></span><span class="bench-value">148</span></div>
+          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:99.6%"></span></span><span class="bench-value">210</span></div>
+          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">211</span></div>
+        </div>
+      </article>
+      <article class="bench-row">
+        <h3 class="bench-name">loops</h3>
+        <div class="bench-bars">
+          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:74.9%"></span></span><span class="bench-value">243</span></div>
+          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:94.4%"></span></span><span class="bench-value">307</span></div>
+          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">325</span></div>
+        </div>
+      </article>
+      <article class="bench-row">
+        <h3 class="bench-name">calls</h3>
+        <div class="bench-bars">
+          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:38.5%"></span></span><span class="bench-value">136</span></div>
+          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:39.3%"></span></span><span class="bench-value">139</span></div>
+          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">353</span></div>
+        </div>
+      </article>
+      <article class="bench-row">
+        <h3 class="bench-name">closures</h3>
+        <div class="bench-bars">
+          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:37.7%"></span></span><span class="bench-value">121</span></div>
+          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:41.6%"></span></span><span class="bench-value">133</span></div>
+          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">320</span></div>
+        </div>
+      </article>
+      <article class="bench-row">
+        <h3 class="bench-name">coroutines</h3>
+        <div class="bench-bars">
+          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:49.0%"></span></span><span class="bench-value">185</span></div>
+          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:59.3%"></span></span><span class="bench-value">224</span></div>
+          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">378</span></div>
+        </div>
+      </article>
+      <article class="bench-row">
+        <h3 class="bench-name">array</h3>
+        <div class="bench-bars">
+          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:47.5%"></span></span><span class="bench-value">274</span></div>
+          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:79.8%"></span></span><span class="bench-value">461</span></div>
+          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">578</span></div>
+        </div>
+      </article>
+      <article class="bench-row">
+        <h3 class="bench-name">strings</h3>
+        <div class="bench-bars">
+          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:64.3%"></span></span><span class="bench-value">237</span></div>
+          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:68.7%"></span></span><span class="bench-value">253</span></div>
+          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">369</span></div>
+        </div>
+      </article>
+      <article class="bench-row">
+        <h3 class="bench-name">methods</h3>
+        <div class="bench-bars">
+          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:73.5%"></span></span><span class="bench-value">373</span></div>
+          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:77.2%"></span></span><span class="bench-value">392</span></div>
+          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">508</span></div>
+        </div>
+      </article>
+      <article class="bench-row">
+        <h3 class="bench-name">fannkuch</h3>
+        <div class="bench-bars">
+          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:67.3%"></span></span><span class="bench-value">164</span></div>
+          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:100.0%"></span></span><span class="bench-value">243</span></div>
+          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:81.9%"></span></span><span class="bench-value">199</span></div>
+        </div>
+      </article>
+      <article class="bench-row">
+        <h3 class="bench-name">nbody</h3>
+        <div class="bench-bars">
+          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:70.7%"></span></span><span class="bench-value">526</span></div>
+          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:71.7%"></span></span><span class="bench-value">533</span></div>
+          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">744</span></div>
+        </div>
+      </article>
+      <article class="bench-row">
+        <h3 class="bench-name">binary trees</h3>
+        <div class="bench-bars">
+          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:46.7%"></span></span><span class="bench-value">336</span></div>
+          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:51.4%"></span></span><span class="bench-value">370</span></div>
+          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">718</span></div>
+        </div>
+      </article>
+      <article class="bench-row">
+        <h3 class="bench-name">spectral norm</h3>
+        <div class="bench-bars">
+          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:47.2%"></span></span><span class="bench-value">264</span></div>
+          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:48.5%"></span></span><span class="bench-value">271</span></div>
+          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">559</span></div>
+        </div>
+      </article>
+      </div>
+      <p class="bench-note">Median of 15 samples per configuration on Apple M1 Max (macOS arm64), 20 Dec 2026. Tork 0.2.0, Luau 0.741 and Lua 5.5.1, interpreted, each at its fastest measured compiler level. See all results for noise, memory, regressions and comparison details.</p>
+    </div>
+    <div class="bench-panel bench-footprint">
+      <div class="bench-panel-head">
+        <div class="bench-title-group"><strong id="footprint-title">Code size &amp; memory</strong><span>Same 15-sample comparison · lower is better</span></div>
+        <span class="bench-unit-pill">Whole KiB &amp; MiB · 1 KiB = 1,024 B</span>
+      </div>
+      <div class="footprint-scroll" role="region" aria-labelledby="footprint-title" tabindex="0">
+        <table class="footprint-table">
+          <thead>
+            <tr>
+              <th scope="col">Metric</th>
+              <th scope="col" class="col-tork"><span class="th-lang"><i class="b-tork"></i>Tork</span></th>
+              <th scope="col"><span class="th-lang"><i class="b-luau"></i>Luau</span></th>
+              <th scope="col"><span class="th-lang"><i class="b-lua"></i>Lua</span></th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr><th scope="row">Runtime machine code <span class="unit-tag">KiB</span></th><td>251</td><td>251</td><td>170</td></tr>
+          <tr><th scope="row">Runtime + compiler <span class="unit-tag">KiB</span></th><td>482</td><td>755</td><td>217</td></tr>
+          <tr><th scope="row">Standard-state memory <span class="unit-tag">KiB</span></th><td>113</td><td>249</td><td>18</td></tr>
+          <tr><th scope="row">Bytecode, all 32 workloads <span class="unit-tag">KiB</span></th><td>18</td><td>37</td><td>42</td></tr>
+          <tr><th scope="row">Highest workload peak heap <span class="unit-tag">MiB</span></th><td>83</td><td>102</td><td>62</td></tr>
+          <tr><th scope="row">Allocated across 32 workloads <span class="unit-tag">MiB</span></th><td>1,117</td><td>2,513</td><td>5,101</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="bench-note">Rounded figures for runtime machine code and memory, including allocator reservations. Runtime size excludes optional batteries. Peak heap is the largest workload median; bytecode and total allocations sum the medians across all 32 workloads. Allocations include memory later freed. <a href="https://github.com/tork-lang/tork-benchmarks/blob/main/results.md">See all measurements and methodology</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="duo">
+  <div class="deeper">
+    <img src="img/deeper.webp" alt="" loading="lazy">
+    <div class="copy">
+      <p class="eyebrow">Explore Tork</p>
+      <h2>Go deeper</h2>
+      <p>Inspect how Swift syntax compiles to register bytecode, configure your C99 footprint, and read Tork's engineering rules.</p>
+      <a class="btn btn-primary btn-sm arrow" href="features/index.html">Explore features</a>
+    </div>
+  </div>
+  <div class="together">
+    <img src="img/coding.webp" alt="" loading="lazy">
+    <div class="copy">
+      <p class="eyebrow">Built for coding agents</p>
+      <h2>Verify every edit before disk</h2>
+      <p>Structured JSON diagnostics, explainable type proofs, effect contracts, in-memory patch verification, and a drop-in <code>SKILL.md</code>.</p>
+      <a class="btn btn-ghost btn-sm arrow" href="features/agents.html">For coding agents</a>
+    </div>
+  </div>
+</section>
+</main>
+<script src="js/nav.js?v=6"></script>
+<script src="js/highlight.js"></script>
+<script src="js/site.js?v=17"></script>
+<script src="js/benchmarks.js?v=4"></script>
+</body>
+</html>

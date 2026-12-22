@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IO · Tork docs</title>
+<meta name="description" content="Async-first and synchronous file I/O, streams, buffered readers and writers, binary cursors, and WebAssembly host drivers.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="batteries/io">
+<main class="wrap docs"><article class="prose">
+<h1>IO</h1>
+<p class="lead">Async-first and synchronous file operations, directory management, standard streams, buffered and in-memory streams, endian-aware binary cursors, and stream combinators.</p>
+<p>The <code>tork</code> command registers the <code>IO</code> loader; use <code>import IO</code> in a program. An embedding host grants filesystem access explicitly with <code>tork_open_io</code>, independently of <code>System</code>&rsquo;s process and environment capabilities. Async operations suspend cooperatively on Tork&rsquo;s <code>Task</code> scheduler and work on both POSIX (lazy worker pool) and WebAssembly (pluggable host Promise driver or deferred MEMFS).</p>
+
+<h2>Async file helpers</h2>
+<p>Inside a <code>Task</code>, <code>IO.writeText</code>, <code>IO.appendText</code>, <code>IO.readText</code>, and <code>IO.readLines</code> perform cooperative non-blocking I/O:</p>
+<pre class="code" data-run data-title="async-file.tork">
+import IO
+
+Task { () async in
+    let path = IO.FileManager.default.temporaryDirectory() .. &quot;/tork-io-demo.txt&quot;
+    try await IO.writeText(path, &quot;alpha\nbeta\n&quot;)
+    try await IO.appendText(path, &quot;gamma\n&quot;)
+    let lines = try await IO.readLines(path)
+    print(lines.joined(separator: &quot;, &quot;))
+    try await IO.FileManager.default.removeItemAsync(atPath: path)
+}
+</pre>
+<pre class="output">
+alpha, beta, gamma
+</pre>
+
+<h2>Buffered streams and combinators</h2>
+<p><code>MemoryStream</code>, <code>BufferedReader</code>, <code>BufferedWriter</code>, <code>LimitReader</code>, <code>TeeReader</code>, <code>MultiWriter</code>, and <code>IO.copy</code> are written in Tork over stdlib <code>Buffer</code> and work identically on native hosts and WebAssembly:</p>
+<pre class="code" data-run data-title="streams.tork">
+import IO
+
+Task { () async in
+    let log = IO.MemoryStream()
+    let limited = IO.LimitReader(IO.MemoryStream(&quot;0123456789&quot;), limit: 6)
+    let tee = IO.TeeReader(limited, to: log)
+    let out = IO.MemoryStream()
+    let copied = try await IO.copy(tee, to: out, chunkSize: 2)
+    print(copied, out.toString(), log.toString())
+}
+</pre>
+<pre class="output">
+6	012345	012345
+</pre>
+
+<h2>Binary cursors</h2>
+<p><code>BinaryWriter</code> and <code>BinaryReader</code> read and write little-endian or big-endian integers, floats, raw byte slices, strings, and NUL-terminated C strings over stdlib <code>Buffer</code>:</p>
+<pre class="code" data-run data-title="binary.tork">
+import IO
+
+let w = IO.BinaryWriter(bigEndian: true)
+w.writeUInt16(0x1234)
+w.writeInt32(-42)
+w.writeCString(&quot;tork&quot;)
+
+let r = IO.BinaryReader(w.toBuffer(), bigEndian: true)
+print(try r.readUInt16(), try r.readInt32(), try r.readCString())
+</pre>
+<pre class="output">
+4660	-42	tork
+</pre>
+
+<h2>Capability effects</h2>
+<p><code>IO</code> declares <code>effect IORead</code> and <code>effect IOWrite</code> in its definition file so <a href="../toolchain/check.html#safety-and-contracts"><code>tork check</code></a> can enforce read-only boundaries with <code>@forbid(IOWrite)</code>:</p>
+<pre class="code" data-title="readonly.tork">
+import IO
+
+@forbid(IOWrite)
+public async func loadConfig(_ path: String) throws -&gt; String {
+    return try await IO.readText(path)
+}
+</pre>
+<p>Calling <code>IO.writeText</code>, <code>FileHandle.write</code>, or <code>FileManager.removeItem</code> inside <code>loadConfig</code> reports <code>E1179</code> during <code>tork check</code>.</p>
+
+<h2>Errors</h2>
+<p>Every throwing <code>IO</code> operation raises an <code>IO.IOError</code> with:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>code</code></td><td>The C <code>errno</code> value.</td></tr>
+<tr><td><code>message</code></td><td>The system&rsquo;s description, followed by <code>: path</code> when there is one.</td></tr>
+<tr><td><code>path</code></td><td>The path involved, or <code>nil</code>.</td></tr>
+</tbody></table></div>
+
+<h2>Top-level helpers</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>IO.readText(path) async throws</code></td><td>Reads an entire file as a <code>String</code> (<code>@effect(IORead)</code>).</td></tr>
+<tr><td><code>IO.writeText(path, text) async throws</code></td><td>Writes <code>text</code>, creating or replacing the file (<code>@effect(IOWrite)</code>).</td></tr>
+<tr><td><code>IO.appendText(path, text) async throws</code></td><td>Appends <code>text</code>, creating the file if needed (<code>@effect(IOWrite)</code>).</td></tr>
+<tr><td><code>IO.readBytes(path) async throws</code></td><td>Reads an entire file into a stdlib <code>Buffer</code> (<code>@effect(IORead)</code>).</td></tr>
+<tr><td><code>IO.writeBytes(path, data) async throws</code></td><td>Writes a <code>Buffer</code> or <code>String</code> to a file (<code>@effect(IOWrite)</code>).</td></tr>
+<tr><td><code>IO.readLines(path) async throws</code></td><td>Reads all lines of a file without trailing <code>\n</code> (<code>@effect(IORead)</code>).</td></tr>
+<tr><td><code>IO.copy(from, to:, chunkSize:) async throws</code></td><td>Streams bytes from any async/sync reader to any async/sync writer, returning total bytes copied.</td></tr>
+<tr><td><code>IO.readAll(reader, chunkSize:) async throws</code></td><td>Drains any async/sync reader into a single string.</td></tr>
+<tr><td><code>IO.withFile(path, mode:, body) async throws</code></td><td>Opens a <code>FileHandle</code> asynchronously, runs <code>body(h)</code>, and always closes it.</td></tr>
+<tr><td><code>IO.withFileSync(path, mode:, body) throws</code></td><td>Synchronous scoped file helper that always closes the handle.</td></tr>
+</tbody></table></div>
+
+<h2>FileManager &amp; FileHandle</h2>
+<p><code>IO.FileManager.default</code> provides both sync and async filesystem methods (<code>fileExists</code>, <code>isDirectory</code>, <code>contents</code> / <code>contentsAsync</code>, <code>createFile</code> / <code>createFileAsync</code>, <code>contentsOfDirectory</code> / <code>contentsOfDirectoryAsync</code>, <code>createDirectory</code> / <code>createDirectoryAsync</code>, <code>removeItem</code> / <code>removeItemAsync</code>, <code>moveItem</code> / <code>moveItemAsync</code>, <code>copyItem</code> / <code>copyItemAsync</code>, <code>attributesOfItem</code> / <code>attributesOfItemAsync</code>, <code>currentDirectoryPath</code>, <code>changeCurrentDirectoryPath</code>, <code>temporaryDirectory</code>).</p>
+<p><code>IO.FileHandle</code> holds <code>standardInput</code>, <code>standardOutput</code>, <code>standardError</code>, sync openers (<code>forReading</code>, <code>forWriting</code>, <code>forUpdating</code>, <code>forAppending</code>), async openers (<code>openForReading</code>, <code>openForWriting</code>, <code>openForUpdating</code>, <code>openForAppending</code>), and 0-based handle methods (<code>read</code> / <code>readAsync</code>, <code>readToEnd</code> / <code>readToEndAsync</code>, <code>readLine</code> / <code>readLineAsync</code>, <code>write</code> / <code>writeAsync</code>, <code>offset</code>, <code>seek</code>, <code>seekToEnd</code>, <code>synchronize</code> / <code>synchronizeAsync</code>, <code>close</code> / <code>closeAsync</code>).</p>
+
+<h2>Embedding &amp; WebAssembly driver</h2>
+<p>A C or WebAssembly host registers <code>IO</code> with <code>tork_open_io(L)</code> and drains completions alongside <code>tk_taskstep</code> with <code>tork_io_poll(L, timeout_ms)</code> and <code>tork_io_pending(L)</code>. To bridge browser OPFS, IndexedDB, Fetch, or a custom VFS, install a <code>tork_IODriver</code> via <code>tork_io_setdriver(L, &amp;driver)</code> and settle pending requests from JS/host callbacks using <code>tork_io_complete_ok</code>, <code>tork_io_complete_bytes</code>, <code>tork_io_complete_handle</code>, <code>tork_io_complete_strings</code>, <code>tork_io_complete_stat</code>, or <code>tork_io_complete_error</code>.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Synchronous <code>FileHandle</code> calls execute directly over C <code>FILE *</code> with a reusable line scratch buffer. On POSIX, the first async I/O call lazily starts a lightweight background worker pool (zero threads when unused) so disk and pipe I/O never stalls other Tork tasks. On WebAssembly, async I/O runs single-threaded with zero pthreads via the pluggable host driver or deferred completion queue.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="system.html">System →</a></li>
+  <li><a href="concurrency.html">Concurrency</a></li>
+  <li><a href="../language/attributes-effects-contracts.html">Attributes, effects and contracts</a></li>
+  <li><a href="../embedding/sandbox.html">Sandbox</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

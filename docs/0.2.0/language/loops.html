@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loops · Tork docs</title>
+<meta name="description" content="Repeat work in Tork with while and repeat-while, and control loops with break and continue.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/loops">
+<main class="wrap docs"><article class="prose">
+<h1>Loops</h1>
+<p class="lead">Use <code>while</code> to repeat a block while a condition is true, or <code>repeat</code>/<code>while</code> to run the block before checking the condition.</p>
+<h2>while and repeat-while</h2>
+<p><code>while</code> checks its condition before each iteration, so its body might not run. <code>repeat</code>/<code>while</code> checks after the body, so the body runs at least once:</p>
+<pre class="code" data-run>
+var n = 0
+while n &lt; 3 {
+    n += 1
+}
+print(n)
+
+var m = 0
+repeat {
+    m += 1
+} while m &lt; 3
+print(m)
+</pre>
+<pre class="output">
+3
+3
+</pre>
+
+<p>The condition after a <code>repeat</code> block can access locals declared inside that block. As with other conditions, only <code>nil</code> and <code>false</code> are false; see <a href="booleans-and-nil.html">Booleans and nil</a>.</p>
+<h2>break and continue</h2>
+<p>Use <code>break</code> to leave the innermost loop. Use <code>continue</code> to skip the rest of its current iteration and proceed to the next loop check:</p>
+<pre class="code" data-run>
+var n = 0
+while n &lt; 5 {
+    n += 1
+    if n == 2 { continue }
+    if n == 4 { break }
+    print(n)
+}
+</pre>
+<pre class="output">
+1
+3
+</pre>
+<p>This loop skips printing <code>2</code> and stops when <code>n</code> reaches <code>4</code>.</p>
+<p>For loops over arrays, table entries and numeric ranges, see <a href="iterating.html">Iterating</a>.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>while</code></td><td>A test at the start of the loop</td><td>Parity</td></tr>
+<tr><td><code>repeat</code> / <code>while</code></td><td>A test at the end of the loop</td><td>Parity</td></tr>
+<tr><td><code>break</code> and <code>continue</code></td><td>A jump</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="switch.html">Switch →</a></li>
+  <li><a href="iterating.html">Iterating</a></li>
+  <li><a href="conditionals.html">Conditionals</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defining functions · Tork docs</title>
+<meta name="description" content="Define Tork functions with argument labels, default values, return values and single-expression bodies.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/functions">
+<main class="wrap docs"><article class="prose">
+<h1>Defining functions</h1>
+<p class="lead">Define a function with <code>func</code>. Its parameters can have argument labels and default values, and it can return a result.</p>
+<p>Here, <code>clamp</code> uses separate argument labels and local parameter names. <code>area</code> supplies a default height and returns the result of its single expression:</p>
+<pre class="code" data-run>
+func clamp(_ v: Double, min lo: Double, max hi: Double) -&gt; Double {
+    if v &lt; lo { return lo }
+    if v &gt; hi { return hi }
+    return v
+}
+
+func area(w: Double, h: Double = 1) -&gt; Double { w * h }
+
+print(clamp(12, min: 0, max: 10))
+print(area(w: 3))
+print(area(w: 3, h: 4))
+</pre>
+<pre class="output">
+10
+3
+12
+</pre>
+
+<p>An underscore before a parameter, as in <code>_ v</code>, means the caller writes no argument label. A function body consisting of a single expression returns that expression. A default value is used when the argument is omitted or is <code>nil</code>.</p>
+<p>The optional <a href="../toolchain/check.html"><code>tork check</code></a> tool checks argument labels against the declaration.</p>
+<p>A top-level <code>func</code> is local to its module and is visible inside functions throughout the file, regardless of declaration order.</p>
+<h2>Leaving out parameters</h2>
+<p>A labeled argument goes to the parameter with that label, so any parameter with a default value can be left out, not only the last ones. Unlabeled arguments go, in order, to the parameters without a label:</p>
+<pre class="code" data-run>
+func text(_ s: String, style: String? = nil, color: String? = nil, width: Double? = nil) -&gt; String {
+    return &quot;\(s) style=\(style ?? &quot;-&quot;) color=\(color ?? &quot;-&quot;) width=\(width ?? 0)&quot;
+}
+
+print(text(&quot;25:00&quot;, style: &quot;title&quot;))
+print(text(&quot;25:00&quot;, width: 120))
+print(text(&quot;25:00&quot;, width: 120, style: &quot;title&quot;))
+</pre>
+<pre class="output">
+25:00 style=title color=- width=0
+25:00 style=- color=- width=120
+25:00 style=title color=- width=120
+</pre>
+<p>A function such as <code>text</code>, where a parameter with a default value comes before a labeled parameter, binds its arguments by label when it is called, so its labeled arguments can come in any order. Any other function takes its arguments in order: write its labeled arguments in the order of its parameters, as in <code>clamp(12, min: 0, max: 10)</code>. <code>tork check</code> reports a label that matches no parameter, labels out of order where order matters, and a left-out parameter that has no default value.</p>
+<p>A call without labels passes its arguments in order, so a parameter without a label cannot follow a labeled parameter that has a default value. An unlabeled argument can still follow labeled ones, as a trailing closure does:</p>
+<pre class="code" data-run>
+func button(_ title: String, _ action: (() -&gt; ())? = nil, style: String? = nil) {
+    print(&quot;\(title) (\(style ?? &quot;plain&quot;))&quot;)
+    if let action = action { action() }
+}
+
+button(&quot;Save&quot;, style: &quot;primary&quot;) { print(&quot;saved&quot;) }
+button(&quot;Cancel&quot;)
+</pre>
+<pre class="output">
+Save (primary)
+saved
+Cancel (plain)
+</pre>
+<p>Closures have no labels: a call of a closure passes its arguments in order. Host functions bind labels the same way as a <code>func</code> when their name lists them; see <a href="../embedding/c-api.html#labels">Host functions with labels</a>.</p>
+<h2>Discarding a result</h2>
+<p>The optional type checker warns when a call statement discards every result of a function with a known, non-void result type. Use the result or explicitly discard it with <code>let _ = f()</code>. For a function whose result is often ignored, add <code>@discardableResult</code> before its declaration:</p>
+<pre class="code" data-run>
+@discardableResult
+func remember(_ name: String) -&gt; Bool {
+    print(&quot;remembered \(name)&quot;)
+    return true
+}
+
+remember(&quot;ann&quot;)
+</pre>
+<pre class="output">
+remembered ann
+</pre>
+<p>The attribute also applies to a protocol's method and to a function declared in a definition file. The checker reads it; it adds no runtime work. For safety attributes (<code>@pure</code>, <code>@nothrow</code>, <code>@bounded</code>), host-declared effects, and <code>@requires</code> / <code>@ensures</code> contracts, see <a href="attributes-effects-contracts.html">Attributes, effects and contracts</a>.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>func f(...)</code></td><td>A local function; at the top level, a module local</td><td>Parity</td></tr>
+<tr><td>Argument label</td><td>Arguments in their parameters&rsquo; places: placed by the compiler when it knows the function, else by a function that can leave parameters out, on entry, with the match cached per call site</td><td>Parity</td></tr>
+<tr><td>Call without labels</td><td>A plain call</td><td>Parity</td></tr>
+<tr><td>Default value</td><td>A nil check and default assignment at function entry</td><td>Parity</td></tr>
+<tr><td>Single-expression body</td><td><code>return expr</code></td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="attributes-effects-contracts.html">Attributes, effects and contracts →</a></li>
+  <li><a href="varargs.html">Variadic functions</a></li>
+  <li><a href="closures.html">Closures</a></li>
+  <li><a href="method-calls.html">Method calls</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

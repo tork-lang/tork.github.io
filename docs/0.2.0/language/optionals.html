@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optionals · Tork docs</title>
+<meta name="description" content="Handle missing values in Tork with optional chaining, nil coalescing and optional bindings.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/optionals">
+<main class="wrap docs"><article class="prose">
+<h1>Optionals</h1>
+<p class="lead">Use optionals to work with values that may be <code>nil</code>. Optional chaining safely handles a missing value, nil coalescing supplies a default, and optional bindings give a non-<code>nil</code> value a name.</p>
+<p>In this example, a missing mole produces <code>nil</code>, so <code>??</code> supplies <code>0</code>. An existing count of <code>0</code> is still bound by <code>if let</code>:</p>
+<pre class="code" data-run>
+let moles = [&quot;ada&quot;: [tunnels: 3], &quot;bo&quot;: [tunnels: 0]]
+
+func tunnels(of name: String) -&gt; Double? {
+    return moles[name]?.tunnels
+}
+
+print(tunnels(of: &quot;ada&quot;) ?? 0)
+print(tunnels(of: &quot;cy&quot;) ?? 0)
+if let n = tunnels(of: &quot;bo&quot;) {
+    print(&quot;bo has \(n) tunnels&quot;)
+}
+</pre>
+<pre class="output">
+3
+0
+bo has 0 tunnels
+</pre>
+
+<h2>Working with optional values</h2>
+<ul>
+  <li><code>a?.b</code> and <code>a?.m()</code> return <code>nil</code> without accessing the field or calling the method when <code>a</code> is <code>nil</code>. A value of <code>false</code> is not <code>nil</code>; access is attempted normally.</li>
+  <li><code>a ?? b</code> evaluates and returns <code>b</code> only when <code>a</code> is <code>nil</code>. It keeps <code>false</code>.</li>
+  <li><code>if let</code>, <code>guard let</code> and <code>while let</code> bind a local when the value is not <code>nil</code>. Separate multiple bindings with commas.</li>
+  <li><code>x!</code> returns <code>x</code> when it is not <code>nil</code> and raises an error otherwise.</li>
+  <li><code>x ??= y</code> evaluates and stores <code>y</code> only when <code>x</code> is <code>nil</code>.</li>
+  <li><code>a?.b = v</code> evaluates and stores <code>v</code> only when <code>a</code> is not <code>nil</code>.</li>
+</ul>
+<p>The following example keeps <code>false</code>, fills a missing cache entry once, and uses <code>while let</code> to process values until <code>pop()</code> returns <code>nil</code>:</p>
+<pre class="code" data-run>
+print(nil ?? false ?? &quot;z&quot;)
+print(false ?? &quot;kept&quot;)
+
+var cache = [:]
+cache[&quot;k&quot;] ??= 4
+cache[&quot;k&quot;] ??= 9
+print(cache[&quot;k&quot;])
+
+var items = [1, 2]
+var i = 1
+func pop() -&gt; Double? {
+    if i &gt; #items { return nil }
+    let v = items[i]
+    i += 1
+    return v
+}
+while let item = pop() { print(item) }
+</pre>
+<pre class="output">
+false
+false
+4
+1
+2
+</pre>
+
+<h2>Exit early with guard let</h2>
+<p><code>guard let</code> makes the bound value available after the guard succeeds. Its <code>else</code> block must end with <code>return</code>, <code>throw</code>, <code>break</code> or <code>continue</code>, as appropriate for the surrounding code:</p>
+<pre class="code" data-run>
+func label(_ n: Double?) -&gt; String {
+    guard let n = n else { return &quot;missing&quot; }
+    return &quot;n=\(n)&quot;
+}
+print(label(nil))
+print(label(4))
+</pre>
+<pre class="output">
+missing
+n=4
+</pre>
+
+<div class="callout note"><p><strong><code>??</code> and <code>||</code> differ</strong><code>??</code> uses its right operand only for <code>nil</code>. <code>||</code> uses it for both <code>nil</code> and <code>false</code>. Both keep <code>0</code>, which is true in Tork.</p></div>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>a?.b</code></td><td>A nil test and jump, followed by a field read if <code>a</code> is not nil</td><td>Parity with <code>a &amp;&amp; a.b</code>, with different behavior for <code>false</code></td></tr>
+<tr><td><code>a ?? b</code></td><td>A nil test; <code>b</code> is evaluated only when <code>a</code> is nil</td><td>Parity with <code>a || b</code>, while keeping <code>false</code></td></tr>
+<tr><td><code>if let</code>, <code>guard let</code>, <code>while let</code></td><td>A local and a nil test</td><td>Parity</td></tr>
+<tr><td><code>x!</code></td><td>A nil test that raises on failure</td><td>One test, opt-in</td></tr>
+<tr><td><code>x ??= y</code></td><td>A nil test followed by a conditional store</td><td>Parity</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="../language/functions.html">Defining functions →</a></li>
+  <li><a href="conditionals.html">Conditionals</a></li>
+  <li><a href="booleans-and-nil.html">Booleans and nil</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>

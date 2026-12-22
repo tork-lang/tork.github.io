@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porting a Lua host · Tork docs</title>
+<meta name="description" content="Port a Lua C host to Tork: stack conventions, API differences and bytecode.">
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=27">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="embedding/from-lua">
+<main class="wrap docs"><article class="prose">
+<h1>Porting a Lua host</h1>
+<p class="lead">Tork's C API shares Lua's stack conventions: positive indexes start at 1, <code>-1</code> names the top value, and a C function returns its result count. Use this guide to adapt a host and check the differences.</p>
+<p>The implementation, source language and bytecode are Tork's own. Lua source and bytecode cannot be loaded as Tork; the host code must also account for differences in signatures and behavior.</p>
+
+<h2>The same program</h2>
+<p>Both hosts open the libraries, publish a C function as a global, and run a source string. The call <code>add(2, 3)</code> returns the same numeric value: Tork prints <code>5</code>; Lua may display it as <code>5.0</code>.</p>
+<div class="compare">
+<div><p class="label">Lua</p>
+<pre class="code" data-lang="c" data-title="lua_host.c">
+#include &lt;stdio.h&gt;
+#include "lua.h"
+#include "lauxlib.h"
+#include "lualib.h"
+
+static int l_add(lua_State *L) {
+    lua_Number a = luaL_checknumber(L, 1);
+    lua_Number b = luaL_checknumber(L, 2);
+    lua_pushnumber(L, a + b);
+    return 1;
+}
+
+int main(void) {
+    lua_State *L = luaL_newstate();
+    if (L == NULL) return 1;
+    luaL_openlibs(L);
+    lua_pushcfunction(L, l_add);
+    lua_setglobal(L, "add");
+    int status = luaL_dostring(L, "print(add(2, 3))");
+    if (status != LUA_OK) {
+        fprintf(stderr, "%s\n", lua_tostring(L, -1));
+        lua_pop(L, 1);
+    }
+    lua_close(L);
+    return status == LUA_OK ? 0 : 1;
+}
+</pre></div>
+<div><p class="label">Tork</p>
+<pre class="code" data-lang="c" data-title="tork_host.c">
+#include &lt;stdio.h&gt;
+#include "tork.h"
+#include "tork_lib.h"
+#include "tork_compile.h"
+
+static int t_add(tk_State *L) {
+    double a = tkL_checknumber(L, 1);
+    double b = tkL_checknumber(L, 2);
+    tk_pushnumber(L, a + b);
+    return 1;
+}
+
+int main(void) {
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    tk_openlibs(L);
+    tk_pushcfunction(L, t_add, "add");
+    tk_setglobal(L, "add");
+    int status = tk_dostring(L, "print(add(2, 3))");
+    if (status != TK_OK) {
+        fprintf(stderr, "%s\n", tk_tostring(L, -1));
+        tk_pop(L, 1);
+    }
+    tk_close(L);
+    return status == TK_OK ? 0 : 1;
+}
+</pre></div>
+</div>
+
+<h2>The rename</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Lua</th><th>Tork</th></tr></thead>
+<tbody>
+<tr><td><code>lua_State</code></td><td><code>tk_State</code></td></tr>
+<tr><td><code>lua.h</code>, <code>lauxlib.h</code>, <code>lualib.h</code></td><td><code>tork.h</code>, <code>tork_lib.h</code>. Compiling source also needs <code>tork_compile.h</code>.</td></tr>
+<tr><td><code>luaL_newstate()</code></td><td><code>tkL_newstate()</code>. <code>tk_newstate(alloc, ud, cfg)</code> is <code>lua_newstate</code>, with a <code>tk_Config</code> for the hash seed and the heap limit.</td></tr>
+<tr><td><code>luaL_openlibs</code>, <code>lua_close</code></td><td><code>tk_openlibs</code>, <code>tk_close</code></td></tr>
+<tr><td><code>luaL_dostring(L, s)</code></td><td><code>tk_dostring(L, s)</code>, in <code>tork_compile.h</code>. It needs the compiler linked.</td></tr>
+<tr><td><code>luaL_loadbuffer(L, s, n, name)</code></td><td><code>tk_loadstring(L, name, s, n, TK_GLOBALSINDEX)</code></td></tr>
+<tr><td><code>lua_pcall</code>, <code>lua_call</code>, <code>lua_pop</code></td><td><code>tk_pcall</code>, <code>tk_call</code>, <code>tk_pop</code>. <code>LUA_OK</code> is <code>TK_OK</code>.</td></tr>
+<tr><td><code>lua_pushnil</code>, <code>boolean</code>, <code>number</code>, <code>integer</code>, <code>string</code>, <code>lstring</code></td><td>the same words with <code>tk_</code></td></tr>
+<tr><td><code>lua_pushcfunction(L, fn)</code></td><td><code>tk_pushcfunction(L, fn, "name")</code>. The name is required.</td></tr>
+<tr><td><code>lua_to*</code>, <code>lua_is*</code>, <code>luaL_check*</code></td><td><code>tk_to*</code>, <code>tk_is*</code>, <code>tkL_check*</code>. <code>tk_tointeger</code> is 64-bit.</td></tr>
+<tr><td><code>lua_getglobal</code>, <code>setglobal</code>, <code>getfield</code>, <code>setfield</code>, <code>rawgeti</code></td><td>the same words with <code>tk_</code>. <code>rawgeti</code> keys are 1-based.</td></tr>
+<tr><td><code>lua_newuserdata</code>, <code>luaL_newmetatable</code>, <code>luaL_checkudata</code></td><td><code>tk_newuserdata</code>, <code>tkL_newmetatable</code>, <code>tkL_checkudata</code></td></tr>
+<tr><td><code>LUA_REGISTRYINDEX</code>, <code>lua_upvalueindex(i)</code></td><td><code>TK_REGISTRYINDEX</code>, <code>tk_upvalueindex(i)</code></td></tr>
+<tr><td><code>lua_newthread</code>, <code>lua_resume</code>, <code>lua_yield</code></td><td><code>tk_newthread</code>, <code>tk_resume(T, from, nargs)</code>, <code>tk_yield</code></td></tr>
+</tbody></table></div>
+
+<h2>What does not rename</h2>
+<div class="callout important"><p><strong>A C function needs a name</strong><code>tk_pushcfunction(L, fn, "add")</code> takes the name Lua leaves off. <code>tk_pushcclosure</code> takes it too.</p></div>
+<div class="callout important"><p><strong>Integers are their own type</strong><code>tk_pushinteger</code> pushes an <code>Int</code>, not a double. In Tork, <code>+</code> adds two integers, but an integer never mixes with a number: <code>1i + 2</code> is an error. Push a number with <code>tk_pushnumber</code> when the script mixes it with doubles.</p></div>
+<ul>
+  <li>Tork has no direct equivalent of <code>luaL_dofile</code>. The host reads the file and passes its source to <code>tk_loadstring</code> or <code>tk_dostring</code>.</li>
+  <li><code>tk_load</code> reads Tork bytecode, not Lua bytecode. A build without the compiler (<code>TORK_NO_COMPILER</code>) can still load bytecode.</li>
+  <li><code>tk_ref(L, idx)</code> keeps the value on the stack. Lua's <code>luaL_ref</code> pops it.</li>
+  <li><code>lua_resume</code> in Lua 5.4 takes a result count out through a pointer. <code>tk_resume(T, from, nargs)</code> leaves the results on <code>T</code>'s stack, as Lua 5.3 does.</li>
+  <li>The script itself is Tork, not Lua: <code>local</code> is <code>let</code>, and <code>function</code> is <code>func</code>. See <a href="../start/from-lua.html">Coming from Lua and Luau</a>.</li>
+</ul>
+
+<h2>Keep a value with a reference</h2>
+<p>Unlike Lua’s <code>luaL_ref</code>, <code>tk_ref</code> leaves the original value on the stack. This example removes it explicitly, retrieves it later, and releases the reference:</p>
+<pre class="code" data-lang="c" data-title="reference.c">
+#include &lt;stdio.h&gt;
+#include &quot;tork.h&quot;
+
+int main(void) {
+    tk_State *L = tkL_newstate();
+    if (L == NULL) return 1;
+    tk_pushstring(L, &quot;lamp&quot;);
+    int ref = tk_ref(L, -1);
+    tk_pop(L, 1);
+    tk_getref(L, ref);
+    printf(&quot;%s\n&quot;, tk_tostring(L, -1));
+    tk_pop(L, 1);
+    tk_unref(L, ref);
+    tk_close(L);
+    return 0;
+}
+</pre>
+<pre class="output">lamp</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>A Tork C callback reads its arguments from the stack and returns the number of results it pushed. <code>tk_pcall</code> protects a call and reports its status.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="from-luau.html">Porting a Luau host →</a></li>
+  <li><a href="c-api.html">The C API</a></li>
+  <li><a href="first-host.html">Your first host</a></li>
+  <li><a href="../start/from-lua.html">Coming from Lua and Luau</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=17"></script>
+</body>
+</html>
