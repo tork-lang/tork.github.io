@@ -139,7 +139,7 @@
     foot.innerHTML =
         '<div class="wrap"><div class="foot-grid">' +
         '<div><a class="brand" href="' + root + 'index.html"><img src="' + root + 'img/gear-white.png" alt="" width="32" height="32">tork</a>' +
-        "<p>Small language. Big ideas.<br>Swift-like syntax and a Lua-inspired core for games, tools, and embedded scripting.</p></div>" +
+        "<p>Small to embed. Fast to run.<br>Swift-like syntax and a Lua-inspired core for games, tools, and embedded scripting.</p></div>" +
         "<div><h4>Features</h4><ul>" + footFeat + "</ul></div>" +
         "<div><h4>Explore</h4><ul>" +
         "<li>" + link(root + "playground.html", "Playground") + "</li>" +
