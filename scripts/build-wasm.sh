@@ -75,7 +75,9 @@ emcc -std=c99 -Wall -Wextra -pedantic -Werror -O2 -fwasm-exceptions \
     -sEXPORTED_RUNTIME_METHODS=cwrap,UTF8ToString,HEAPU8 \
     -I"$TORK_REPO/libtork/include" \
     -I"$TORK_REPO/batteries/math/include" \
+    -I"$TORK_REPO/examples/common" \
     "$TORK_REPO/examples/embed-game-engine"/*.c \
+    "$TORK_REPO/examples/common/live_editor.c" \
     "$WASM_BUILD/libtork/libtork.a" \
     "$WASM_BUILD/batteries/libtork_math.a" \
     -o "$SITE/demo/engine.js"
@@ -89,10 +91,24 @@ emcc -std=c99 -Wall -Wextra -pedantic -Werror -O2 -fwasm-exceptions \
     -sEXPORTED_RUNTIME_METHODS=cwrap,UTF8ToString,HEAPF32 \
     -I"$TORK_REPO/libtork/include" \
     -I"$TORK_REPO/batteries/math/include" \
-    "$SITE/demo/swarm_host.c" \
+    "$TORK_REPO/examples/embed-gear-swarm/swarm.c" \
     "$WASM_BUILD/libtork/libtork.a" \
     "$WASM_BUILD/batteries/libtork_math.a" \
     -o "$SITE/demo/swarm.js"
 
+echo "Linking demo/obby.js + demo/obby.wasm..."
+emcc -std=c99 -Wall -Wextra -pedantic -Werror -O2 -fwasm-exceptions \
+    -sSUPPORT_LONGJMP=wasm \
+    -sMODULARIZE=1 -sEXPORT_NAME=createTorkObby \
+    -sALLOW_MEMORY_GROWTH=0 -sINITIAL_MEMORY=25165824 \
+    -sFILESYSTEM=0 -sENVIRONMENT=web,node \
+    -sEXPORTED_RUNTIME_METHODS=cwrap,UTF8ToString,HEAPF32 \
+    -I"$TORK_REPO/libtork/include" \
+    -I"$TORK_REPO/batteries/math/include" \
+    "$TORK_REPO/examples/embed-obby/obby.c" \
+    "$WASM_BUILD/libtork/libtork.a" \
+    "$WASM_BUILD/batteries/libtork_math.a" \
+    -o "$SITE/demo/obby.js"
+
 echo "Done:"
-ls -lh "$SITE/playground/tork.js" "$SITE/playground/tork.wasm" "$SITE/demo/engine.js" "$SITE/demo/engine.wasm" "$SITE/demo/swarm.js" "$SITE/demo/swarm.wasm"
+ls -lh "$SITE/playground/tork.js" "$SITE/playground/tork.wasm" "$SITE/demo/engine.js" "$SITE/demo/engine.wasm" "$SITE/demo/swarm.js" "$SITE/demo/swarm.wasm" "$SITE/demo/obby.js" "$SITE/demo/obby.wasm"

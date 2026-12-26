@@ -22,7 +22,7 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 STALE_RE = re.compile(r"erickjung|0\.1\.0|0\.1\.1|editors/vscode")
-SKIP_STALE_FILES = {"playground/tork.js", "demo/engine.js", "demo/swarm.js", "scripts/check.py"}
+SKIP_STALE_FILES = {"playground/tork.js", "demo/engine.js", "demo/swarm.js", "demo/obby.js", "scripts/check.py"}
 LINK_RE = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
 # Samples that intentionally demonstrate a lint warning (e.g., shadowing).
 CHECK_EXCEPTIONS = {"0.2.0-language-variables": "W1004"}
@@ -186,7 +186,24 @@ const createEngine = require("./demo/engine.js");
     console.error("Gear Swarm entities missing");
     process.exit(1);
   }
-  console.log("wasm ok: Playground (" + out[0] + ") + 3D Engine + Gear Swarm loaded");
+  const createObby = require("./demo/obby.js");
+  const O = await createObby({ print: () => {}, printErr: (s) => console.error(s) });
+  const oInit = O.cwrap("obby_init", "number", []);
+  const oReload = O.cwrap("obby_reload", "number", ["string"]);
+  const oStep = O.cwrap("obby_step", "number", ["number"]);
+  const oBuf = O.cwrap("obby_buffer", "number", []);
+  oInit();
+  const ook = oReload('import Workspace\nWorkspace.addPart(position: Vector(0, 0, 0), size: Vector(6, 1, 6))\n');
+  if (!ook || !oStep(0.016)) {
+    console.error("Tork Obby smoke test failed");
+    process.exit(1);
+  }
+  const optr = oBuf() >> 2;
+  if (O.HEAPF32[optr + 22] < 1) {
+    console.error("Tork Obby parts missing");
+    process.exit(1);
+  }
+  console.log("wasm ok: Playground (" + out[0] + ") + 3D Demo + Gear Swarm + Tork Obby loaded");
 })();
 """
     r = subprocess.run([node, "-e", script, version], cwd=ROOT, capture_output=True, text=True)

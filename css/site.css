@@ -1791,3 +1791,32 @@ a.card:hover { border-color: #d7c9b9; transform: translateY(-2px); box-shadow: 0
     padding: 4px 8px; border-radius: 5px; border: 1px solid #3f4048;
 }
 .feat-pg-ghost:hover { color: #fff; border-color: #6a6b73; }
+
+/* ---- Tork Obby HUD overlay ---- */
+.obby-hud {
+    position: absolute; top: 10px; left: 10px; z-index: 2;
+    display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none;
+}
+.obby-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 7px;
+    background: rgba(16, 20, 30, .74); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, .14);
+    color: #f4f1ec; font: 700 12px/1 var(--mono); font-variant-numeric: tabular-nums;
+}
+.obby-pill-label {
+    color: #9ba4b8; font-weight: 600; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase;
+}
+.obby-pill-gold { color: #ffd44d; }
+.obby-banner {
+    position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 2;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(20, 22, 32, .82); border: 1px solid rgba(232, 94, 36, .65);
+    color: #fff; font: 800 13px/1.1 var(--head); letter-spacing: .06em; text-transform: uppercase;
+    pointer-events: none; white-space: nowrap;
+    box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .55);
+}
+.obby-banner[hidden] { display: none; }
+@media (max-width: 1140px) {
+    #demo-tech-badge { display: none; }
+}

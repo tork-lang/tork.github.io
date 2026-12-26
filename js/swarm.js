@@ -64,7 +64,7 @@
             "        wave += 1\n" +
             "    }\n" +
             "}\n\n" +
-            "/// Called by the C99 host whenever your core levels up.\n" +
+            "/// Called by the host whenever your core levels up.\n" +
             "public func onLevelUp(_ lvl: Double) {\n" +
             "    Arena.heal(18)\n" +
             "    shots = lvl >= 4 ? 4 : (lvl >= 2 ? 3 : 2)\n" +

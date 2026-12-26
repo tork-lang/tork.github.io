@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Demos · Tork</title>
-<meta name="description" content="Live Tork scripting driving a pure-C99 3D software renderer in WebAssembly. Edit the scene script, spawn meshes, and hot-reload in real time.">
+<meta name="description" content="Play and live-script interactive Tork demos in your browser: Gear Swarm, Tork Obby, and a real-time 3D scene.">
 <!-- seo:start -->
 <link rel="canonical" href="https://tork-lang.org/demo.html">
 <meta name="theme-color" content="#fc5b01">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Demos · Tork">
-<meta property="og:description" content="Live Tork scripting driving a pure-C99 3D software renderer in WebAssembly. Edit the scene script, spawn meshes, and hot-reload in real time.">
+<meta property="og:description" content="Play and live-script interactive Tork demos in your browser: Gear Swarm, Tork Obby, and a real-time 3D scene.">
 <meta property="og:url" content="https://tork-lang.org/demo.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=2">
 <meta property="og:image:width" content="1200">
@@ -20,15 +20,15 @@
 <meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Demos · Tork">
-<meta name="twitter:description" content="Live Tork scripting driving a pure-C99 3D software renderer in WebAssembly. Edit the scene script, spawn meshes, and hot-reload in real time.">
+<meta name="twitter:description" content="Play and live-script interactive Tork demos in your browser: Gear Swarm, Tork Obby, and a real-time 3D scene.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=2">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Demos · Tork","applicationCategory":"DeveloperApplication","operatingSystem":"WebAssembly","browserRequirements":"Requires WebAssembly","url":"https://tork-lang.org/demo.html","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Live Tork scripting driving a pure-C99 3D software renderer in WebAssembly. Edit the scene script, spawn meshes, and hot-reload in real time."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Demos · Tork","applicationCategory":"DeveloperApplication","operatingSystem":"WebAssembly","browserRequirements":"Requires WebAssembly","url":"https://tork-lang.org/demo.html","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Play and live-script interactive Tork demos in your browser: Gear Swarm, Tork Obby, and a real-time 3D scene."}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
-<link rel="stylesheet" href="css/site.css?v=29">
+<link rel="stylesheet" href="css/site.css?v=32">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -43,9 +43,10 @@
     <div class="demo-head-left">
       <div class="demo-switcher" role="tablist" aria-label="Interactive WebAssembly demos">
         <button type="button" class="demo-sw-btn active" role="tab" aria-selected="true" data-demo-mode="swarm">Gear Swarm <span class="demo-sw-pill">Game</span></button>
+        <button type="button" class="demo-sw-btn" role="tab" aria-selected="false" data-demo-mode="obby">Tork Obby <span class="demo-sw-pill">3D Obby</span></button>
         <button type="button" class="demo-sw-btn" role="tab" aria-selected="false" data-demo-mode="3d">3D Demo</button>
       </div>
-      <span class="stamp stamp-soft" id="demo-tech-badge">Pure C99 + Task Coroutines · Wasm</span>
+      <span class="stamp stamp-soft" id="demo-tech-badge">Vampire Survivors–inspired</span>
     </div>
 
     <div class="demo-head-tools" id="tools-3d" hidden>
@@ -73,12 +74,22 @@
       </div>
       <button class="btn btn-ghost btn-sm" type="button" id="swarm-restart">Restart</button>
     </div>
+
+    <div class="demo-head-tools" id="tools-obby" hidden>
+      <div class="demo-preset-pills" role="group" aria-label="Tork Obby course presets">
+        <button type="button" class="demo-preset-btn active" data-obby-preset="sky">Sky Obby</button>
+        <button type="button" class="demo-preset-btn" data-obby-preset="lava">Rising Lava</button>
+        <button type="button" class="demo-preset-btn" data-obby-preset="lowg">Low-G</button>
+        <button type="button" class="demo-preset-btn" data-obby-preset="spleef">Falling Tiles</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" type="button" id="obby-reset">Reset</button>
+    </div>
   </div>
 
   <div class="demo-shell" id="demo-shell" hidden>
     <section class="demo-stage" aria-label="3D Viewport">
       <div class="demo-bar">
-        <div class="demo-metrics" id="metrics" aria-live="polite">Loading WebAssembly…</div>
+        <div class="demo-metrics" id="metrics" aria-live="polite">Loading 3D Demo…</div>
         <div class="demo-actions">
           <button class="demo-btn" type="button" id="pause" disabled>Pause</button>
           <button class="demo-btn" type="button" id="reset-cam" disabled>Reset View</button>
@@ -124,7 +135,7 @@
   <div class="demo-shell" id="swarm-shell">
     <section class="demo-stage" aria-label="Gear Swarm Arena">
       <div class="demo-bar">
-        <div class="demo-metrics" id="swarm-metrics" aria-live="polite">Loading Gear Swarm Wasm…</div>
+        <div class="demo-metrics" id="swarm-metrics" aria-live="polite">Loading Gear Swarm…</div>
         <div class="demo-actions">
           <button class="demo-btn" type="button" id="swarm-pause" disabled>Pause</button>
           <button class="demo-btn" type="button" id="swarm-sfx" aria-pressed="true">SFX: On</button>
@@ -133,7 +144,7 @@
       </div>
       <div class="demo-canvas-wrap" id="swarm-canvas-wrap">
         <canvas id="swarm-viewport" width="720" height="520" tabindex="0" aria-label="Gear Swarm playable arena"></canvas>
-        <div class="demo-loading" id="swarm-loading">Loading Gear Swarm (C99 + libtork Wasm)…</div>
+        <div class="demo-loading" id="swarm-loading">Loading Gear Swarm…</div>
         <div class="demo-hint">WASD / Arrows: Move · Mouse: Aim (auto-locks) · Space / Click: Phase Dash · R: Restart</div>
         <div class="swarm-gameover" id="swarm-gameover" hidden>
           <div class="swarm-over-card">
@@ -162,33 +173,97 @@
     </section>
   </div>
 
+  <div class="demo-shell" id="obby-shell" hidden>
+    <section class="demo-stage" aria-label="Tork Obby 3D Course">
+      <div class="demo-bar">
+        <div class="demo-metrics" id="obby-metrics" aria-live="polite">Loading Tork Obby…</div>
+        <div class="demo-actions">
+          <button class="demo-btn" type="button" id="obby-respawn" disabled title="Respawn at checkpoint (R)">Respawn</button>
+          <button class="demo-btn" type="button" id="obby-pause" disabled>Pause</button>
+          <button class="demo-btn" type="button" id="obby-sfx" aria-pressed="true">SFX: On</button>
+          <button class="demo-btn" type="button" id="obby-expand" title="Toggle editor">Expand</button>
+        </div>
+      </div>
+      <div class="demo-canvas-wrap" id="obby-canvas-wrap">
+        <canvas id="obby-viewport" width="720" height="520" tabindex="0" aria-label="Tork Obby 3D obstacle course viewport"></canvas>
+        <div class="obby-hud" aria-live="polite">
+          <div class="obby-pill"><span class="obby-pill-label">Stage</span><span id="obby-hud-stage">CP 0</span></div>
+          <div class="obby-pill"><span class="obby-pill-label">Coins</span><span class="obby-pill-gold" id="obby-hud-coins">0</span></div>
+          <div class="obby-pill"><span class="obby-pill-label">Time</span><span id="obby-hud-time">0.0s</span></div>
+          <div class="obby-pill"><span class="obby-pill-label">Falls</span><span id="obby-hud-deaths">0</span></div>
+        </div>
+        <div class="obby-banner" id="obby-banner" hidden></div>
+        <div class="demo-loading" id="obby-loading">Loading Tork Obby…</div>
+        <div class="demo-hint">WASD / Arrows: Move · Space: Jump / Double-Jump · Drag / Q-E: Orbit · Scroll: Zoom · R: Respawn</div>
+        <div class="swarm-gameover" id="obby-victory" hidden>
+          <div class="swarm-over-card">
+            <p class="eyebrow" style="color:#ffd44d;margin-bottom:8px">Course Complete</p>
+            <h2>Obby Cleared!</h2>
+            <p id="obby-victory-stats">Time 0.0s</p>
+            <button type="button" class="btn btn-primary btn-sm" id="obby-victory-replay">Play Again (R)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-editor-pane" aria-label="Live Tork Obby script">
+      <div class="pg-bar demo-ed-bar">
+        <span class="pg-file">obby.tork</span>
+        <button class="pg-run" type="button" id="obby-run" disabled style="margin-left:auto">Reload <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8L7 4Z" fill="currentColor" stroke="none"/></svg> <kbd>⌘↵</kbd></button>
+      </div>
+      <div class="editor demo-editor">
+        <div class="gutter" id="obby-gutter" aria-hidden="true">1</div>
+        <div class="edit-area">
+          <pre aria-hidden="true"><code id="obby-hl"></code></pre>
+          <textarea id="obby-src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Tork Obby obstacle course script"></textarea>
+        </div>
+      </div>
+      <div class="demo-status" id="obby-status" role="status" aria-live="polite">Loading Tork Obby…</div>
+    </section>
+  </div>
+
   <div class="demo-notes" id="notes-3d" hidden>
     <div class="card">
-      <h3>Pure C99 in WebAssembly</h3>
-      <p>The exact <code>examples/embed-game-engine</code> host, <code>libtork</code>, the <code>Math</code> battery, and a Z-buffered 3D software rasterizer compiled to WebAssembly with zero WebGL or SDL dependencies.</p>
+      <h3>Source code</h3>
+      <p>Built from <a href="https://github.com/tork-lang/tork/tree/main/examples/embed-game-engine"><code>examples/embed-game-engine</code></a> in the Tork repository — native host, <code>Engine</code> bindings, and <code>scene.tork</code>. <a href="docs/0.2.0/embedding/index.html">Embedding docs</a></p>
     </div>
     <div class="card">
-      <h3>Transactional hot-reload</h3>
-      <p>Every Run compiles into a staged scene and swaps VM states atomically. Syntax or runtime errors are reported in the status bar while the last valid 3D scene keeps running.</p>
+      <h3>Spawning &amp; animating meshes</h3>
+      <p>Call <code>Engine.spawn(...)</code> to place cubes, pyramids, and spheres with native <code>Vector</code> positions and colors, then move or rotate them each frame inside <code>update(dt)</code>.</p>
     </div>
     <div class="card">
-      <h3>Native <code>Vector</code> bindings</h3>
-      <p>Scripts call <code>Engine.spawn</code>, <code>Engine.setSky</code>, and <code>Engine.setCamera</code>, and mutate <code>Entity</code> userdata directly with native 3-float vectors. <a href="docs/0.2.0/embedding/index.html">Embedding docs</a> · <a href="https://github.com/tork-lang/tork/tree/main/examples/embed-game-engine">Source</a></p>
+      <h3>Try editing the script</h3>
+      <p>Click <code>+Cube</code>, <code>+Pyr</code>, or <code>+Sphere</code>—or tweak <code>ringCount</code>, <code>Engine.setSky(...)</code>, and orbit speeds—then press <code>⌘↵</code>. Errors leave the last valid scene running.</p>
     </div>
   </div>
 
   <div class="demo-notes" id="notes-swarm">
     <div class="card">
-      <h3>Cooperative <code>Task</code> coroutines</h3>
-      <p>Both weapon firing cadence and escalating enemy wave directors run as stackful Tork <code>Task</code> coroutines stepped each frame by <code>tk_taskstep</code> in C99 WebAssembly.</p>
+      <h3>Source code</h3>
+      <p>Built from <a href="https://github.com/tork-lang/tork/tree/main/examples/embed-gear-swarm"><code>examples/embed-gear-swarm</code></a> in the Tork repository — host loop, <code>Arena</code> bindings, and <code>swarm.tork</code>. <a href="docs/0.2.0/embedding/index.html">Embedding docs</a></p>
     </div>
     <div class="card">
-      <h3>Hot-reload mid-run</h3>
-      <p>Edit <code>shots</code>, <code>pierce</code>, <code>fireDelay</code>, orbitals, or <code>onLevelUp</code> and press <code>⌘↵</code>: your live score, HP, level, and enemies stay intact while the new Tork VM swaps in atomically.</p>
+      <h3>Weapons &amp; waves as <code>Task</code> loops</h3>
+      <p>Both weapon firing cadence and escalating enemy waves run as cooperative <code>Task</code> coroutines with <code>await Task.sleep(...)</code>—no manual timers or state machines.</p>
     </div>
     <div class="card">
-      <h3>Flat <code>HEAPF32</code> rendering</h3>
-      <p>The C99 host packs enemies, saw-gears, orbitals, XP shards, and particles into one flat float buffer read directly by Canvas 2D—zero JSON serialization at 60 FPS.</p>
+      <h3>Try editing the script</h3>
+      <p>Change <code>shots</code>, <code>pierce</code>, <code>fireDelay</code>, orbitals, or <code>onLevelUp</code> in <code>swarm.tork</code> and press <code>⌘↵</code> to hot-reload mid-run while keeping your live score, HP, and level.</p>
+    </div>
+  </div>
+
+  <div class="demo-notes" id="notes-obby" hidden>
+    <div class="card">
+      <h3>Source code</h3>
+      <p>Built from <a href="https://github.com/tork-lang/tork/tree/main/examples/embed-obby"><code>examples/embed-obby</code></a> in the Tork repository — 3D physics host, <code>Workspace</code> bindings, and <code>obby.tork</code>. <a href="docs/0.2.0/embedding/index.html">Embedding docs</a></p>
+    </div>
+    <div class="card">
+      <h3>Hazards as async <code>onTouched</code></h3>
+      <p>Disappearing bridges, bounce pads, coins, checkpoints, and spinning lasers are tiny <code>part.onTouched { (pl) async in ... }</code> handlers powered by <code>await Task.sleep(...)</code>.</p>
+    </div>
+    <div class="card">
+      <h3>Try editing the script</h3>
+      <p>Change <code>Workspace.setGravity(...)</code>, <code>p.jumpPower</code>, tile vanish timings, or add new <code>Workspace.addPart(...)</code> platforms in <code>obby.tork</code> and press <code>⌘↵</code> to reload the course.</p>
     </div>
   </div>
 </div>
@@ -207,49 +282,71 @@
 <script src="js/site.js?v=18"></script>
 <script src="demo/engine.js?v=3"></script>
 <script src="demo/swarm.js?v=1"></script>
+<script src="demo/obby.js?v=1"></script>
 <script src="js/demo.js?v=5"></script>
-<script src="js/swarm.js?v=1"></script>
+<script src="js/swarm.js?v=2"></script>
+<script src="js/obby.js?v=4"></script>
 <script>
 (function () {
     "use strict";
     var btns = document.querySelectorAll("[data-demo-mode]");
-    var shell3d = document.getElementById("demo-shell");
-    var shellSwarm = document.getElementById("swarm-shell");
-    var tools3d = document.getElementById("tools-3d");
-    var toolsSwarm = document.getElementById("tools-swarm");
-    var notes3d = document.getElementById("notes-3d");
-    var notesSwarm = document.getElementById("notes-swarm");
+    var shells = {
+        swarm: document.getElementById("swarm-shell"),
+        obby: document.getElementById("obby-shell"),
+        "3d": document.getElementById("demo-shell")
+    };
+    var tools = {
+        swarm: document.getElementById("tools-swarm"),
+        obby: document.getElementById("tools-obby"),
+        "3d": document.getElementById("tools-3d")
+    };
+    var notes = {
+        swarm: document.getElementById("notes-swarm"),
+        obby: document.getElementById("notes-obby"),
+        "3d": document.getElementById("notes-3d")
+    };
+    var badges = {
+        swarm: "Vampire Survivors–inspired",
+        obby: "Roblox-inspired 3D obby",
+        "3d": "Live-scripted 3D scene"
+    };
     var badge = document.getElementById("demo-tech-badge");
 
     function selectMode(mode, updateHash) {
-        var isSwarm = mode === "swarm";
+        if (!shells[mode]) mode = "swarm";
         btns.forEach(function (b) {
-            var on = b.getAttribute("data-demo-mode") === (isSwarm ? "swarm" : "3d");
+            var on = b.getAttribute("data-demo-mode") === mode;
             b.classList.toggle("active", on);
             b.setAttribute("aria-selected", String(on));
         });
-        if (shell3d) shell3d.hidden = isSwarm;
-        if (shellSwarm) shellSwarm.hidden = !isSwarm;
-        if (tools3d) tools3d.hidden = isSwarm;
-        if (toolsSwarm) toolsSwarm.hidden = !isSwarm;
-        if (notes3d) notes3d.hidden = isSwarm;
-        if (notesSwarm) notesSwarm.hidden = !isSwarm;
-        if (badge) {
-            badge.textContent = isSwarm
-                ? "Pure C99 + Task Coroutines · Wasm"
-                : "Pure C99 · Wasm · 0 WebGL";
-        }
-        if (window.Tork3DDemo) {
-            if (isSwarm) window.Tork3DDemo.deactivate();
-            else window.Tork3DDemo.activate();
-        }
+        ["swarm", "obby", "3d"].forEach(function (k) {
+            var off = k !== mode;
+            if (shells[k]) shells[k].hidden = off;
+            if (tools[k]) tools[k].hidden = off;
+            if (notes[k]) notes[k].hidden = off;
+        });
+        if (badge) badge.textContent = badges[mode];
+
         if (window.TorkSwarmDemo) {
-            if (isSwarm) window.TorkSwarmDemo.activate();
+            if (mode === "swarm") window.TorkSwarmDemo.activate();
             else window.TorkSwarmDemo.deactivate();
         }
-        if (updateHash && history.replaceState) {
-            history.replaceState(null, "", isSwarm ? "#swarm" : "#3d");
+        if (window.TorkObbyDemo) {
+            if (mode === "obby") window.TorkObbyDemo.activate();
+            else window.TorkObbyDemo.deactivate();
         }
+        if (window.Tork3DDemo) {
+            if (mode === "3d") window.Tork3DDemo.activate();
+            else window.Tork3DDemo.deactivate();
+        }
+        if (updateHash && history.replaceState) {
+            history.replaceState(null, "", "#" + mode);
+        }
+    }
+
+    function modeFromHash() {
+        var h = location.hash.replace(/^#/, "");
+        return shells[h] ? h : "swarm";
     }
 
     btns.forEach(function (b) {
@@ -257,9 +354,17 @@
             selectMode(b.getAttribute("data-demo-mode"), true);
         });
     });
+    window.addEventListener("hashchange", function () {
+        selectMode(modeFromHash(), false);
+    });
 
-    var initMode = location.hash === "#3d" ? "3d" : "swarm";
-    selectMode(initMode, false);
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () {
+            selectMode(modeFromHash(), false);
+        });
+    } else {
+        selectMode(modeFromHash(), false);
+    }
 })();
 </script>
 </body>
