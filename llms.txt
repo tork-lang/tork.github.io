@@ -44,7 +44,7 @@ tork test --check-contracts --json
 
 - Home: https://tork-lang.org/
 - Playground (WebAssembly): https://tork-lang.org/playground.html
-- Live 3D C99+Wasm Engine Demo: https://tork-lang.org/demo.html
+- Interactive Demos (Gear Swarm + 3D Demo): https://tork-lang.org/demo.html
 - Documentation (0.2.0): https://tork-lang.org/docs/0.2.0/index.html
 - Language & Zero-Cost Disasm: https://tork-lang.org/features/index.html
 - Coding Agents & Contracts: https://tork-lang.org/features/agents.html

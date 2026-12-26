@@ -40,6 +40,7 @@
     var runtimeErrorShown = false;
     var consoleLines = 0;
     var keysDown = Object.create(null);
+    var demoActive = false;
 
     /* ---- Editor ---- */
     function refreshHighlight() {
@@ -159,7 +160,7 @@
 
     function tick(now) {
         requestAnimationFrame(tick);
-        if (!api) return;
+        if (!api || !demoActive) { lastTime = 0; return; }
         if (!lastTime) lastTime = now;
         var dt = (now - lastTime) / 1000;
         lastTime = now;
@@ -236,6 +237,7 @@
     }, { passive: false });
 
     window.addEventListener("keydown", function (e) {
+        if (!demoActive) return;
         if (e.key === "F1") {
             e.preventDefault();
             toggleEditor();
@@ -381,4 +383,16 @@
         loadingEl.textContent = "Could not start WebAssembly engine: " + err.message;
         setStatus(true, "WebAssembly initialization failed");
     });
+
+    window.Tork3DDemo = {
+        activate: function () {
+            demoActive = true;
+            if (api) { api.setPaused(0); window.requestAnimationFrame(resizeCanvas); }
+        },
+        deactivate: function () {
+            demoActive = false;
+            keysDown = Object.create(null);
+            if (api) api.setPaused(1);
+        }
+    };
 })();

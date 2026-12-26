@@ -41,11 +41,15 @@
 <div class="wrap demo-wrap">
   <div class="demo-head">
     <div class="demo-head-left">
-      <h1>3D Demo</h1>
-      <span class="stamp stamp-soft">Pure C99 · Wasm · 0 WebGL</span>
+      <div class="demo-switcher" role="tablist" aria-label="Interactive WebAssembly demos">
+        <button type="button" class="demo-sw-btn active" role="tab" aria-selected="true" data-demo-mode="swarm">Gear Swarm <span class="demo-sw-pill">Game</span></button>
+        <button type="button" class="demo-sw-btn" role="tab" aria-selected="false" data-demo-mode="3d">3D Demo</button>
+      </div>
+      <span class="stamp stamp-soft" id="demo-tech-badge">Pure C99 + Task Coroutines · Wasm</span>
     </div>
-    <div class="demo-head-tools">
-      <div class="demo-preset-pills" role="group" aria-label="Scene presets">
+
+    <div class="demo-head-tools" id="tools-3d" hidden>
+      <div class="demo-preset-pills" role="group" aria-label="3D scene presets">
         <button type="button" class="demo-preset-btn active" data-demo-preset="ring">Ring</button>
         <button type="button" class="demo-preset-btn" data-demo-preset="spiral">Spiral</button>
         <button type="button" class="demo-preset-btn" data-demo-preset="wave">Wave</button>
@@ -59,9 +63,19 @@
       </select>
       <button class="btn btn-ghost btn-sm" type="button" id="reset">Reset</button>
     </div>
+
+    <div class="demo-head-tools" id="tools-swarm">
+      <div class="demo-preset-pills" role="group" aria-label="Gear Swarm presets">
+        <button type="button" class="demo-preset-btn active" data-swarm-preset="classic">Classic</button>
+        <button type="button" class="demo-preset-btn" data-swarm-preset="storm">Saw Storm</button>
+        <button type="button" class="demo-preset-btn" data-swarm-preset="boss">Boss Rush</button>
+        <button type="button" class="demo-preset-btn" data-swarm-preset="glass">Glass Cannon</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" type="button" id="swarm-restart">Restart</button>
+    </div>
   </div>
 
-  <div class="demo-shell" id="demo-shell">
+  <div class="demo-shell" id="demo-shell" hidden>
     <section class="demo-stage" aria-label="3D Viewport">
       <div class="demo-bar">
         <div class="demo-metrics" id="metrics" aria-live="polite">Loading WebAssembly…</div>
@@ -107,7 +121,48 @@
     </section>
   </div>
 
-  <div class="demo-notes">
+  <div class="demo-shell" id="swarm-shell">
+    <section class="demo-stage" aria-label="Gear Swarm Arena">
+      <div class="demo-bar">
+        <div class="demo-metrics" id="swarm-metrics" aria-live="polite">Loading Gear Swarm Wasm…</div>
+        <div class="demo-actions">
+          <button class="demo-btn" type="button" id="swarm-pause" disabled>Pause</button>
+          <button class="demo-btn" type="button" id="swarm-sfx" aria-pressed="true">SFX: On</button>
+          <button class="demo-btn" type="button" id="swarm-expand" title="Toggle editor">Expand</button>
+        </div>
+      </div>
+      <div class="demo-canvas-wrap" id="swarm-canvas-wrap">
+        <canvas id="swarm-viewport" width="720" height="520" tabindex="0" aria-label="Gear Swarm playable arena"></canvas>
+        <div class="demo-loading" id="swarm-loading">Loading Gear Swarm (C99 + libtork Wasm)…</div>
+        <div class="demo-hint">WASD / Arrows: Move · Mouse: Aim (auto-locks) · Space / Click: Phase Dash · R: Restart</div>
+        <div class="swarm-gameover" id="swarm-gameover" hidden>
+          <div class="swarm-over-card">
+            <p class="eyebrow" style="color:#f6a47a;margin-bottom:8px">Core Destroyed</p>
+            <h2>Run Complete</h2>
+            <p id="swarm-over-stats">Score 0</p>
+            <button type="button" class="btn btn-primary btn-sm" id="swarm-over-retry">Play Again (R)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-editor-pane" aria-label="Live Gear Swarm Tork script">
+      <div class="pg-bar demo-ed-bar">
+        <span class="pg-file">swarm.tork</span>
+        <button class="pg-run" type="button" id="swarm-run" disabled style="margin-left:auto">Hot-Reload <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8L7 4Z" fill="currentColor" stroke="none"/></svg> <kbd>⌘↵</kbd></button>
+      </div>
+      <div class="editor demo-editor">
+        <div class="gutter" id="swarm-gutter" aria-hidden="true">1</div>
+        <div class="edit-area">
+          <pre aria-hidden="true"><code id="swarm-hl"></code></pre>
+          <textarea id="swarm-src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Gear Swarm Tork gameplay script"></textarea>
+        </div>
+      </div>
+      <div class="demo-status" id="swarm-status" role="status" aria-live="polite">Loading Gear Swarm…</div>
+    </section>
+  </div>
+
+  <div class="demo-notes" id="notes-3d" hidden>
     <div class="card">
       <h3>Pure C99 in WebAssembly</h3>
       <p>The exact <code>examples/embed-game-engine</code> host, <code>libtork</code>, the <code>Math</code> battery, and a Z-buffered 3D software rasterizer compiled to WebAssembly with zero WebGL or SDL dependencies.</p>
@@ -119,6 +174,21 @@
     <div class="card">
       <h3>Native <code>Vector</code> bindings</h3>
       <p>Scripts call <code>Engine.spawn</code>, <code>Engine.setSky</code>, and <code>Engine.setCamera</code>, and mutate <code>Entity</code> userdata directly with native 3-float vectors. <a href="docs/0.2.0/embedding/index.html">Embedding docs</a> · <a href="https://github.com/tork-lang/tork/tree/main/examples/embed-game-engine">Source</a></p>
+    </div>
+  </div>
+
+  <div class="demo-notes" id="notes-swarm">
+    <div class="card">
+      <h3>Cooperative <code>Task</code> coroutines</h3>
+      <p>Both weapon firing cadence and escalating enemy wave directors run as stackful Tork <code>Task</code> coroutines stepped each frame by <code>tk_taskstep</code> in C99 WebAssembly.</p>
+    </div>
+    <div class="card">
+      <h3>Hot-reload mid-run</h3>
+      <p>Edit <code>shots</code>, <code>pierce</code>, <code>fireDelay</code>, orbitals, or <code>onLevelUp</code> and press <code>⌘↵</code>: your live score, HP, level, and enemies stay intact while the new Tork VM swaps in atomically.</p>
+    </div>
+    <div class="card">
+      <h3>Flat <code>HEAPF32</code> rendering</h3>
+      <p>The C99 host packs enemies, saw-gears, orbitals, XP shards, and particles into one flat float buffer read directly by Canvas 2D—zero JSON serialization at 60 FPS.</p>
     </div>
   </div>
 </div>
@@ -136,6 +206,61 @@
 <script src="js/highlight.js"></script>
 <script src="js/site.js?v=18"></script>
 <script src="demo/engine.js?v=3"></script>
-<script src="js/demo.js?v=4"></script>
+<script src="demo/swarm.js?v=1"></script>
+<script src="js/demo.js?v=5"></script>
+<script src="js/swarm.js?v=1"></script>
+<script>
+(function () {
+    "use strict";
+    var btns = document.querySelectorAll("[data-demo-mode]");
+    var shell3d = document.getElementById("demo-shell");
+    var shellSwarm = document.getElementById("swarm-shell");
+    var tools3d = document.getElementById("tools-3d");
+    var toolsSwarm = document.getElementById("tools-swarm");
+    var notes3d = document.getElementById("notes-3d");
+    var notesSwarm = document.getElementById("notes-swarm");
+    var badge = document.getElementById("demo-tech-badge");
+
+    function selectMode(mode, updateHash) {
+        var isSwarm = mode === "swarm";
+        btns.forEach(function (b) {
+            var on = b.getAttribute("data-demo-mode") === (isSwarm ? "swarm" : "3d");
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", String(on));
+        });
+        if (shell3d) shell3d.hidden = isSwarm;
+        if (shellSwarm) shellSwarm.hidden = !isSwarm;
+        if (tools3d) tools3d.hidden = isSwarm;
+        if (toolsSwarm) toolsSwarm.hidden = !isSwarm;
+        if (notes3d) notes3d.hidden = isSwarm;
+        if (notesSwarm) notesSwarm.hidden = !isSwarm;
+        if (badge) {
+            badge.textContent = isSwarm
+                ? "Pure C99 + Task Coroutines · Wasm"
+                : "Pure C99 · Wasm · 0 WebGL";
+        }
+        if (window.Tork3DDemo) {
+            if (isSwarm) window.Tork3DDemo.deactivate();
+            else window.Tork3DDemo.activate();
+        }
+        if (window.TorkSwarmDemo) {
+            if (isSwarm) window.TorkSwarmDemo.activate();
+            else window.TorkSwarmDemo.deactivate();
+        }
+        if (updateHash && history.replaceState) {
+            history.replaceState(null, "", isSwarm ? "#swarm" : "#3d");
+        }
+    }
+
+    btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+            selectMode(b.getAttribute("data-demo-mode"), true);
+        });
+    });
+
+    var initMode = location.hash === "#3d" ? "3d" : "swarm";
+    selectMode(initMode, false);
+})();
+</script>
 </body>
 </html>

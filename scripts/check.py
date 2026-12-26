@@ -22,7 +22,7 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 STALE_RE = re.compile(r"erickjung|0\.1\.0|0\.1\.1|editors/vscode")
-SKIP_STALE_FILES = {"playground/tork.js", "demo/engine.js", "scripts/check.py"}
+SKIP_STALE_FILES = {"playground/tork.js", "demo/engine.js", "demo/swarm.js", "scripts/check.py"}
 LINK_RE = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
 # Samples that intentionally demonstrate a lint warning (e.g., shadowing).
 CHECK_EXCEPTIONS = {"0.2.0-language-variables": "W1004"}
@@ -169,7 +169,24 @@ const createEngine = require("./demo/engine.js");
     console.error("Demo engine missing cwrap");
     process.exit(1);
   }
-  console.log("wasm ok: Playground (" + out[0] + ") + 3D Engine Demo loaded");
+  const createSwarm = require("./demo/swarm.js");
+  const S = await createSwarm({ print: () => {}, printErr: (s) => console.error(s) });
+  const sInit = S.cwrap("swarm_init", "number", []);
+  const sReload = S.cwrap("swarm_reload", "number", ["string", "number"]);
+  const sStep = S.cwrap("swarm_step", "number", ["number"]);
+  const sBuf = S.cwrap("swarm_buffer", "number", []);
+  sInit();
+  const ok = sReload('import Arena\nArena.spawnEnemy(kind: "drone", x: 120, y: 0)\nArena.spawnBolt(x: 0, y: 0, vx: 300, vy: 0)\n', 0);
+  if (!ok || !sStep(0.016)) {
+    console.error("Gear Swarm smoke test failed");
+    process.exit(1);
+  }
+  const ptr = sBuf() >> 2;
+  if (S.HEAPF32[ptr + 20] < 1 || S.HEAPF32[ptr + 21] < 1) {
+    console.error("Gear Swarm entities missing");
+    process.exit(1);
+  }
+  console.log("wasm ok: Playground (" + out[0] + ") + 3D Engine + Gear Swarm loaded");
 })();
 """
     r = subprocess.run([node, "-e", script, version], cwd=ROOT, capture_output=True, text=True)
