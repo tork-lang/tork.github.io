@@ -222,9 +222,79 @@
         return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
+    var currentKey = "classes";
+    var wasmWorker = null;
+    var wasmReady = false;
+    var pendingRun = null;
+    var runLines = [];
+    var runTimer = null;
+
+    function runInline() {
+        var c = CASES[currentKey];
+        var btn = document.getElementById("lang-run-inline");
+        var outEl = document.getElementById("lang-summary-out");
+        if (!c || !btn || !outEl) return;
+
+        function setBusy(on) {
+            btn.disabled = on;
+            btn.textContent = on ? "Running…" : "▶ Run";
+        }
+        function dispatch(code) {
+            runLines = [];
+            setBusy(true);
+            runTimer = window.setTimeout(function () {
+                if (wasmWorker) { wasmWorker.terminate(); wasmWorker = null; wasmReady = false; }
+                setBusy(false);
+                outEl.textContent = "timed out";
+            }, 3000);
+            wasmWorker.postMessage({ src: code });
+        }
+
+        if (!wasmWorker) {
+            setBusy(true);
+            pendingRun = c.code;
+            try {
+                wasmWorker = new Worker("../playground/worker.js?v=13");
+            } catch (e) {
+                setBusy(false);
+                outEl.textContent = c.output + " (serve over HTTP for Wasm)";
+                return;
+            }
+            wasmWorker.onmessage = function (ev) {
+                var m = ev.data;
+                if (m.type === "ready") {
+                    wasmReady = true;
+                    if (pendingRun !== null) {
+                        var s = pendingRun;
+                        pendingRun = null;
+                        dispatch(s);
+                    }
+                } else if (m.type === "out") {
+                    m.lines.forEach(function (pair) { runLines.push(pair); });
+                } else if (m.type === "done") {
+                    window.clearTimeout(runTimer);
+                    setBusy(false);
+                    var outs = runLines.filter(function (p) { return p[0] === "out"; }).map(function (p) { return p[1]; });
+                    outEl.textContent = (outs.join(" ") || "(no output)") + " (" + m.ms.toFixed(1) + " ms · wasm)";
+                }
+            };
+            wasmWorker.onerror = function () {
+                window.clearTimeout(runTimer);
+                setBusy(false);
+                wasmWorker = null;
+                wasmReady = false;
+            };
+        } else if (wasmReady) {
+            dispatch(c.code);
+        } else {
+            pendingRun = c.code;
+        }
+    }
+
     function select(key) {
         var c = CASES[key];
         if (!c) return;
+        currentKey = key;
         document.querySelectorAll("[data-lang-tab]").forEach(function (btn) {
             var on = btn.getAttribute("data-lang-tab") === key;
             btn.classList.toggle("active", on);
@@ -247,6 +317,9 @@
             select(btn.getAttribute("data-lang-tab"));
         });
     });
+
+    var runBtn = document.getElementById("lang-run-inline");
+    if (runBtn) runBtn.addEventListener("click", runInline);
 
     select("classes");
 })();

@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
-<link rel="stylesheet" href="css/site.css?v=28">
+<link rel="stylesheet" href="css/site.css?v=29">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -38,243 +38,631 @@
 </head>
 <body data-root="">
 <main>
-<section class="hero">
+
+<!-- 1. HERO -->
+<section class="hero hero-v2">
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="eyebrow">A modern programming language</p>
+      <p class="eyebrow">Pure C99 · Zero dependencies</p>
       <h1>Small to embed.<br>Fast to run.</h1>
-      <p class="lead">A small, fast, sandboxed language with a Lua-inspired core and Swift-like syntax—built for games, tools and embedded scripting, with hardened bytecode and tooling for people and coding agents.</p>
+      <p class="lead">An embeddable dynamic scripting language with <a class="hero-badge-link" href="#zero-cost">Swift-like syntax</a>, <a class="hero-badge-link" href="#safety">checked effects &amp; contracts</a>, <a class="hero-badge-link" href="#hardening">hardened bytecode</a>, and a <a class="hero-badge-link" href="#embed">two-file C99 core</a> built for games, tools, and coding agents.</p>
       <div class="hero-cta">
         <a class="btn btn-primary arrow" href="docs/0.2.0/index.html">Get Started</a>
+        <a class="btn btn-ghost" href="playground.html">Try Playground</a>
       </div>
-      <div class="pillars">
-        <div class="pillar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg><span>Swift-like<br>syntax</span></div>
-        <div class="pillar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15l2 2 4-5"/></svg><span>Agent-friendly<br>tooling</span></div>
-        <div class="pillar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7ZM12 17v5"/></svg><span>Easy to<br>embed</span></div>
-        <div class="pillar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/></svg><span>Hardened &amp;<br>sandboxed</span></div>
+      <div class="hero-setup" id="hero-setup">
+        <div class="hero-setup-bar">
+          <div class="hero-setup-tabs" role="tablist" aria-label="Quick setup">
+            <button type="button" class="hero-setup-tab active" role="tab" aria-selected="true" data-setup-tab="terminal">Terminal</button>
+            <button type="button" class="hero-setup-tab" role="tab" aria-selected="false" data-setup-tab="agent">Agent</button>
+          </div>
+          <button type="button" class="hero-setup-copy" id="hero-setup-copy">Copy</button>
+        </div>
+        <pre class="hero-setup-body" id="hero-setup-body"><span class="hero-setup-prompt">$ </span>curl -fsSL https://raw.githubusercontent.com/tork-lang/tork/main/scripts/install.sh | sh
+<span class="hero-setup-prompt">$ </span>tork new hello &amp;&amp; cd hello &amp;&amp; tork run</pre>
       </div>
     </div>
     <div class="hero-art"><img src="img/hero.webp" alt="A mole in a miner's helmet codes on a laptop at the mouth of a cave, next to books labelled code, games, tools and ideas." width="896" height="450" fetchpriority="high"></div>
   </div>
+  <div class="wrap">
+    <div class="hero-metrics" aria-label="Key numbers">
+      <a class="hero-metric" href="#embed"><strong>251 KiB</strong><span>pure C99 runtime · 0 external deps</span></a>
+      <a class="hero-metric" href="#benchmarks"><strong>2.6×</strong><span>faster than Lua 5.5 on closures &amp; calls</span></a>
+      <a class="hero-metric" href="#benchmarks"><strong>−56%</strong><span>less allocated than Luau (32 workloads)</span></a>
+      <a class="hero-metric" href="#zero-cost"><strong>0%</strong><span>runtime cost for syntax &amp; contracts</span></a>
+    </div>
+  </div>
 </section>
 
-<section class="band">
-  <div class="wrap write">
-    <div class="write-in">
-      <div class="code-win">
-        <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="name">ideas.tork</span><a class="run" href="playground.html#code=ZnVuYyBidWlsZChpZGVhOiBTdHJpbmcpIC0-IFN0cmluZyB7CiAgICByZXR1cm4gIkxldCdzIGJ1aWxkIFwoaWRlYSkhIgp9Cgpmb3IgbmFtZSBpbiBbImEgZ2FtZSIsICJhIHRvb2wiLCAiYSB3b3JsZCJdIHsKICAgIHByaW50KGJ1aWxkKGlkZWE6IG5hbWUpKQp9Cg" aria-label="Run in the Playground"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8L7 4Z" fill="currentColor" stroke="none"/></svg> Run</a></div>
-        <pre><code class="language-tork">func build(idea: String) -&gt; String {
-    return "Let's build \(idea)!"
+<!-- 2. BENCHMARKS -->
+<section class="bench-v2" id="benchmarks">
+  <div class="wrap">
+    <div class="bench-v2-head">
+      <div>
+        <p class="eyebrow">Measured · Apple M1 Max</p>
+        <h2>Next to Lua and Luau.</h2>
+      </div>
+      <div class="home-sec-right">
+        <div class="bench-hero-call">
+          <span class="bench-hero-mult" id="bench-hero-mult">2.6×</span>
+          <span class="bench-hero-text" id="bench-hero-text">faster than Lua 5.5 on closures &amp; calls</span>
+        </div>
+        <a class="link-arrow" href="https://github.com/tork-lang/tork-benchmarks/blob/main/results.md">Explore all 32 workloads &amp; methodology</a>
+      </div>
+    </div>
+
+    <div class="bench-tab-bar-wrap">
+      <div class="home-tabs" role="tablist" aria-label="Benchmark categories">
+        <button type="button" class="home-tab active" role="tab" aria-selected="true" data-bench-tab="core">Core</button>
+        <button type="button" class="home-tab" role="tab" aria-selected="false" data-bench-tab="workloads">Workloads</button>
+        <button type="button" class="home-tab" role="tab" aria-selected="false" data-bench-tab="memory">Memory</button>
+        <button type="button" class="home-tab" role="tab" aria-selected="false" data-bench-tab="footprint">Footprint</button>
+      </div>
+      <div class="bench-legend" aria-label="Runtimes">
+        <span class="bench-key"><i class="b-tork"></i>Tork 0.2.0</span>
+        <span class="bench-key"><i class="b-luau"></i>Luau 0.741</span>
+        <span class="bench-key"><i class="b-lua"></i>Lua 5.5.1</span>
+      </div>
+    </div>
+
+    <p class="lab-cue">Switch categories to compare runtime speed, GC allocations, and binary footprint (lower is better)</p>
+
+    <div class="bench-list-panel">
+      <div class="bench-list-rows" id="bench-list-rows">
+        <div class="bench-list-row">
+          <div class="bench-row-label"><strong>closures</strong><span>lexical capture &amp; upvalues</span></div>
+          <div class="bench-row-tracks">
+            <div class="bench-t-line is-tork"><span class="bench-t-lang">Tork</span><span class="bench-t-rail"><span class="bench-t-fill b-tork" style="width:37.8%"></span></span></div>
+            <div class="bench-t-line"><span class="bench-t-lang">Luau</span><span class="bench-t-rail"><span class="bench-t-fill b-luau" style="width:41.6%"></span></span></div>
+            <div class="bench-t-line"><span class="bench-t-lang">Lua</span><span class="bench-t-rail"><span class="bench-t-fill b-lua" style="width:100%"></span></span></div>
+          </div>
+          <div class="bench-row-mult">2.64×<small>vs Lua</small></div>
+          <div class="bench-row-nums"><strong>121 ms</strong><br>133 · 320 ms</div>
+        </div>
+        <div class="bench-list-row">
+          <div class="bench-row-label"><strong>calls</strong><span>register frame dispatch</span></div>
+          <div class="bench-row-tracks">
+            <div class="bench-t-line is-tork"><span class="bench-t-lang">Tork</span><span class="bench-t-rail"><span class="bench-t-fill b-tork" style="width:38.5%"></span></span></div>
+            <div class="bench-t-line"><span class="bench-t-lang">Luau</span><span class="bench-t-rail"><span class="bench-t-fill b-luau" style="width:39.4%"></span></span></div>
+            <div class="bench-t-line"><span class="bench-t-lang">Lua</span><span class="bench-t-rail"><span class="bench-t-fill b-lua" style="width:100%"></span></span></div>
+          </div>
+          <div class="bench-row-mult">2.60×<small>vs Lua</small></div>
+          <div class="bench-row-nums"><strong>136 ms</strong><br>139 · 353 ms</div>
+        </div>
+        <div class="bench-list-row">
+          <div class="bench-row-label"><strong>array</strong><span>indexed table loops</span></div>
+          <div class="bench-row-tracks">
+            <div class="bench-t-line is-tork"><span class="bench-t-lang">Tork</span><span class="bench-t-rail"><span class="bench-t-fill b-tork" style="width:47.4%"></span></span></div>
+            <div class="bench-t-line"><span class="bench-t-lang">Luau</span><span class="bench-t-rail"><span class="bench-t-fill b-luau" style="width:79.8%"></span></span></div>
+            <div class="bench-t-line"><span class="bench-t-lang">Lua</span><span class="bench-t-rail"><span class="bench-t-fill b-lua" style="width:100%"></span></span></div>
+          </div>
+          <div class="bench-row-mult">2.11×<small>vs Lua</small></div>
+          <div class="bench-row-nums"><strong>274 ms</strong><br>461 · 578 ms</div>
+        </div>
+        <div class="bench-list-row">
+          <div class="bench-row-label"><strong>coroutines</strong><span>stackful yield &amp; resume</span></div>
+          <div class="bench-row-tracks">
+            <div class="bench-t-line is-tork"><span class="bench-t-lang">Tork</span><span class="bench-t-rail"><span class="bench-t-fill b-tork" style="width:48.9%"></span></span></div>
+            <div class="bench-t-line"><span class="bench-t-lang">Luau</span><span class="bench-t-rail"><span class="bench-t-fill b-luau" style="width:59.3%"></span></span></div>
+            <div class="bench-t-line"><span class="bench-t-lang">Lua</span><span class="bench-t-rail"><span class="bench-t-fill b-lua" style="width:100%"></span></span></div>
+          </div>
+          <div class="bench-row-mult">2.04×<small>vs Lua</small></div>
+          <div class="bench-row-nums"><strong>185 ms</strong><br>224 · 378 ms</div>
+        </div>
+      </div>
+      <p class="bench-note" id="bench-note">Median of 15 samples per configuration on Apple M1 Max (macOS arm64), 20 Dec 2026. Tork 0.2.0, Luau 0.741, and Lua 5.5.1, interpreted, each at its fastest measured compiler level.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. ZERO-COST SYNTAX + LIVE WASM RUNNER -->
+<section class="home-sec" id="zero-cost">
+  <div class="wrap">
+    <div class="home-sec-head">
+      <div>
+        <p class="eyebrow">Zero-Cost Syntax · Live WebAssembly</p>
+        <h2>Swift’s spelling.<br>Plain VM primitives.</h2>
+      </div>
+      <p class="home-sec-desc">Classes, enums, optionals, closures, and <code>async</code>/<code>await</code> lower directly to tables, metatables, upvalues, and register calls. Edit any example and run it in real <code>libtork</code> WebAssembly alongside verbatim <code>tork disasm</code> output.</p>
+    </div>
+
+    <div class="home-tabs" role="tablist" aria-label="Language construct">
+      <button type="button" class="home-tab active" role="tab" aria-selected="true" data-zc-tab="classes">Classes</button>
+      <button type="button" class="home-tab" role="tab" aria-selected="false" data-zc-tab="enums">Enums</button>
+      <button type="button" class="home-tab" role="tab" aria-selected="false" data-zc-tab="optionals">Optionals</button>
+      <button type="button" class="home-tab" role="tab" aria-selected="false" data-zc-tab="async">Async / Await</button>
+    </div>
+
+    <p class="lab-cue">Edit the Tork snippet on the left and press Run (or ⌘↵) to execute live in WebAssembly</p>
+
+    <div class="zc-split">
+      <div class="code-win zc-win">
+        <div class="code-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name" id="zc-file">player.tork</span>
+          <button type="button" class="zc-run-btn" id="zc-run" aria-label="Run Tork code in WebAssembly">
+            <svg class="zc-gear" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8L7 4Z"/></svg>
+            <span id="zc-run-label">Run</span>
+          </button>
+          <a class="zc-pg-link" id="zc-pg-link" href="playground.html">Playground ↗</a>
+        </div>
+        <div class="zc-editor-box">
+          <pre aria-hidden="true"><code id="zc-hl" class="language-tork">class Player {
+    var hp: Double
+
+    func takeDamage(_ dmg: Double) -&gt; Double {
+        self.hp -= dmg
+        return self.hp
+    }
 }
 
-for name in ["a game", "a tool", "a world"] {
-    print(build(idea: name))
+let p = Player(hp: 100)
+print(p.takeDamage(25))</code></pre>
+          <textarea id="zc-src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Editable Tork code">class Player {
+    var hp: Double
+
+    func takeDamage(_ dmg: Double) -&gt; Double {
+        self.hp -= dmg
+        return self.hp
+    }
+}
+
+let p = Player(hp: 100)
+print(p.takeDamage(25))</textarea>
+        </div>
+        <div class="zc-out-box">
+          <div class="zc-out-head">
+            <span>Output</span>
+            <span class="zc-out-ms" id="zc-ms">ready · libtork wasm</span>
+          </div>
+          <pre class="zc-out-text" id="zc-out">75</pre>
+        </div>
+      </div>
+
+      <div class="code-win zc-win">
+        <div class="code-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name" id="zc-bc-title">tork disasm player.tork</span>
+          <span class="sec-bar-tag">Real VM bytecode</span>
+        </div>
+        <pre class="zc-disasm-pre" id="zc-bc-code">function &lt;anonymous&gt; (line 1, 0 params, vararg, 6 regs, 0 upvalues)
+     0 [1] TNEW 0 2 0
+     2     TSETF 0 0 "__index"
+     4 [4] CLOSURE 2 0
+     5     TSETF 2 0 "takeDamage"
+     7 [10] TOBJ 1 0 ["hp": nil]
+     9     KNUM 2 100
+    10     TSETF 2 1 "hp"
+    12 [11] GGET 2 "print"
+    14     SELF 3 1 "takeDamage"
+    16     KNUM 5 25
+    17     CALL 3 3 0
+    18     CALL 2 0 1
+    19     RET 0 1
+  function takeDamage (line 4, 2 params, 3 regs, 0 upvalues)
+       0 [5] TGETF 2 0 "hp"
+       2     SUB 2 2 1
+       3     TSETF 2 0 "hp"
+       5 [6] TGETF 2 0 "hp"
+       7     RET 2 2</pre>
+        <div class="feat-explain-bar" id="zc-bc-note"><strong>Zero class-runtime overhead:</strong> <code>TOBJ</code> clones a pre-shaped template table (<code>["hp": nil]</code>), and <code>TGETF</code>/<code>TSETF</code>/<code>SELF</code> cache the slot index inline on first access.</div>
+      </div>
+    </div>
+
+    <div class="home-sec-foot">
+      <span class="muted">Type annotations check statically in <code>tork check</code> and erase to 0 bytes in release bytecode.</span>
+      <a class="link-arrow" href="features/index.html">Inspect all 5 constructs &amp; engineering rules</a>
+    </div>
+  </div>
+</section>
+
+<!-- 4. STATIC SAFETY, EFFECTS & CODING AGENTS -->
+<section class="home-sec band" id="safety">
+  <div class="wrap">
+    <div class="home-sec-head">
+      <div>
+        <p class="eyebrow">Static Safety · Built for Coding Agents</p>
+        <h2>Prove contracts.<br>Verify edits before disk.</h2>
+      </div>
+      <p class="home-sec-desc">Check <code>@pure</code>, <code>@nothrow</code>, <code>@bounded</code>, host <code>@effect</code>/<code>@forbid</code> boundaries, and <code>@requires</code>/<code>@ensures</code> contracts statically—or verify candidate unified diffs in memory via JSON and <code>--stdio</code>.</p>
+    </div>
+
+    <div class="home-tabs" role="tablist" aria-label="Static safety demos">
+      <button type="button" class="home-tab active" role="tab" aria-selected="true" data-sf-tab="requires">@requires Contract</button>
+      <button type="button" class="home-tab" role="tab" aria-selected="false" data-sf-tab="forbid">@forbid Call Graph</button>
+      <button type="button" class="home-tab" role="tab" aria-selected="false" data-sf-tab="verify">--verify Agent Loop</button>
+    </div>
+
+    <p class="lab-cue" id="sf-cue">Drag dt to 0 or below to watch tork check reject the call site with E1180</p>
+
+    <div class="lab-surface lab-dotgrid sf-panel">
+      <!-- Panel A: @requires slider -->
+      <div id="sf-view-requires">
+        <div class="sf-slider-grid">
+          <div class="sf-slider-card">
+            <div class="sf-val-head">
+              <div class="sf-val-readout">dt = <span id="sf-dt-val">0.5</span><small>seconds</small></div>
+              <span class="stamp stamp-ok" id="sf-dt-stamp">PROVED · 0 errors</span>
+            </div>
+            <div class="sf-range-wrap">
+              <div class="sf-range-zones" aria-hidden="true">
+                <span class="sf-zone-bad"></span>
+                <span class="sf-zone-ok"></span>
+              </div>
+              <input class="sf-range" id="sf-dt-slider" type="range" min="-0.5" max="2.0" step="0.1" value="0.5" aria-label="Delta time dt value">
+              <div class="sf-ticks" aria-hidden="true">
+                <span>−0.5</span>
+                <span class="is-zero">0.0</span>
+                <span>0.5</span>
+                <span>1.0</span>
+                <span>1.5</span>
+                <span>2.0</span>
+              </div>
+            </div>
+            <div class="sf-diag-box is-ok" id="sf-dt-diag">✓ tork check: precondition dt &gt; 0 proved at call site · stepCooldown(1.2, dt: 0.5) → 0.7 · 0 bytes added to release bytecode</div>
+          </div>
+
+          <div class="code-win">
+            <div class="code-bar">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="name">cooldown.tork</span>
+              <span class="sec-bar-tag" id="sf-dt-code-tag">erased in release</span>
+            </div>
+            <pre><code id="sf-dt-code"></code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel B: @forbid Call Graph -->
+      <div id="sf-view-forbid" hidden>
+        <div class="sf-graph-grid">
+          <div class="sf-graph-box">
+            <div class="sf-graph-top">
+              <div class="sf-mode-pills" role="group" aria-label="Effect boundary scenario">
+                <button type="button" class="sf-mode-btn active is-bug" data-forbid-mode="bug">Buggy (calls AssetLoad)</button>
+                <button type="button" class="sf-mode-btn" data-forbid-mode="fix">Fixed (pure step)</button>
+              </div>
+              <span class="stamp stamp-err" id="sf-graph-stamp">E1179 · BLOCKED</span>
+            </div>
+
+            <svg class="sf-svg" id="sf-graph-svg" viewBox="0 0 560 210" role="img" aria-label="Call graph effect checking diagram">
+              <defs>
+                <marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0 1 L8 5 L0 9 Z" fill="#6e7f94"/>
+                </marker>
+                <marker id="arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0 1 L8 5 L0 9 Z" fill="#e85e24"/>
+                </marker>
+              </defs>
+              <!-- Edges -->
+              <path d="M168 95 C208 95 210 52 248 52" fill="none" stroke="#6e7f94" stroke-width="2" marker-end="url(#arr-ok)"/>
+              <path id="sf-edge-1" d="M168 115 C208 115 210 154 248 154" fill="none" stroke="#e85e24" stroke-width="2.5" class="sf-edge-pulse" marker-end="url(#arr-err)"/>
+              <path id="sf-edge-2" d="M388 154 L424 154" fill="none" stroke="#e85e24" stroke-width="2.5" class="sf-edge-pulse" marker-end="url(#arr-err)"/>
+
+              <!-- Node 1: stepFrame -->
+              <rect x="12" y="64" width="156" height="82" rx="10" fill="#fffaf6" stroke="#e85e24" stroke-width="1.8"/>
+              <text x="24" y="88" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#c94b16">@forbid(AssetLoad)</text>
+              <text x="24" y="109" font-family="Outfit, sans-serif" font-size="16" font-weight="700" fill="#1d1d21">stepFrame(dt)</text>
+              <text x="24" y="129" font-family="Inter, sans-serif" font-size="11.5" fill="#7a726c">60 fps render hook</text>
+
+              <!-- Node 2: moveHero -->
+              <rect x="252" y="18" width="144" height="68" rx="10" fill="#f7f5f0" stroke="#cfc5b7" stroke-width="1.5"/>
+              <text x="264" y="40" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5b6d82">@effect(WorldWrite)</text>
+              <text x="264" y="60" font-family="Outfit, sans-serif" font-size="15" font-weight="700" fill="#1d1d21">moveHero(dx)</text>
+              <text x="264" y="76" font-family="Inter, sans-serif" font-size="11" fill="#266424">✓ allowed</text>
+
+              <!-- Node 3: helperSpawnBoss -->
+              <g id="sf-node-mid">
+                <rect x="252" y="118" width="136" height="72" rx="10" fill="#fff1eb" stroke="#e85e24" stroke-width="1.6"/>
+                <text x="264" y="140" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#c94b16">inferred effect</text>
+                <text x="264" y="160" font-family="Outfit, sans-serif" font-size="14.5" font-weight="700" fill="#1d1d21">spawnBoss()</text>
+                <text x="264" y="178" font-family="Inter, sans-serif" font-size="11" fill="#a7280a">transitive call</text>
+              </g>
+
+              <!-- Node 4: loadTexture -->
+              <g id="sf-node-leaf">
+                <rect x="428" y="118" width="122" height="72" rx="10" fill="#fde4dc" stroke="#c94b16" stroke-width="1.8"/>
+                <text x="438" y="140" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#a7280a">@effect(AssetLoad)</text>
+                <text x="438" y="160" font-family="Outfit, sans-serif" font-size="14" font-weight="700" fill="#1d1d21">loadTexture</text>
+                <text x="438" y="178" font-family="Inter, sans-serif" font-size="11" fill="#7a726c">host types.tork</text>
+              </g>
+            </svg>
+
+            <div class="sf-diag-box is-err" id="sf-graph-diag">error[E1179]: Forbidden effect 'AssetLoad' reached here (stepFrame → spawnBoss → Engine.loadTexture)</div>
+          </div>
+
+          <div class="code-win">
+            <div class="code-bar">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="name">frame.tork</span>
+              <span class="sec-bar-tag">--effects=strict</span>
+            </div>
+            <pre><code id="sf-graph-code"></code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel C: --verify Agent Loop -->
+      <div id="sf-view-verify" hidden>
+        <div class="feat-flow">
+          <div class="code-win">
+            <div class="code-bar">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="name">1. score.tork</span>
+              <span class="feat-step-badge step-err">E1001</span>
+            </div>
+            <pre><code class="language-tork">public func readScore(
+    _ board: [String: Double],
+    player: String
+) -&gt; Double {
+    let raw = board[player]
+    return raw + 10
 }</code></pre>
-        <div class="code-out">Let's build a game!
-Let's build a tool!
-Let's build a world!</div>
+            <div class="feat-explain-bar"><strong>Catches nil lookup:</strong> dictionary reads yield <code>Double?</code>; <code>raw + 10</code> fails statically.</div>
+          </div>
+
+          <div class="code-win">
+            <div class="code-bar">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="name">2. --explain --json</span>
+              <span class="feat-step-badge step-json">JSON</span>
+            </div>
+            <pre style="color:#d6e4f2">{
+  "type": "explain.response",
+  "data": {
+    "inferred": "Double?",
+    "fixes": [{
+      "data": {
+        "title": "Use 0 when raw is nil",
+        "edits": [{ "text": "(raw ?? 0)" }]
+      }
+    }]
+  }
+}</pre>
+            <div class="feat-explain-bar"><strong>Machine-applicable proof:</strong> returns inferred type, origin fact, and exact UTF-16 fix range.</div>
+          </div>
+
+          <div class="code-win">
+            <div class="code-bar">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="name">3. --verify fix.patch</span>
+              <span class="feat-step-badge step-ok">0 errors</span>
+            </div>
+            <pre style="color:#b5e8b9"><span class="feat-diff-del">-    return raw + 10</span><span class="feat-diff-add">+    return (raw ?? 0) + 10</span>
+{
+  "type": "verify.response",
+  "data": {
+    "files": [{
+      "file": "score.tork",
+      "diagnostics": []
+    }]
+  }
+}</pre>
+            <div class="feat-explain-bar"><strong>0 disk writes:</strong> candidate diff checked in memory via <code>--verify</code> or retained <code>--stdio</code>.</div>
+          </div>
+        </div>
       </div>
+    </div>
+
+    <div class="home-sec-foot">
+      <span class="muted">Includes bundled <a href="https://github.com/tork-lang/tork/blob/main/skills/tork/SKILL.md"><code>SKILL.md</code></a> and <a href="llms.txt"><code>llms.txt</code></a> so coding agents write idiomatic Tork on the first try.</span>
+      <a class="link-arrow" href="features/agents.html">Explore full Coding Agents lab</a>
+    </div>
+  </div>
+</section>
+
+<!-- 5. BYTECODE HARDENING MINI-LAB -->
+<section class="home-sec" id="hardening">
+  <div class="wrap">
+    <div class="home-sec-head">
       <div>
-        <p class="eyebrow">Clean and expressive</p>
-        <h2>Write less.<br>Do more.</h2>
-        <p>Classes, enums, optionals, closures and <code>async</code>/<code>await</code>, spelled the way you know from Swift. They compile to plain tables, closures and calls, with no runtime cost for the syntax.</p>
-        <a class="link-arrow" href="docs/0.2.0/language/index.html">Learn more</a>
+        <p class="eyebrow">Ship Bytecode · Zero Runtime Penalty</p>
+        <h2>Harden every byte<br>you ship to players.</h2>
+      </div>
+      <p class="home-sec-desc">Compile scripts ahead of time without shipping the compiler. Layer <code>--strip</code>, whole-program <code>--mangle</code>, per-build VM opcode <code>--profile</code> permutation, and pure-C99 ChaCha20 <code>--encrypt</code>—driven by real <code>Game.tkb</code> bytes below.</p>
+    </div>
+
+    <div class="hd-top-bar">
+      <p class="lab-cue" style="margin:0">Toggle flags below to watch real Game.tkb shrink, scramble opcodes, and hit ChaCha20 ciphertext</p>
+      <div class="sec-presets" role="group" aria-label="Hardening presets">
+        <button type="button" class="sec-preset active" data-hd-preset="0000">Plain</button>
+        <button type="button" class="sec-preset" data-hd-preset="1100">Strip + Mangle</button>
+        <button type="button" class="sec-preset sec-preset-full" data-hd-preset="1111">Full Protection</button>
+      </div>
+    </div>
+
+    <div class="sec-toggles">
+      <label class="sec-toggle" data-hd-toggle="strip">
+        <input type="checkbox" id="hd-opt-strip">
+        <span class="sec-toggle-top"><code>--strip</code><span class="sec-switch" aria-hidden="true"></span></span>
+        <span class="sec-toggle-desc">Drops line tables, local names, and source paths; keeps off-device symbol map.</span>
+      </label>
+      <label class="sec-toggle" data-hd-toggle="mangle">
+        <input type="checkbox" id="hd-opt-mangle">
+        <span class="sec-toggle-top"><code>--mangle</code><span class="sec-switch" aria-hidden="true"></span></span>
+        <span class="sec-toggle-desc">Type-aware whole-program renaming of classes, fields, methods, and labels.</span>
+      </label>
+      <label class="sec-toggle" data-hd-toggle="profile">
+        <input type="checkbox" id="hd-opt-profile">
+        <span class="sec-toggle-top"><code>--profile</code><span class="sec-switch" aria-hidden="true"></span></span>
+        <span class="sec-toggle-desc">Permutes VM opcodes, magic bytes, and 32-bit instruction lanes per build seed.</span>
+      </label>
+      <label class="sec-toggle" data-hd-toggle="encrypt">
+        <input type="checkbox" id="hd-opt-encrypt">
+        <span class="sec-toggle-top"><code>--encrypt</code><span class="sec-switch" aria-hidden="true"></span></span>
+        <span class="sec-toggle-desc">Pure-C99 ChaCha20 container &amp; chunk encryption at rest (enables <code>--profile</code>).</span>
+      </label>
+    </div>
+
+    <div class="sec-cli">
+      <span class="sec-cli-prompt" aria-hidden="true">$</span>
+      <code id="hd-cli">tork build</code>
+      <button type="button" class="btn btn-soft btn-sm" id="hd-copy">Copy</button>
+    </div>
+
+    <div class="hd-metrics">
+      <div class="sec-metric">
+        <span class="metric-label">Bundle size (Game.tkb)</span>
+        <div class="metric-val-row"><strong id="hd-size">512 B</strong><span class="metric-badge badge-neutral" id="hd-size-delta">baseline</span></div>
+      </div>
+      <div class="sec-metric">
+        <span class="metric-label">Domain identifiers exposed</span>
+        <div class="metric-val-row"><strong id="hd-leaked">8</strong><span class="metric-badge badge-warn" id="hd-leaked-badge">plaintext</span></div>
+      </div>
+      <div class="sec-metric">
+        <span class="metric-label">Shannon entropy</span>
+        <div class="metric-val-row"><strong id="hd-entropy">4.49 b/B</strong><div class="ent-track" aria-hidden="true"><span class="ent-fill ent-low" id="hd-entropy-bar" style="width:56%"></span></div></div>
+      </div>
+    </div>
+
+    <div class="sec-breakdown">
+      <div class="sec-breakdown-head">
+        <strong>Byte composition of <code>Game.tkb</code></strong>
+        <span class="muted" id="hd-word-note">First instruction word: <code>0x00000615</code> (Layout 0)</span>
+      </div>
+      <div class="stack-bar" id="hd-stack-bar" aria-label="Bytecode region breakdown"></div>
+      <div class="stack-legend" id="hd-stack-legend"></div>
+    </div>
+
+    <div class="hd-split">
+      <div class="sec-card">
+        <div class="sec-strings-head">
+          <h3>Strings visible in <code>Game.tkb</code></h3>
+          <span class="muted" id="hd-str-sub">8 domain strings</span>
+        </div>
+        <div class="sec-strings-list" id="hd-strings"></div>
+      </div>
+
+      <div class="code-win sec-panel-win">
+        <div class="code-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name" id="hd-disasm-title">Stock disassembler view</span>
+          <span class="sec-bar-tag" id="hd-vm-tag">Standard (L0)</span>
+        </div>
+        <pre class="sec-disasm-pre" id="hd-disasm" style="max-height:220px"></pre>
+      </div>
+    </div>
+
+    <div class="home-sec-foot">
+      <span class="muted">Zero VM speed penalty for per-build profiles; decode stripped crashes off-device with <code>tork symbolicate</code>.</span>
+      <a class="link-arrow" href="features/security.html#lab">Open full Security Lab &amp; annotated hex dump</a>
+    </div>
+  </div>
+</section>
+
+<!-- 6. EMBED IN TWO FILES + LIVE 3D C99+WASM ENGINE -->
+<section class="home-sec band" id="embed">
+  <div class="wrap">
+    <div class="home-sec-head">
+      <div>
+        <p class="eyebrow">Embeddable C99 · Live 3D WebAssembly</p>
+        <h2>Drop in two files.<br>Own the sandbox.</h2>
+      </div>
+      <p class="home-sec-desc">Embed <code>libtork</code> as a CMake library or a two-file pure-C99 amalgamation (<code>tork.c</code> + <code>tork.h</code>). On the left: a live Z-buffered 3D software renderer written in C99 and driven by hot-reloading Tork scripts—zero WebGL.</p>
+    </div>
+
+    <p class="lab-cue">Drag the 3D scene to orbit, spawn meshes live, or trim libtork’s C99 footprint on the right</p>
+
+    <div class="em-split">
+      <div class="em-3d-card" id="em-3d-card">
+        <div class="em-3d-bar">
+          <div class="em-3d-pills">
+            <button type="button" class="em-3d-btn active" data-em-scene="ring" disabled>Orbiting Ring</button>
+            <button type="button" class="em-3d-btn" data-em-scene="solar" disabled>Solar System</button>
+            <button type="button" class="em-3d-btn" id="em-add-cube" disabled>+Cube</button>
+          </div>
+          <span class="em-3d-metrics" id="em-3d-metrics">Scroll to boot Wasm…</span>
+        </div>
+        <div class="em-canvas-wrap" id="em-canvas-wrap">
+          <canvas id="em-viewport" width="600" height="340" aria-label="Interactive 3D C99+Tork WebAssembly preview"></canvas>
+          <div class="demo-loading" id="em-loading">Booting pure-C99 3D engine (Wasm)…</div>
+          <div class="demo-hint">Drag: Orbit · Scroll: Zoom</div>
+        </div>
+        <div class="em-3d-foot">
+          <span>Pure C99 software rasterizer + <code>libtork</code> + <code>Math</code> in Wasm</span>
+          <a href="demo.html">Open full 3D editor &amp; hot-reload →</a>
+        </div>
+      </div>
+
+      <div class="em-fp-card">
+        <div>
+          <span class="metric-label">Compile-time footprint presets (Linux x64 -O2 .text)</span>
+          <div class="em-fp-presets" role="group" aria-label="Embedding footprint presets">
+            <button type="button" class="sec-preset" data-em-fp="full">Full · 538 KB</button>
+            <button type="button" class="sec-preset active" data-em-fp="game">Game Runtime · 302 KB</button>
+            <button type="button" class="sec-preset sec-preset-full" data-em-fp="minimal">Minimal VM · 183 KB</button>
+          </div>
+        </div>
+
+        <div class="feat-meter">
+          <div class="feat-meter-head">
+            <div>
+              <span class="metric-label">Estimated machine code (.text)</span>
+              <strong class="feat-meter-val" id="em-fp-size">302.1 KB</strong>
+            </div>
+            <span class="metric-badge badge-good" id="em-fp-delta">−235.9 KB (−44%)</span>
+          </div>
+          <div class="feat-meter-track" aria-hidden="true">
+            <div class="feat-meter-fill" id="em-fp-bar" style="width:56%"></div>
+          </div>
+          <span class="muted" style="font-size:12.5px" id="em-fp-note">Compiler, os, and debug stripped; loads precompiled hardened .tkb bundles.</span>
+        </div>
+
+        <div class="sec-cli">
+          <span class="sec-cli-prompt" aria-hidden="true">$</span>
+          <code id="em-fp-cmd">cc -std=c99 -O2 -DTORK_NO_COMPILER -DTORK_NO_LIB_OS -DTORK_NO_LIB_DEBUG -Ibuild/dist host.c build/dist/tork.c -lm -o game</code>
+          <button type="button" class="btn btn-soft btn-sm" id="em-fp-copy">Copy</button>
+        </div>
+
+        <div class="code-win em-fp-snippet">
+          <div class="code-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="name">host.c</span>
+            <span class="sec-bar-tag">Pure C99</span>
+          </div>
+          <pre><code id="em-fp-code">tk_Config cfg = { .heap_limit = 8 * 1024 * 1024 };
+tk_State *L = tk_newstate(NULL, NULL, &amp;cfg);
+tk_openlibs(L);
+tk_sandbox(L);
+tkL_loadbundle(L, game_tkb, game_tkb_len);
+tk_pcall(L, 0, 0, TK_NOHANDLER);</code></pre>
+        </div>
+
+        <div class="home-sec-foot" style="margin-top:auto;padding-top:4px">
+          <span class="muted">Tested across 21 amalgamation configs in CI.</span>
+          <a class="link-arrow" href="features/embedding.html">Full configurator</a>
+        </div>
       </div>
     </div>
   </div>
-  <div class="wrap uses-wrap">
-    <div class="uses-head"><p class="eyebrow">Made for making</p><h2>What will you build?</h2></div>
+</section>
+
+<!-- 7. MADE FOR MAKING (MINER MOLE SHOWCASE) -->
+<section class="home-sec" id="ecosystem">
+  <div class="wrap">
+    <div class="uses-head-row">
+      <div>
+        <p class="eyebrow">Made for making</p>
+        <h2>What will you build?</h2>
+        <p class="muted">Lua and Luau’s small dynamic core meets Swift’s ergonomics—complete with a language server (<code>tork lsp</code>), DAP debugger, official VS Code extension, and 8 optional batteries.</p>
+      </div>
+      <img src="img/explorer.webp" alt="A mole explorer with a compass and backpack." loading="lazy" width="230">
+    </div>
     <div class="uses">
-      <div class="use"><div class="use-art"><img src="img/digging.webp" alt="" loading="lazy"></div><h3>Games</h3><p>Bring scripting to your engine and connect Tork to your game objects. <a href="demo.html">Try the live 3D demo →</a></p></div>
-      <div class="use"><div class="use-art"><img src="img/building.webp" alt="" loading="lazy"></div><h3>Tools</h3><p>Build command-line tools and run them with <code>tork run</code>.</p></div>
-      <div class="use"><div class="use-art"><img src="img/coding.webp" alt="" loading="lazy"></div><h3>Apps</h3><p>Embed Tork in your app and give scripts a sandbox you control.</p></div>
-      <div class="use"><div class="use-art"><img src="img/exploring.webp" alt="" loading="lazy"></div><h3>Ideas</h3><p>Explore an idea, test it, and build on it with the Tork toolchain.</p></div>
+      <div class="use"><div class="use-art"><img src="img/digging.webp" alt="" loading="lazy"></div><h3>Games</h3><p>Script entities, frame-stepped tasks, and hot-reloaded scenes inside your engine. <a href="demo.html">Try the 3D demo →</a></p></div>
+      <div class="use"><div class="use-art"><img src="img/building.webp" alt="" loading="lazy"></div><h3>Tools</h3><p>Write fast standalone scripts and packages, and run them with <code>tork run</code>.</p></div>
+      <div class="use"><div class="use-art"><img src="img/coding.webp" alt="" loading="lazy"></div><h3>Apps</h3><p>Embed <code>tork.c</code> + <code>tork.h</code> with frozen sandboxes, heap caps, and interrupts.</p></div>
+      <div class="use"><div class="use-art"><img src="img/exploring.webp" alt="" loading="lazy"></div><h3>Ideas</h3><p>Prototype in the REPL, check with <code>tork check</code>, test with <code>tork test</code>.</p></div>
+    </div>
+    <div class="eco-pills">
+      <a class="eco-pill" href="features/vscode.html">VS Code Extension <span>LSP · DAP · Test Explorer</span></a>
+      <a class="eco-pill" href="features/plugins.html">8 Optional Batteries <span>Math · Concurrency · IO · Foundation</span></a>
+      <a class="eco-pill" href="docs/0.2.0/toolchain/index.html">All-in-One CLI <span>run · check · fmt · lint · build · debug</span></a>
     </div>
   </div>
 </section>
 
-<section class="why" id="why">
-  <div class="wrap">
-    <div class="why-head">
-      <div>
-        <p class="eyebrow">Why Tork</p>
-        <h2>A small dynamic core,<br>with Swift's spelling.</h2>
-        <p class="muted">Its semantics follow <a href="https://www.lua.org">Lua</a> and <a href="https://luau.org">Luau</a>; its spelling follows Swift. Its runtime, bytecode, instruction set and file format are its own, written from zero in pure C99.</p>
-      </div>
-      <img src="img/explorer.webp" alt="" loading="lazy" width="300">
-    </div>
-    <div class="why-grid">
-      <div class="why-card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg><h3>Zero-cost syntax</h3><p>Write expressive Swift-style code that compiles to simple primitives, with no extra runtime cost for the syntax.</p><a class="link-arrow" href="features/index.html">Explore the language</a></div>
-      <div class="why-card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7ZM12 17v5"/></svg><h3>Embeddable &amp; sandboxed</h3><p>Embed the Tork core as a C library or a two-file amalgamation. Lock down scripts with frozen environments, memory limits, interrupts, and checked <code>@effect</code> / <code>@forbid</code> capabilities.</p><a class="link-arrow" href="features/embedding.html">Explore embedding</a></div>
-      <div class="why-card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 10 3 2.5L8 15M13 15h3"/></svg><h3>IDE, LSP &amp; debugger</h3><p>Built-in <code>tork lsp</code> language server, <code>tork debug --dap</code> debugger, inline REPL evaluation, and Test Explorer—wired into the official VS Code extension.</p><a class="link-arrow" href="features/vscode.html">Explore VS Code extension</a></div>
-      <div class="why-card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><h3>Ship bytecode</h3><p>Compile scripts ahead of time without shipping the compiler. Harden release bundles with stripping, symbol mangling, per-build VM opcode profiles, ChaCha20 encryption at rest, and off-device symbolication.</p><a class="link-arrow" href="features/security.html#lab">Interactive security lab</a></div>
-      <div class="why-card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4.5 4.5 0 0 0 5.8 5.8L13 19.6a2.4 2.4 0 0 1-3.4-3.4l7.3-7.3"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/></svg><h3>Agent-friendly tooling</h3><p>Get structured diagnostics, verify <code>@pure</code>, <code>@nothrow</code>, <code>@bounded</code> and <code>@requires</code> guarantees, and check edits in memory via JSON or a retained JSONL session.</p><a class="link-arrow" href="features/agents.html">Built for coding agents</a></div>
-      <div class="why-card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7ZM2 3h20v4H2zM10 11h4"/></svg><h3>Batteries &amp; tooling</h3><p>VS Code extension, AI agent skill, and 8 optional batteries for Foundation, Math, async IO, Concurrency, System, Testing, Logging and Inspect.</p><a class="link-arrow" href="features/plugins.html">Explore plugins &amp; tooling</a></div>
-    </div>
-  </div>
-</section>
-
-<section class="bench" id="benchmarks">
-  <div class="wrap">
-    <div class="bench-head">
-      <div>
-        <p class="eyebrow">Benchmarks</p>
-        <h2>Next to Lua and Luau.</h2>
-        <p class="bench-lead">Execution time, code size and memory use, measured against Lua and Luau. Lower is better.</p>
-      </div>
-      <a class="link-arrow bench-link" href="https://github.com/tork-lang/tork-benchmarks/blob/main/results.md">Explore all results</a>
-    </div>
-    <div class="bench-panel">
-      <div class="bench-panel-head">
-        <div class="bench-title-group">
-          <strong>Interpreter run time</strong>
-          <span>Median time · milliseconds · lower is better</span>
-        </div>
-        <div class="bench-head-tools">
-          <div class="bench-legend" aria-label="Runtimes">
-            <span class="bench-key"><i class="b-tork"></i>Tork</span>
-            <span class="bench-key"><i class="b-luau"></i>Luau</span>
-            <span class="bench-key"><i class="b-lua"></i>Lua</span>
-          </div>
-          <div class="bench-controls" hidden>
-            <span class="bench-position" aria-live="polite"></span>
-            <button type="button" class="bench-prev" aria-label="Previous benchmarks" aria-controls="bench-chart">←</button>
-            <span class="bench-dots" role="tablist" aria-label="Benchmark pages"></span>
-            <button type="button" class="bench-next" aria-label="Next benchmarks" aria-controls="bench-chart">→</button>
-            <button type="button" class="bench-all-btn" aria-pressed="false">All 12</button>
-          </div>
-        </div>
-      </div>
-      <div class="bench-chart" id="bench-chart">
-      <article class="bench-row">
-        <h3 class="bench-name">fib</h3>
-        <div class="bench-bars">
-          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:70.2%"></span></span><span class="bench-value">148</span></div>
-          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:99.6%"></span></span><span class="bench-value">210</span></div>
-          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">211</span></div>
-        </div>
-      </article>
-      <article class="bench-row">
-        <h3 class="bench-name">loops</h3>
-        <div class="bench-bars">
-          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:74.9%"></span></span><span class="bench-value">243</span></div>
-          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:94.4%"></span></span><span class="bench-value">307</span></div>
-          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">325</span></div>
-        </div>
-      </article>
-      <article class="bench-row">
-        <h3 class="bench-name">calls</h3>
-        <div class="bench-bars">
-          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:38.5%"></span></span><span class="bench-value">136</span></div>
-          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:39.3%"></span></span><span class="bench-value">139</span></div>
-          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">353</span></div>
-        </div>
-      </article>
-      <article class="bench-row">
-        <h3 class="bench-name">closures</h3>
-        <div class="bench-bars">
-          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:37.7%"></span></span><span class="bench-value">121</span></div>
-          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:41.6%"></span></span><span class="bench-value">133</span></div>
-          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">320</span></div>
-        </div>
-      </article>
-      <article class="bench-row">
-        <h3 class="bench-name">coroutines</h3>
-        <div class="bench-bars">
-          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:49.0%"></span></span><span class="bench-value">185</span></div>
-          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:59.3%"></span></span><span class="bench-value">224</span></div>
-          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">378</span></div>
-        </div>
-      </article>
-      <article class="bench-row">
-        <h3 class="bench-name">array</h3>
-        <div class="bench-bars">
-          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:47.5%"></span></span><span class="bench-value">274</span></div>
-          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:79.8%"></span></span><span class="bench-value">461</span></div>
-          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">578</span></div>
-        </div>
-      </article>
-      <article class="bench-row">
-        <h3 class="bench-name">strings</h3>
-        <div class="bench-bars">
-          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:64.3%"></span></span><span class="bench-value">237</span></div>
-          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:68.7%"></span></span><span class="bench-value">253</span></div>
-          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">369</span></div>
-        </div>
-      </article>
-      <article class="bench-row">
-        <h3 class="bench-name">methods</h3>
-        <div class="bench-bars">
-          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:73.5%"></span></span><span class="bench-value">373</span></div>
-          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:77.2%"></span></span><span class="bench-value">392</span></div>
-          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">508</span></div>
-        </div>
-      </article>
-      <article class="bench-row">
-        <h3 class="bench-name">fannkuch</h3>
-        <div class="bench-bars">
-          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:67.3%"></span></span><span class="bench-value">164</span></div>
-          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:100.0%"></span></span><span class="bench-value">243</span></div>
-          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:81.9%"></span></span><span class="bench-value">199</span></div>
-        </div>
-      </article>
-      <article class="bench-row">
-        <h3 class="bench-name">nbody</h3>
-        <div class="bench-bars">
-          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:70.7%"></span></span><span class="bench-value">526</span></div>
-          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:71.7%"></span></span><span class="bench-value">533</span></div>
-          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">744</span></div>
-        </div>
-      </article>
-      <article class="bench-row">
-        <h3 class="bench-name">binary trees</h3>
-        <div class="bench-bars">
-          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:46.7%"></span></span><span class="bench-value">336</span></div>
-          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:51.4%"></span></span><span class="bench-value">370</span></div>
-          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">718</span></div>
-        </div>
-      </article>
-      <article class="bench-row">
-        <h3 class="bench-name">spectral norm</h3>
-        <div class="bench-bars">
-          <div class="bench-bar"><span class="bench-lang">Tork</span><span class="bench-track" aria-hidden="true"><span class="b-tork" style="width:47.2%"></span></span><span class="bench-value">264</span></div>
-          <div class="bench-bar"><span class="bench-lang">Luau</span><span class="bench-track" aria-hidden="true"><span class="b-luau" style="width:48.5%"></span></span><span class="bench-value">271</span></div>
-          <div class="bench-bar"><span class="bench-lang">Lua</span><span class="bench-track" aria-hidden="true"><span class="b-lua" style="width:100.0%"></span></span><span class="bench-value">559</span></div>
-        </div>
-      </article>
-      </div>
-      <p class="bench-note">Median of 15 samples per configuration on Apple M1 Max (macOS arm64), 20 Dec 2026. Tork 0.2.0, Luau 0.741 and Lua 5.5.1, interpreted, each at its fastest measured compiler level. See all results for noise, memory, regressions and comparison details.</p>
-    </div>
-    <div class="bench-panel bench-footprint">
-      <div class="bench-panel-head">
-        <div class="bench-title-group"><strong id="footprint-title">Code size &amp; memory</strong><span>Same 15-sample comparison · lower is better</span></div>
-        <span class="bench-unit-pill">Whole KiB &amp; MiB · 1 KiB = 1,024 B</span>
-      </div>
-      <div class="footprint-scroll" role="region" aria-labelledby="footprint-title" tabindex="0">
-        <table class="footprint-table">
-          <thead>
-            <tr>
-              <th scope="col">Metric</th>
-              <th scope="col" class="col-tork"><span class="th-lang"><i class="b-tork"></i>Tork</span></th>
-              <th scope="col"><span class="th-lang"><i class="b-luau"></i>Luau</span></th>
-              <th scope="col"><span class="th-lang"><i class="b-lua"></i>Lua</span></th>
-            </tr>
-          </thead>
-          <tbody>
-          <tr><th scope="row">Runtime machine code <span class="unit-tag">KiB</span></th><td>251</td><td>251</td><td>170</td></tr>
-          <tr><th scope="row">Runtime + compiler <span class="unit-tag">KiB</span></th><td>482</td><td>755</td><td>217</td></tr>
-          <tr><th scope="row">Standard-state memory <span class="unit-tag">KiB</span></th><td>113</td><td>249</td><td>18</td></tr>
-          <tr><th scope="row">Bytecode, all 32 workloads <span class="unit-tag">KiB</span></th><td>18</td><td>37</td><td>42</td></tr>
-          <tr><th scope="row">Highest workload peak heap <span class="unit-tag">MiB</span></th><td>83</td><td>102</td><td>62</td></tr>
-          <tr><th scope="row">Allocated across 32 workloads <span class="unit-tag">MiB</span></th><td>1,117</td><td>2,513</td><td>5,101</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="bench-note">Rounded figures for runtime machine code and memory, including allocator reservations. Runtime size excludes optional batteries. Peak heap is the largest workload median; bytecode and total allocations sum the medians across all 32 workloads. Allocations include memory later freed. <a href="https://github.com/tork-lang/tork-benchmarks/blob/main/results.md">See all measurements and methodology</a>.</p>
-    </div>
-  </div>
-</section>
-
+<!-- 8. GO DEEPER + CODING AGENTS DUO -->
 <section class="duo">
   <div class="deeper">
     <img src="img/deeper.webp" alt="" loading="lazy">
@@ -298,7 +686,9 @@ Let's build a world!</div>
 </main>
 <script src="js/nav.js?v=6"></script>
 <script src="js/highlight.js"></script>
-<script src="js/site.js?v=17"></script>
-<script src="js/benchmarks.js?v=4"></script>
+<script src="js/site.js?v=18"></script>
+<script src="js/security-data.js?v=2"></script>
+<script src="js/benchmarks.js?v=5"></script>
+<script src="js/home.js?v=1"></script>
 </body>
 </html>

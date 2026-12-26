@@ -19,6 +19,7 @@
     var hl = document.getElementById("hl");
     var gutter = document.getElementById("gutter");
     var presetsEl = document.getElementById("presets");
+    var presetBtns = Array.prototype.slice.call(document.querySelectorAll("[data-demo-preset]"));
     var resetBtn = document.getElementById("reset");
     var runBtn = document.getElementById("run");
     var pauseBtn = document.getElementById("pause");
@@ -286,16 +287,25 @@
     addPyrBtn.addEventListener("click", function () { spawnKind("pyramid"); });
     addSphereBtn.addEventListener("click", function () { spawnKind("sphere"); });
 
-    presetsEl.addEventListener("change", function () {
-        var name = presetsEl.value;
-        if (presets[name] != null) {
-            currentPreset = name;
-            setCode(presets[name]);
-            if (api) {
-                api.resetCamera();
-                reloadScene();
-            }
+    function selectPreset(name) {
+        if (presets[name] == null) return;
+        currentPreset = name;
+        if (presetsEl) presetsEl.value = name;
+        presetBtns.forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-demo-preset") === name);
+        });
+        setCode(presets[name]);
+        if (api) {
+            api.resetCamera();
+            reloadScene();
         }
+    }
+
+    if (presetsEl) {
+        presetsEl.addEventListener("change", function () { selectPreset(presetsEl.value); });
+    }
+    presetBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () { selectPreset(btn.getAttribute("data-demo-preset")); });
     });
 
     resetBtn.addEventListener("click", function () {
@@ -311,7 +321,7 @@
     setCode(presets.ring || "");
 
     if (typeof ResizeObserver !== "undefined") {
-        new ResizeObserver(resizeCanvas).observe(canvasWrap);
+        new ResizeObserver(function () { window.requestAnimationFrame(resizeCanvas); }).observe(canvasWrap);
     } else {
         window.addEventListener("resize", resizeCanvas);
     }

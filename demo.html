@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
-<link rel="stylesheet" href="css/site.css?v=28">
+<link rel="stylesheet" href="css/site.css?v=29">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -39,13 +39,19 @@
 <body data-root="" data-nav="demo">
 <main>
 <div class="wrap demo-wrap">
-  <div class="pg-head">
-    <div>
+  <div class="demo-head">
+    <div class="demo-head-left">
       <h1>3D Demo</h1>
-      <p class="muted">Real-time Tork scripting embedded in a pure-C99 3D software renderer in WebAssembly. Edit the script and hot-reload live.</p>
+      <span class="stamp stamp-soft">Pure C99 · Wasm · 0 WebGL</span>
     </div>
-    <div class="pg-tools">
-      <select id="presets" aria-label="Scene presets">
+    <div class="demo-head-tools">
+      <div class="demo-preset-pills" role="group" aria-label="Scene presets">
+        <button type="button" class="demo-preset-btn active" data-demo-preset="ring">Ring</button>
+        <button type="button" class="demo-preset-btn" data-demo-preset="spiral">Spiral</button>
+        <button type="button" class="demo-preset-btn" data-demo-preset="wave">Wave</button>
+        <button type="button" class="demo-preset-btn" data-demo-preset="solar">Solar</button>
+      </div>
+      <select id="presets" aria-label="Scene presets" hidden>
         <option value="ring">Orbiting Ring</option>
         <option value="spiral">Spiral Tower</option>
         <option value="wave">Wave Grid</option>
@@ -128,8 +134,8 @@
 </main>
 <script src="js/nav.js?v=6"></script>
 <script src="js/highlight.js"></script>
-<script src="js/site.js?v=17"></script>
+<script src="js/site.js?v=18"></script>
 <script src="demo/engine.js?v=3"></script>
-<script src="js/demo.js?v=3"></script>
+<script src="js/demo.js?v=4"></script>
 </body>
 </html>

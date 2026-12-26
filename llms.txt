@@ -1,0 +1,55 @@
+# Tork 0.2.0
+
+> Tork is a small, fast, embeddable, dynamically typed scripting language with Swift-inspired syntax and a pure-C99 core (`libtork`, ~251 KiB runtime, 0 dependencies).
+
+## Install
+
+```sh
+# macOS & Linux (arm64, x64)
+curl -fsSL https://raw.githubusercontent.com/tork-lang/tork/main/scripts/install.sh | sh
+
+# Windows (PowerShell, x64)
+irm https://raw.githubusercontent.com/tork-lang/tork/main/scripts/install.ps1 | iex
+```
+
+## Agent Workflow
+
+Read the official bundled skill first:
+- https://github.com/tork-lang/tork/blob/main/skills/tork/SKILL.md
+
+Verify edits in memory before touching disk:
+```sh
+tork check --json --effects=strict
+tork check --explain Sources/App/main.tork:12:9 --json
+tork check --verify candidate.patch --json
+tork check --stdio --effects=strict
+tork lint --fix
+tork fmt --check
+tork test --check-contracts --json
+```
+
+## Critical Differences from Swift & Lua
+
+- No `struct`: use `class` (classes without explicit `init` get a memberwise initializer).
+- `let` table literals are read-only; use `var` for mutable arrays/dictionaries.
+- 1-based indexing for arrays and strings (`#xs` is length, `s.count()` is UTF-8 characters); 0-based for `Buffer`, `Bit32`, `Int` bit offsets, and file offsets.
+- `Double` and `Int` (`42i`) do not mix in arithmetic.
+- String concatenation uses `..`, not `+`.
+- Dictionary lookups (`dict[k]`) return `V?`; unwrap with `if let`, `guard let`, or `??`.
+- Conversions use type initializers: `String(x)`, `Double(s)`, `Int(x)`, `Buffer(s)`.
+- Iterate arrays with `for (i, x) in xs.enumerated()` (no `ipairs`).
+- Batteries require `import`: `Math`, `Concurrency`, `Foundation`, `IO`, `System`, `Testing`, `Logging`, `Inspect`.
+
+## Canonical Documentation & Interactive Tools
+
+- Home: https://tork-lang.org/
+- Playground (WebAssembly): https://tork-lang.org/playground.html
+- Live 3D C99+Wasm Engine Demo: https://tork-lang.org/demo.html
+- Documentation (0.2.0): https://tork-lang.org/docs/0.2.0/index.html
+- Language & Zero-Cost Disasm: https://tork-lang.org/features/index.html
+- Coding Agents & Contracts: https://tork-lang.org/features/agents.html
+- Security & Bytecode Hardening Lab: https://tork-lang.org/features/security.html
+- Embedding & C99 Footprint Configurator: https://tork-lang.org/features/embedding.html
+- VS Code Extension (LSP & DAP): https://tork-lang.org/features/vscode.html
+- GitHub Repository: https://github.com/tork-lang/tork
+- Benchmarks: https://github.com/tork-lang/tork-benchmarks/blob/main/results.md

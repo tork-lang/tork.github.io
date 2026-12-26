@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
-<link rel="stylesheet" href="../css/site.css?v=28">
+<link rel="stylesheet" href="../css/site.css?v=29">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -79,6 +79,8 @@
       <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-lang-tab="async">Async / Await</button>
     </div>
 
+    <p class="lab-cue">Pick a construct to compare Swift-style source against real tork disasm — click Run to execute live in WebAssembly</p>
+
     <div class="feat-summary-strip">
       <div><strong id="lang-summary-title">Classes → Metatable Tables</strong> · <span class="muted" id="lang-summary-sub">Template object allocation + inline field caches</span></div>
       <div>Output: <code id="lang-summary-out">75</code></div>
@@ -89,7 +91,8 @@
         <div class="code-bar">
           <span class="dots"><i></i><i></i><i></i></span>
           <span class="name" id="lang-src-file">player.tork</span>
-          <a class="run" id="lang-run-link" href="../playground.html">Run in Playground</a>
+          <button type="button" class="feat-run-inline" id="lang-run-inline">▶ Run</button>
+          <a class="feat-pg-ghost" id="lang-run-link" href="../playground.html">Playground ↗</a>
         </div>
         <pre><code id="lang-src-code" class="language-tork"></code></pre>
         <div class="feat-explain-bar" id="lang-src-note"></div>
@@ -187,7 +190,7 @@
 </main>
 <script src="../js/nav.js?v=6"></script>
 <script src="../js/highlight.js"></script>
-<script src="../js/site.js?v=17"></script>
-<script src="../js/features-lang.js?v=1"></script>
+<script src="../js/site.js?v=18"></script>
+<script src="../js/features-lang.js?v=2"></script>
 </body>
 </html>
