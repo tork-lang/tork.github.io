@@ -7,28 +7,28 @@
 <meta name="description" content="Explore Tork's Swift-inspired syntax, zero-cost compilation to register bytecode and tables, cooperative async/await, and engineering guarantees.">
 <!-- seo:start -->
 <link rel="canonical" href="https://tork-lang.org/features/">
-<meta name="theme-color" content="#fc5b01">
+<meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Language &amp; Runtime · Features · Tork">
 <meta property="og:description" content="Explore Tork&#x27;s Swift-inspired syntax, zero-cost compilation to register bytecode and tables, cooperative async/await, and engineering guarantees.">
 <meta property="og:url" content="https://tork-lang.org/features/">
-<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=2">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Language &amp; Runtime · Features · Tork">
 <meta name="twitter:description" content="Explore Tork&#x27;s Swift-inspired syntax, zero-cost compilation to register bytecode and tables, cooperative async/await, and engineering guarantees.">
-<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=2">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Language & Runtime","description":"Explore Tork's Swift-inspired syntax, zero-cost compilation to register bytecode and tables, cooperative async/await, and engineering guarantees.","url":"https://tork-lang.org/features/","image":"https://tork-lang.org/img/og-card.png?v=2","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://tork-lang.org/features/"}]}]}</script>
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Language & Runtime","description":"Explore Tork's Swift-inspired syntax, zero-cost compilation to register bytecode and tables, cooperative async/await, and engineering guarantees.","url":"https://tork-lang.org/features/","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://tork-lang.org/features/"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
-<link rel="stylesheet" href="../css/site.css?v=29">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../css/site.css?v=41">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -38,159 +38,64 @@
 </head>
 <body data-root="../" data-nav="features" data-subnav="lang">
 <main>
+<section class="top"><div class="wrap">
+  <h1>Expressive like Swift. Small like Lua.</h1>
+  <p class="lead">Classes, enums, optionals, closures and cooperative <code>async</code>/<code>await</code> on a register-based virtual machine, written from zero in C99. Types and contracts are checked statically, then erased.</p>
+</div></section>
 
-<section class="sec-hero">
-  <div class="wrap sec-hero-in">
-    <p class="eyebrow">Language &amp; Runtime</p>
-    <h1>Expressive like Swift.<br>Small like Lua.</h1>
-    <p class="lead">Tork pairs Swift-style classes, enums, optionals, closures, and cooperative <code>async</code>/<code>await</code> with a register-based virtual machine written from zero in pure C99. Type annotations and contracts check statically and erase cleanly at compile time.</p>
-    <div class="sec-hero-stats">
-      <div class="sec-stat">
-        <strong>251 KiB</strong>
-        <span>runtime machine code (no compiler, Apple arm64)</span>
-      </div>
-      <div class="sec-stat">
-        <strong>0 deps</strong>
-        <span>pure C99 VM, GC, compiler, and standard library</span>
-      </div>
-      <div class="sec-stat">
-        <strong>1.3×–2.6×</strong>
-        <span>faster than Lua 5.5 across core interpreter benchmarks</span>
-      </div>
+<section id="compiler-inspector"><div class="wrap">
+  <div class="kinds" role="tablist" aria-label="Language construct">
+    <button type="button" class="active" role="tab" aria-selected="true" data-lang-tab="classes">Classes</button>
+    <button type="button" role="tab" aria-selected="false" data-lang-tab="enums">Enums</button>
+    <button type="button" role="tab" aria-selected="false" data-lang-tab="optionals">Optionals</button>
+    <button type="button" role="tab" aria-selected="false" data-lang-tab="closures">Closures</button>
+    <button type="button" role="tab" aria-selected="false" data-lang-tab="async">Async</button>
+  </div>
+  <div class="becomes"><p><strong id="lang-summary-title"></strong><br><span class="muted" id="lang-summary-sub"></span></p></div>
+  <div class="linked">
+    <div class="pane">
+      <div class="pane-bar"><span id="lang-src-file"></span><span><button type="button" class="go" id="lang-run-inline">Run</button> <a class="act" id="lang-run-link" href="../playground.html">Playground</a></span></div>
+      <div class="lines" id="lang-src-code"></div>
+      <p class="pane-note">Output: <code id="lang-summary-out"></code></p>
+      <p class="pane-note" id="lang-src-note"></p>
+    </div>
+    <div class="pane">
+      <div class="pane-bar"><span id="lang-bc-title"></span></div>
+      <pre id="lang-bc-code"></pre>
+      <p class="pane-note" id="lang-bc-note"></p>
     </div>
   </div>
-</section>
+  <p class="linked-say" id="lang-say" aria-live="polite"></p>
+</div></section>
 
-<section class="band sec-lab-band" id="compiler-inspector">
-  <div class="wrap">
-    <div class="sec-section-head">
-      <div>
-        <p class="eyebrow">Zero-Cost Syntax Inspector</p>
-        <h2>See what Swift-style syntax compiles to.</h2>
-        <p class="muted">Every high-level construct lowers straight to plain tables, metatables, upvalues, or direct register instructions. Select a feature below to compare the source against real <code>tork disasm</code> output.</p>
-      </div>
-    </div>
-
-    <div class="feat-tabs" role="tablist" aria-label="Language construct">
-      <button type="button" class="feat-tab feat-tab-accent active" role="tab" aria-selected="true" data-lang-tab="classes">Classes</button>
-      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-lang-tab="enums">Enums</button>
-      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-lang-tab="optionals">Optionals</button>
-      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-lang-tab="closures">Closures</button>
-      <button type="button" class="feat-tab feat-tab-accent" role="tab" aria-selected="false" data-lang-tab="async">Async / Await</button>
-    </div>
-
-    <p class="lab-cue">Pick a construct to compare Swift-style source against real tork disasm — click Run to execute live in WebAssembly</p>
-
-    <div class="feat-summary-strip">
-      <div><strong id="lang-summary-title">Classes → Metatable Tables</strong> · <span class="muted" id="lang-summary-sub">Template object allocation + inline field caches</span></div>
-      <div>Output: <code id="lang-summary-out">75</code></div>
-    </div>
-
-    <div class="feat-split">
-      <div class="code-win">
-        <div class="code-bar">
-          <span class="dots"><i></i><i></i><i></i></span>
-          <span class="name" id="lang-src-file">player.tork</span>
-          <button type="button" class="feat-run-inline" id="lang-run-inline">▶ Run</button>
-          <a class="feat-pg-ghost" id="lang-run-link" href="../playground.html">Playground ↗</a>
-        </div>
-        <pre><code id="lang-src-code" class="language-tork"></code></pre>
-        <div class="feat-explain-bar" id="lang-src-note"></div>
-      </div>
-
-      <div class="code-win">
-        <div class="code-bar">
-          <span class="dots"><i></i><i></i><i></i></span>
-          <span class="name" id="lang-bc-title">tork disasm player.tork</span>
-          <span class="sec-bar-tag">Real VM bytecode</span>
-        </div>
-        <pre class="sec-disasm-pre" id="lang-bc-code" style="max-height:360px"></pre>
-        <div class="feat-explain-bar" id="lang-bc-note"></div>
-      </div>
-    </div>
+<section class="band" id="read"><div class="wrap">
+  <div class="split">
+    <h2>You can already read this.</h2>
+    <p class="lead">One whole program, annotated for the language you come from. Orange lines are the ones that will surprise you.</p>
   </div>
-</section>
-
-<section class="sec-section" id="explore-more">
-  <div class="wrap">
-    <div class="sec-section-head">
-      <div>
-        <p class="eyebrow">Explore the Feature Hub</p>
-        <h2>Built for games, tools, and coding agents.</h2>
-        <p class="muted">Dive into each pillar of Tork with interactive visual inspectors.</p>
-      </div>
+  <div class="byte-bar">
+    <div class="seg" role="group" aria-label="Coming from">
+      <button type="button" class="active" aria-pressed="true" data-from="swift">I know Swift</button>
+      <button type="button" aria-pressed="false" data-from="lua">I know Lua</button>
     </div>
-
-    <div class="feat-bat-grid">
-      <a class="feat-bat-card" href="agents.html">
-        <div class="feat-bat-top"><h3>For Coding Agents</h3><span class="feat-bat-tag">Interactive</span></div>
-        <p>Checked <code>@pure</code> / <code>@effect</code> / <code>@requires</code> contracts, <code>tork check --json</code>, explain proofs, in-memory verification, and drop-in <code>SKILL.md</code>.</p>
-        <span class="link-arrow">Explore agent tooling</span>
-      </a>
-
-      <a class="feat-bat-card" href="security.html">
-        <div class="feat-bat-top"><h3>Security &amp; Hardening</h3><span class="feat-bat-tag">Interactive</span></div>
-        <p>Inspect real bytecode as <code>--strip</code>, <code>--mangle</code>, per-build VM opcode profiles, and ChaCha20 encryption transform every byte.</p>
-        <span class="link-arrow">Open security lab</span>
-      </a>
-
-      <a class="feat-bat-card" href="embedding.html">
-        <div class="feat-bat-top"><h3>Embedding &amp; Footprint</h3><span class="feat-bat-tag">Interactive</span></div>
-        <p>Drop in <code>tork.c</code> + <code>tork.h</code>, strip unused modules to shrink your binary, and browse C host examples including the live 3D demo.</p>
-        <span class="link-arrow">Configure a C host</span>
-      </a>
-
-      <a class="feat-bat-card" href="plugins.html">
-        <div class="feat-bat-top"><h3>Plugins &amp; Tooling</h3><span class="feat-bat-tag">Ecosystem</span></div>
-        <p>VS Code extension (LSP, DAP debugger, Test Explorer, inline eval), 8 built-in batteries, and the all-in-one <code>tork</code> CLI.</p>
-        <span class="link-arrow">Browse plugins &amp; tools</span>
-      </a>
-    </div>
+    <p class="byte-say" id="read-say" aria-live="polite"></p>
   </div>
-</section>
-
-<section class="band sec-section" id="engineering-rules">
-  <div class="wrap">
-    <div class="sec-section-head">
-      <div>
-        <p class="eyebrow">Engineering Guarantees</p>
-        <h2>Four rules that shape every commit.</h2>
-        <p class="muted">Tork is developed under a small, strict set of engineering rules written in the <a href="https://github.com/tork-lang/tork/blob/main/docs/contributing.md">contributing guide</a>.</p>
-      </div>
-    </div>
-
-    <div class="feat-rule-grid">
-      <div class="feat-rule-card">
-        <div class="rule-id">R1 · Performance</div>
-        <h3>Never slower than compared languages</h3>
-        <p>No benchmark in the suite may show Tork worse than Lua or Luau on execution time, memory, GC, compiler, or code size. Performance is built in from the start.</p>
-      </div>
-
-      <div class="feat-rule-card">
-        <div class="rule-id">R2 · Testing</div>
-        <h3>Few, useful tests</h3>
-        <p>Every test must catch a plausible, real bug. Unit suites run under AddressSanitizer and UBSan alongside conformance, fuzzing, and 21 amalgamation builds.</p>
-      </div>
-
-      <div class="feat-rule-card">
-        <div class="rule-id">R3 · Specification</div>
-        <h3>The docs come first</h3>
-        <p><code>docs/</code> describes Tork as it is built. Documentation examples are executed automatically in CI so reference code never drifts from reality.</p>
-      </div>
-
-      <div class="feat-rule-card">
-        <div class="rule-id">R4 · Clean Room</div>
-        <h3>Original pure C99 only</h3>
-        <p>Its VM, bytecode, compiler, garbage collector, and standard libraries are written from zero in portable C99 under Apache License 2.0.</p>
-      </div>
-    </div>
+  <div class="pane">
+    <div class="pane-bar"><span>loot.tork</span><a class="act" id="read-play" href="../playground.html">Open in playground</a></div>
+    <div class="read" id="read-lines"></div>
+    <div class="pane-note"><span class="muted">Output</span><pre class="read-out">3	a small fortune
+1	a small fortune
+2	one lamp
+3	5 coins
+62 each, 1 left</pre></div>
   </div>
-</section>
-
+  <p style="margin-top:28px"><a id="read-guide" href="../docs/0.2.0/start/from-swift.html">Every difference from Swift</a></p>
+</div></section>
 </main>
 <script src="../js/nav.js?v=6"></script>
 <script src="../js/highlight.js"></script>
-<script src="../js/site.js?v=18"></script>
-<script src="../js/features-lang.js?v=2"></script>
+<script src="../js/site.js?v=20"></script>
+<script src="../js/linked.js?v=1"></script>
+<script src="../js/features-lang.js?v=4"></script>
 </body>
 </html>

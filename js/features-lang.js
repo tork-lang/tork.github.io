@@ -222,6 +222,8 @@
         return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
+    var FIRST = { classes: 10, enums: 8, optionals: 2, closures: 4, async: 7 };
+    var load = window.TorkLinked(document.getElementById("lang-src-code"), document.getElementById("lang-bc-code"), document.getElementById("lang-say"));
     var currentKey = "classes";
     var wasmWorker = null;
     var wasmReady = false;
@@ -237,7 +239,7 @@
 
         function setBusy(on) {
             btn.disabled = on;
-            btn.textContent = on ? "Running…" : "▶ Run";
+            btn.textContent = on ? "Running…" : "Run";
         }
         function dispatch(code) {
             runLines = [];
@@ -304,10 +306,9 @@
         document.getElementById("lang-summary-sub").textContent = c.sub;
         document.getElementById("lang-summary-out").textContent = c.output;
         document.getElementById("lang-src-file").textContent = c.file;
-        document.getElementById("lang-src-code").innerHTML = HL.tork(c.code);
+        load(c.code, c.disasm, FIRST[key]);
         document.getElementById("lang-src-note").innerHTML = c.srcNote;
         document.getElementById("lang-bc-title").textContent = "tork disasm " + c.file;
-        document.getElementById("lang-bc-code").textContent = c.disasm;
         document.getElementById("lang-bc-note").innerHTML = c.bcNote;
         document.getElementById("lang-run-link").href = "../playground.html#code=" + shareCode(c.code + "\n");
     }
@@ -322,4 +323,88 @@
     if (runBtn) runBtn.addEventListener("click", runInline);
 
     select("classes");
+
+    /* ---- One program, annotated for Swift and Lua programmers. Notes: line -> [differs, text] ---- */
+    var LOOT =
+        "enum Loot {\n" +
+        "    case coins(amount: Double)\n" +
+        "    case item(name: String)\n" +
+        "}\n" +
+        "\n" +
+        "func label(_ loot: Loot) -> String {\n" +
+        "    switch loot {\n" +
+        "    case .coins(let n) where n >= 100: return \"a small fortune\"\n" +
+        "    case .coins(let n): return \"\\(n) coins\"\n" +
+        "    case .item(let name): return \"one \" .. name\n" +
+        "    }\n" +
+        "}\n" +
+        "\n" +
+        "func split(_ total: Double, by players: Double = 2) -> (Double, Double) {\n" +
+        "    return (total ~/ players, total % players)\n" +
+        "}\n" +
+        "\n" +
+        "var chest = [Loot.coins(amount: 120), Loot.item(name: \"lamp\")]\n" +
+        "chest.append(.coins(amount: 5))\n" +
+        "print(#chest, label(chest[1]))\n" +
+        "\n" +
+        "for (i, loot) in chest.enumerated() {\n" +
+        "    print(i, label(loot))\n" +
+        "}\n" +
+        "\n" +
+        "let (each, left) = split(125)\n" +
+        "print(\"\\(each) each, \\(left) left\")";
+    var FROM = {
+        swift: {
+            guide: ["from-swift", "Every difference from Swift"],
+            notes: {
+                2: [0, "Cases carry values."],
+                8: [0, "Patterns, bindings and where."],
+                10: [1, "Strings join with .. and not +"],
+                14: [0, "Labels and default values."],
+                15: [1, "~/ is floor division."],
+                18: [1, "120 is a Double. An Int is 120i."],
+                20: [1, "# is the length, and the first element is 1."],
+                22: [1, "The index starts at 1 here too."],
+                27: [0, "String interpolation."]
+            }
+        },
+        lua: {
+            guide: ["from-lua", "Every difference from Lua and Luau"],
+            notes: {
+                1: [1, "Enums and classes are part of the language."],
+                6: [1, "func and braces. Types are optional, and erased."],
+                7: [1, "A real switch, with patterns."],
+                10: [0, "Strings still join with .."],
+                14: [0, "Functions return several values."],
+                15: [1, "~/ is floor division, because // is a comment."],
+                18: [1, "let and var, never local. Arrays use [ ]."],
+                19: [1, "Table functions are methods."],
+                20: [0, "# is the length, and arrays start at 1."],
+                27: [1, "Values go straight into the string."]
+            }
+        }
+    };
+    function annotate(from) {
+        var f = FROM[from], differ = 0;
+        document.getElementById("read-lines").innerHTML = LOOT.split("\n").map(function (text, i) {
+            var note = f.notes[i + 1];
+            if (note && note[0]) differ++;
+            return '<div class="read-ln' + (note && note[0] ? " on" : "") + '"><span>' + (i + 1) + "</span><code>" + (HL.tork(text) || " ") + "</code>" +
+                (note ? "<em>" + HL.escape(note[1]) + "</em>" : "") + "</div>";
+        }).join("");
+        document.getElementById("read-say").textContent = differ + " of " + LOOT.split("\n").length + " lines are new to you.";
+        var guide = document.getElementById("read-guide");
+        guide.href = "../docs/0.2.0/start/" + f.guide[0] + ".html";
+        guide.textContent = f.guide[1];
+        document.querySelectorAll("[data-from]").forEach(function (b) {
+            var on = b.getAttribute("data-from") === from;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-pressed", String(on));
+        });
+    }
+    document.querySelectorAll("[data-from]").forEach(function (b) {
+        b.addEventListener("click", function () { annotate(b.getAttribute("data-from")); });
+    });
+    document.getElementById("read-play").href = "../playground.html#code=" + shareCode(LOOT + "\n");
+    annotate("swift");
 })();

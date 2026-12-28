@@ -7,26 +7,26 @@
 <meta name="description" content="Tork is a small, fast, embeddable language with Swift's spelling. Start here.">
 <!-- seo:start -->
 <link rel="canonical" href="https://tork-lang.org/docs/0.2.0/">
-<meta name="theme-color" content="#fc5b01">
+<meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Introduction · Tork docs">
 <meta property="og:description" content="Tork is a small, fast, embeddable language with Swift&#x27;s spelling. Start here.">
 <meta property="og:url" content="https://tork-lang.org/docs/0.2.0/">
-<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=2">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Introduction · Tork docs">
 <meta name="twitter:description" content="Tork is a small, fast, embeddable language with Swift&#x27;s spelling. Start here.">
-<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=2">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Introduction","description":"Tork is a small, fast, embeddable language with Swift's spelling. Start here.","url":"https://tork-lang.org/docs/0.2.0/","image":"https://tork-lang.org/img/og-card.png?v=2","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"}]}]}</script>
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Introduction","description":"Tork is a small, fast, embeddable language with Swift's spelling. Start here.","url":"https://tork-lang.org/docs/0.2.0/","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../img/favicon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
-<link rel="stylesheet" href="../../css/site.css?v=29">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../css/site.css?v=41">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -40,23 +40,23 @@
 <p class="lead">Tork is a small, fast, embeddable, dynamically typed language with the spelling of Swift. Its core, <strong>libtork</strong>, is written from zero in pure C99, so it runs inside any program that can call C.</p>
 
 <pre class="code" data-run data-title="hello.tork">
-class Mole {
+class Gear {
     var name: String
-    var tunnels = 0
+    var turns = 0
 
-    func dig() {
-        tunnels += 1
-        print("\(name) dug tunnel #\(tunnels)")
+    func turn() {
+        turns += 1
+        print("\(name) made turn #\(turns)")
     }
 }
 
-let mole = Mole(name: "Ada")
-mole.dig()
-mole.dig()
+let gear = Gear(name: "Drive")
+gear.turn()
+gear.turn()
 </pre>
 <pre class="output">
-Ada dug tunnel #1
-Ada dug tunnel #2
+Drive made turn #1
+Drive made turn #2
 </pre>
 
 <h2>Two ways to use Tork</h2>
@@ -132,6 +132,6 @@ Ada dug tunnel #2
 </article></main>
 <script src="../../js/nav.js?v=6"></script>
 <script src="../../js/highlight.js"></script>
-<script src="../../js/site.js?v=18"></script>
+<script src="../../js/site.js?v=20"></script>
 </body>
 </html>

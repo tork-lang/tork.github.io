@@ -19,12 +19,20 @@ Edit the HTML, CSS, and JavaScript directly; there is no static site generator o
 | `features/` | visual showcase subpages (`index.html`, `agents.html`, `security.html`, `embedding.html`, `vscode.html`, `plugins.html`) |
 | `docs/<version>/` | the documentation pages for that release (`docs/0.2.0/start/first-program.html`), one topic per page, in the reading order of `js/nav.js` |
 | `js/nav.js` | the docs' table of contents (sidebar, previous/next) and `TORK_VERSION` |
-| `js/site.js` | header, footer, docs sidebar, breadcrumbs, outline, and code blocks |
+| `js/site.js` | header, install band, footer, docs sidebar, breadcrumbs, outline, and code blocks |
+| `js/linked.js` | source lines linked to their `tork disasm` instructions (home and Language) |
+| `js/tooling.js` | the `tork` commands on the Tooling page |
 | `js/highlight.js`, `js/playground.js`, `js/demo.js` | the Tork highlighter, Playground editor, and 3D Engine Demo |
 | `playground/` | `host.c` (the wasm host), its build `tork.js` + `tork.wasm`, and `worker.js` |
 | `demo/` | `engine.js` + `engine.wasm` built from `tork-lang/tork`'s `examples/embed-game-engine/` with Emscripten |
 | `scripts/` | `build-wasm.sh` (rebuild Playground & Demo WASM from `../tork`) and `check.py` (link, WASM, and sample verification) |
 | `css/site.css`, `img/` | styles and images |
+
+## Design
+
+- One idea, torque: dark ground, one orange (`--orange`), `Saira Condensed` headlines, the gear from `img/gear.svg`. No mascot, no illustrations.
+- Every page has one working instrument driven by real data (gears, contract gauge, byte wall, binary map). Lists are `.rows`, never grids of cards. Code sits in a `.pane`. `.seg` is the only selected-state control.
+- Motion means something (a gear turn is a benchmark run) and stops under `prefers-reduced-motion`.
 
 ## Writing a docs page
 

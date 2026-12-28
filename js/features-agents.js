@@ -14,7 +14,7 @@
             title: "Nil Safety & Structured Fix (E1001)",
             sub: "Dictionary lookup returns Double?; checker proves why and emits an exact fix edit",
             badge: "exit 0 after --verify",
-            p1Name: "1. score.tork (agent draft)",
+            p1Name: "score.tork (agent draft)",
             p1Tag: "E1001",
             p1Html: function () {
                 return HL.tork(
@@ -28,7 +28,7 @@
                 );
             },
             p1Note: "<strong>Static check catches missing unwrap:</strong> <code>'Double?' may be nil: unwrap it before '+'</code>.",
-            p2Name: "2. tork check --explain --json",
+            p2Name: "tork check --explain --json",
             p2Tag: "explain.response",
             p2Text: JSON.stringify({
                 type: "explain.response",
@@ -54,7 +54,7 @@
                 }
             }, null, 2),
             p2Note: "<strong>No guesswork for the agent:</strong> gives the inferred type, source fact, assumption, and exact UTF-16 edit.",
-            p3Name: "3. tork check --verify fix1.patch --json",
+            p3Name: "tork check --verify fix1.patch --json",
             p3Tag: "0 diagnostics",
             p3Html: function () {
                 return (
@@ -78,7 +78,7 @@
             title: "Static Effect & Capability Boundary (E1179)",
             sub: "@forbid(Random) rejects calls to Math.random() before a single line executes",
             badge: "exit 0 after fix",
-            p1Name: "1. combat.tork (violates @forbid)",
+            p1Name: "combat.tork (violates @forbid)",
             p1Tag: "E1179",
             p1Html: function () {
                 return HL.tork(
@@ -91,7 +91,7 @@
                 );
             },
             p1Note: "<strong>Lock-step gameplay safety:</strong> <code>Math.random</code> declares <code>@effect(Random)</code> in <code>batteries/math/types.tork</code>.",
-            p2Name: "2. tork check --effects=strict --json",
+            p2Name: "tork check --effects=strict --json",
             p2Tag: "check.response",
             p2Text: JSON.stringify({
                 type: "check.response",
@@ -109,7 +109,7 @@
                 }
             }, null, 2),
             p2Note: "<strong>Transitive capability tracking:</strong> works across user functions, batteries, and host C APIs defined in <code>types.tork</code>.",
-            p3Name: "3. Deterministic fix (passes strict)",
+            p3Name: "Deterministic fix (passes strict)",
             p3Tag: "0 diagnostics",
             p3Html: function () {
                 return (
@@ -132,7 +132,7 @@
             title: "Executable @requires & @ensures Contracts",
             sub: "Contract assertions activate in tests and erase completely in release builds",
             badge: "1/1 passed",
-            p1Name: "1. cooldown_test.tork (buggy return)",
+            p1Name: "cooldown_test.tork (buggy return)",
             p1Tag: "Contract failed",
             p1Html: function () {
                 return HL.tork(
@@ -149,7 +149,7 @@
                 );
             },
             p1Note: "<strong>Postcondition guards the boundary:</strong> even before <code>expectEqual</code> runs, <code>@ensures(result >= 0)</code> traps the negative result.",
-            p2Name: "2. tork test --check-contracts --json",
+            p2Name: "tork test --check-contracts --json",
             p2Tag: "JSONL fail",
             p2Text:
                 JSON.stringify({
@@ -162,7 +162,7 @@
                 }, null, 2) + "\n" +
                 JSON.stringify({ event: "summary", files: 1, tests: 1, passed: 0, failed: 1, skipped: 0 }),
             p2Note: "<strong>Deterministic failure signal:</strong> structured JSONL test events separate contract breaches from test assertion mismatches.",
-            p3Name: "3. Clamped fix (contract + test pass)",
+            p3Name: "Clamped fix (contract + test pass)",
             p3Tag: "1/1 passed",
             p3Html: function () {
                 return (
@@ -187,7 +187,7 @@
             title: "Retained In-Memory JSONL Session (--stdio)",
             sub: "Try multiple candidate edits against one snapshot with millisecond rollback",
             badge: "snapshot preserved",
-            p1Name: "1. Baseline check.request -> snapshot",
+            p1Name: "Baseline check.request -> snapshot",
             p1Tag: "Session init",
             p1Html: function () {
                 return esc(
@@ -201,7 +201,7 @@
                 );
             },
             p1Note: "<strong>Retained workspace state:</strong> one process keeps parsed modules, summaries, and snapshot IDs warm across edits.",
-            p2Name: "2. Candidate A (type error rejected)",
+            p2Name: "Candidate A (type error rejected)",
             p2Tag: "E1014",
             p2Text:
                 "// -> verify.request (try `a + \"oops\"`)\n" +
@@ -220,7 +220,7 @@
                     }
                 }, null, 2),
             p2Note: "<strong>Automatic rollback:</strong> failed candidate is discarded immediately; the baseline snapshot remains untouched.",
-            p3Name: "3. Candidate B (passes same snapshot)",
+            p3Name: "Candidate B (passes same snapshot)",
             p3Tag: "0 diagnostics",
             p3Html: function () {
                 return esc(
@@ -277,15 +277,9 @@
         });
     });
 
-    var copyBtn = document.getElementById("ag-copy");
-    if (copyBtn) {
-        copyBtn.addEventListener("click", function () {
-            var text = document.getElementById("ag-cli").textContent;
-            if (navigator.clipboard) navigator.clipboard.writeText(text);
-            copyBtn.textContent = "Copied";
-            setTimeout(function () { copyBtn.textContent = "Copy"; }, 1200);
-        });
-    }
+    document.getElementById("ag-copy").addEventListener("click", function () {
+        window.TorkCopy(this, document.getElementById("ag-cli").textContent);
+    });
 
     select("nil");
 })();

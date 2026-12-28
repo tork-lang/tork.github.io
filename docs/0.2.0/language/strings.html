@@ -7,26 +7,26 @@
 <meta name="description" content="Learn about Tork strings, interpolation, byte positions, escapes and raw literals.">
 <!-- seo:start -->
 <link rel="canonical" href="https://tork-lang.org/docs/0.2.0/language/strings.html">
-<meta name="theme-color" content="#fc5b01">
+<meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Strings · Tork docs">
 <meta property="og:description" content="Learn about Tork strings, interpolation, byte positions, escapes and raw literals.">
 <meta property="og:url" content="https://tork-lang.org/docs/0.2.0/language/strings.html">
-<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=2">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Strings · Tork docs">
 <meta name="twitter:description" content="Learn about Tork strings, interpolation, byte positions, escapes and raw literals.">
-<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=2">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Strings","description":"Learn about Tork strings, interpolation, byte positions, escapes and raw literals.","url":"https://tork-lang.org/docs/0.2.0/language/strings.html","image":"https://tork-lang.org/img/og-card.png?v=2","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Strings","item":"https://tork-lang.org/docs/0.2.0/language/strings.html"}]}]}</script>
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Strings","description":"Learn about Tork strings, interpolation, byte positions, escapes and raw literals.","url":"https://tork-lang.org/docs/0.2.0/language/strings.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Strings","item":"https://tork-lang.org/docs/0.2.0/language/strings.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
-<link rel="stylesheet" href="../../../css/site.css?v=29">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=41">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -57,8 +57,8 @@ abc
 <h2>Bytes</h2>
 <p><code>#s</code> gives the length in bytes. <code>s.substring(from: i, to: j)</code> returns bytes <code>i</code> through <code>j</code>, inclusive; <code>-1</code> refers to the last byte. <code>s.firstRange(of: text)</code> returns the start and end positions of the first occurrence.</p>
 <pre class="code" data-run>
-let s = &quot;mole&quot;
-let (a, b) = s.firstRange(of: &quot;ol&quot;)
+let s = &quot;gear&quot;
+let (a, b) = s.firstRange(of: &quot;ea&quot;)
 print(#s)
 print(a, b)
 print(s.substring(from: 1, to: 1), s.substring(from: -2, to: -1))
@@ -66,7 +66,7 @@ print(s.substring(from: 1, to: 1), s.substring(from: -2, to: -1))
 <pre class="output">
 4
 2	3
-m	le
+g	ar
 </pre>
 <p>A UTF-8 character can occupy more than one byte. For operations on Unicode scalars, see <a href="../library/string.html#characters">string character methods</a> and the <a href="../library/utf8.html"><code>String</code> UTF-8 API</a>.</p>
 
@@ -110,6 +110,6 @@ line two
 </article></main>
 <script src="../../../js/nav.js?v=6"></script>
 <script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=18"></script>
+<script src="../../../js/site.js?v=20"></script>
 </body>
 </html>

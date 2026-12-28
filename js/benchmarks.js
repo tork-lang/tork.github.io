@@ -1,25 +1,20 @@
-/* Tabbed kinetic benchmark showcase for index.html.
+/* Benchmarks on index.html. Timed runs turn three gears, one turn per run slowed 20x; sizes are bars.
    Every measurement matches the 15-sample Apple M1 Max (20 Dec 2026) run in tork-benchmarks/results.md. */
 (function () {
     "use strict";
 
     var rowsHost = document.getElementById("bench-list-rows");
-    var heroMultEl = document.getElementById("bench-hero-mult");
-    var heroTextEl = document.getElementById("bench-hero-text");
+    var rotorsHost = document.getElementById("bench-rotors");
+    var pickHost = document.getElementById("bench-pick");
+    var verdictEl = document.getElementById("bench-verdict");
     var noteEl = document.getElementById("bench-note");
+    var pauseBtn = document.getElementById("bench-pause");
     var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-bench-tab]"));
-    if (!rowsHost || !tabs.length) return;
-
-    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!rowsHost || !rotorsHost || !tabs.length) return;
 
     var CATEGORIES = {
         core: {
-            heroMult: "2.6×",
-            heroNum: 2.6,
-            heroPrefix: "",
-            heroSuffix: "×",
-            heroDecimals: 1,
-            heroText: "faster than Lua 5.5 on closures & calls",
+            timed: true,
             note: "Median of 15 samples per configuration on Apple M1 Max (macOS arm64), 20 Dec 2026. Tork 0.2.0, Luau 0.741, and Lua 5.5.1, interpreted, each at its fastest measured compiler level. Lower is better.",
             rows: [
                 { name: "closures",   sub: "lexical capture & upvalues", tork: 121, luau: 133, lua: 320, unit: "ms", badge: "2.64×", badgeSub: "vs Lua" },
@@ -31,12 +26,7 @@
             ]
         },
         workloads: {
-            heroMult: "2.1×",
-            heroNum: 2.1,
-            heroPrefix: "",
-            heroSuffix: "×",
-            heroDecimals: 1,
-            heroText: "faster than Lua 5.5 on binary trees & spectral norm",
+            timed: true,
             note: "Full algorithmic benchmarks from the same 15-sample Apple M1 Max (macOS arm64) run, 20 Dec 2026. Interpreted mode across all three VMs. Lower is better.",
             rows: [
                 { name: "binary trees",  sub: "generational GC stress", tork: 336, luau: 370, lua: 718, unit: "ms", badge: "2.14×", badgeSub: "vs Lua" },
@@ -48,12 +38,7 @@
             ]
         },
         memory: {
-            heroMult: "−56%",
-            heroNum: 56,
-            heroPrefix: "−",
-            heroSuffix: "%",
-            heroDecimals: 0,
-            heroText: "less allocated than Luau across all 32 workloads",
+            verdict: "56% less allocated than Luau across all 32 workloads",
             note: "Rounded memory medians including allocator reservations across all 32 workloads. Allocations count total bytes allocated including memory later freed. Lower is better.",
             rows: [
                 { name: "Allocated (32 workloads)", sub: "sum of workload medians",    tork: 1117, luau: 2513, lua: 5101, unit: "MiB", badge: "−56%", badgeSub: "vs Luau · −78% Lua" },
@@ -62,12 +47,7 @@
             ]
         },
         footprint: {
-            heroMult: "2.0×",
-            heroNum: 2.0,
-            heroPrefix: "",
-            heroSuffix: "×",
-            heroDecimals: 1,
-            heroText: "smaller bytecode than Luau across all 32 workloads",
+            verdict: "2.0× smaller bytecode than Luau across all 32 workloads",
             note: "Whole KiB (1 KiB = 1,024 B) on Apple M1 Max arm64. Runtime machine code excludes optional batteries. Lower is better.",
             rows: [
                 { name: "Bytecode (32 workloads)", sub: "compiled chunks combined",   tork: 18,  luau: 37,  lua: 42,  unit: "KiB", badge: "−51%", badgeSub: "vs Luau · −57% Lua" },
@@ -77,93 +57,70 @@
         }
     };
 
-    var animRaf = null;
-    var activeKey = "core";
+    var RUNTIMES = ["tork", "luau", "lua"];
+    var NAMES = { tork: "Tork", luau: "Luau", lua: "Lua" };
 
     function fmtNum(n) {
         return n >= 1000 ? n.toLocaleString("en-US") : String(n);
     }
 
-    function animateHeroMult(cat) {
-        if (!heroMultEl) return;
-        if (animRaf) window.cancelAnimationFrame(animRaf);
-        if (reducedMotion.matches) {
-            heroMultEl.textContent = cat.heroMult;
-            return;
-        }
-        var target = cat.heroNum;
-        var start = Math.max(0.1, target * 0.45);
-        var t0 = performance.now();
-        var dur = 260;
-        function step(now) {
-            var p = Math.min(1, (now - t0) / dur);
-            var eased = 1 - Math.pow(1 - p, 3);
-            var val = start + (target - start) * eased;
-            heroMultEl.textContent = cat.heroPrefix + val.toFixed(cat.heroDecimals) + cat.heroSuffix;
-            if (p < 1) {
-                animRaf = window.requestAnimationFrame(step);
-            } else {
-                heroMultEl.textContent = cat.heroMult;
-                animRaf = null;
-            }
-        }
-        animRaf = window.requestAnimationFrame(step);
+    /* "vs Luau · 1.21× Lua": the badge compares with the first runtime named. */
+    function verdict(r) {
+        return r.badge + " faster than " + (/^vs Luau/.test(r.badgeSub) ? "Luau" : "Lua") + " on " + r.name;
     }
 
-    function render(key, animate) {
+    function showRun(r) {
+        RUNTIMES.forEach(function (k) {
+            var el = rotorsHost.querySelector(".is-" + k);
+            el.querySelector(".gear").style.setProperty("--ms", r[k]);
+            el.querySelector("b").textContent = fmtNum(r[k]);
+        });
+        verdictEl.textContent = verdict(r);
+        pickHost.querySelectorAll("button").forEach(function (b) {
+            var on = b.textContent === r.name;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-pressed", String(on));
+        });
+    }
+
+    function barRow(r) {
+        var max = Math.max(r.tork, r.luau, r.lua);
+        return '<div class="bars-row"><h3>' + r.name + "<small>" + r.sub + "</small></h3><div>" + RUNTIMES.map(function (k) {
+            return '<div class="bar is-' + k + '"><span>' + NAMES[k] + '</span><i style="width:' + (r[k] / max * 100).toFixed(1) + '%"></i><span>' + fmtNum(r[k]) + " " + r.unit + "</span></div>";
+        }).join("") + "</div><strong>" + r.badge + "<small>" + r.badgeSub + "</small></strong></div>";
+    }
+
+    function render(key) {
         var cat = CATEGORIES[key];
         if (!cat) return;
-        activeKey = key;
-
         tabs.forEach(function (t) {
             var on = t.getAttribute("data-bench-tab") === key;
             t.classList.toggle("active", on);
             t.setAttribute("aria-selected", String(on));
+            t.tabIndex = on ? 0 : -1;
         });
-
-        if (heroTextEl) heroTextEl.textContent = cat.heroText;
-        if (noteEl) noteEl.textContent = cat.note;
-        if (animate) {
-            animateHeroMult(cat);
-        } else if (heroMultEl) {
-            heroMultEl.textContent = cat.heroMult;
+        noteEl.textContent = cat.note;
+        rotorsHost.hidden = pickHost.hidden = !cat.timed;
+        rowsHost.hidden = !!cat.timed;
+        if (!cat.timed) {
+            rowsHost.innerHTML = cat.rows.map(barRow).join("");
+            verdictEl.textContent = cat.verdict;
+            return;
         }
-
-        var html = cat.rows.map(function (r) {
-            var max = Math.max(r.tork, r.luau, r.lua, 1);
-            var pTork = Math.max(5, (r.tork / max) * 100).toFixed(1);
-            var pLuau = Math.max(5, (r.luau / max) * 100).toFixed(1);
-            var pLua = Math.max(5, (r.lua / max) * 100).toFixed(1);
-            var initW = animate && !reducedMotion.matches ? "4%" : null;
-            return (
-                '<div class="bench-list-row">' +
-                  '<div class="bench-row-label"><strong>' + r.name + '</strong><span>' + r.sub + '</span></div>' +
-                  '<div class="bench-row-tracks">' +
-                    '<div class="bench-t-line is-tork"><span class="bench-t-lang">Tork</span><span class="bench-t-rail"><span class="bench-t-fill b-tork" data-w="' + pTork + '%" style="width:' + (initW || pTork + "%") + '"></span></span></div>' +
-                    '<div class="bench-t-line"><span class="bench-t-lang">Luau</span><span class="bench-t-rail"><span class="bench-t-fill b-luau" data-w="' + pLuau + '%" style="width:' + (initW || pLuau + "%") + '"></span></span></div>' +
-                    '<div class="bench-t-line"><span class="bench-t-lang">Lua</span><span class="bench-t-rail"><span class="bench-t-fill b-lua" data-w="' + pLua + '%" style="width:' + (initW || pLua + "%") + '"></span></span></div>' +
-                  '</div>' +
-                  '<div class="bench-row-mult">' + r.badge + '<small>' + r.badgeSub + '</small></div>' +
-                  '<div class="bench-row-nums"><strong>' + fmtNum(r.tork) + " " + r.unit + '</strong><br>' + fmtNum(r.luau) + " · " + fmtNum(r.lua) + " " + r.unit + '</div>' +
-                '</div>'
-            );
-        }).join("");
-
-        rowsHost.innerHTML = html;
-
-        if (animate && !reducedMotion.matches) {
-            window.requestAnimationFrame(function () {
-                rowsHost.querySelectorAll(".bench-t-fill[data-w]").forEach(function (bar) {
-                    bar.style.width = bar.getAttribute("data-w");
-                });
-            });
-        }
+        pickHost.textContent = "";
+        cat.rows.forEach(function (r) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.textContent = r.name;
+            b.title = r.sub;
+            b.addEventListener("click", function () { showRun(r); });
+            pickHost.appendChild(b);
+        });
+        showRun(cat.rows[0]);
     }
 
     tabs.forEach(function (btn, idx) {
-        btn.addEventListener("click", function () {
-            render(btn.getAttribute("data-bench-tab"), true);
-        });
+        btn.addEventListener("click", function () { render(btn.getAttribute("data-bench-tab")); });
         btn.addEventListener("keydown", function (e) {
             var next = null;
             if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
@@ -173,10 +130,16 @@
             if (next !== null) {
                 e.preventDefault();
                 tabs[next].focus();
-                render(tabs[next].getAttribute("data-bench-tab"), true);
+                render(tabs[next].getAttribute("data-bench-tab"));
             }
         });
     });
 
-    render(activeKey, false);
+    pauseBtn.addEventListener("click", function () {
+        var paused = rotorsHost.classList.toggle("is-paused");
+        pauseBtn.textContent = paused ? "Play" : "Pause";
+        pauseBtn.setAttribute("aria-pressed", String(paused));
+    });
+
+    render("core");
 })();

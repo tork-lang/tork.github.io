@@ -7,26 +7,26 @@
 <meta name="description" content="Standard string construction, searching, transformations and Unicode scalar methods.">
 <!-- seo:start -->
 <link rel="canonical" href="https://tork-lang.org/docs/0.2.0/library/string.html">
-<meta name="theme-color" content="#fc5b01">
+<meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="String · Tork docs">
 <meta property="og:description" content="Standard string construction, searching, transformations and Unicode scalar methods.">
 <meta property="og:url" content="https://tork-lang.org/docs/0.2.0/library/string.html">
-<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=2">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="String · Tork docs">
 <meta name="twitter:description" content="Standard string construction, searching, transformations and Unicode scalar methods.">
-<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=2">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"String","description":"Standard string construction, searching, transformations and Unicode scalar methods.","url":"https://tork-lang.org/docs/0.2.0/library/string.html","image":"https://tork-lang.org/img/og-card.png?v=2","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"String","item":"https://tork-lang.org/docs/0.2.0/library/string.html"}]}]}</script>
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"String","description":"Standard string construction, searching, transformations and Unicode scalar methods.","url":"https://tork-lang.org/docs/0.2.0/library/string.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"String","item":"https://tork-lang.org/docs/0.2.0/library/string.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
-<link rel="stylesheet" href="../../../css/site.css?v=29">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=41">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -55,15 +55,15 @@
 <pre class="code" data-run>
 print(String(format: &quot;%04d&quot;, 7))
 print(String(repeating: &quot;ab&quot;, count: 3))
-print(&quot;mole&quot;.reversed())
-print(String(bytes: 109), &quot;mole&quot;.bytes(from: 1))
+print(&quot;gear&quot;.reversed())
+print(String(bytes: 103), &quot;gear&quot;.bytes(from: 1))
 print(&quot;a,b,c&quot;.split(separator: &quot;,&quot;).joined(separator: &quot;|&quot;))
 </pre>
 <pre class="output">
 0007
 ababab
-elom
-m	109
+raeg
+g	103
 a|b|c
 </pre>
 
@@ -161,7 +161,7 @@ print(items.count(), items.first(), items.last())
 <h3>Check for plain text</h3>
 <p><code>contains</code> searches for literal text rather than a pattern.</p>
 <pre class="code" data-run>
-let words = [&quot;mole-hole&quot;, &quot;mole-hill&quot;]
+let words = [&quot;gear-hole&quot;, &quot;gear-hill&quot;]
 print(words.first()!.contains(&quot;hole&quot;))
 </pre>
 <pre class="output">
@@ -196,6 +196,6 @@ go...
 </article></main>
 <script src="../../../js/nav.js?v=6"></script>
 <script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=18"></script>
+<script src="../../../js/site.js?v=20"></script>
 </body>
 </html>
