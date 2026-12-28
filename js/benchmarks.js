@@ -1,5 +1,5 @@
 /* Benchmarks on index.html. Timed runs turn three gears, one turn per run slowed 20x; sizes are bars.
-   Every measurement matches the 15-sample Apple M1 Max (20 Dec 2026) run in tork-benchmarks/results.md. */
+   Every measurement matches the 15-sample Apple M1 Max (28 Dec 2026) run in tork-benchmarks/results.md. */
 (function () {
     "use strict";
 
@@ -15,44 +15,44 @@
     var CATEGORIES = {
         core: {
             timed: true,
-            note: "Median of 15 samples per configuration on Apple M1 Max (macOS arm64), 20 Dec 2026. Tork 0.2.0, Luau 0.741, and Lua 5.5.1, interpreted, each at its fastest measured compiler level. Lower is better.",
+            note: "Median of 15 samples per configuration on Apple M1 Max (macOS arm64), 28 Dec 2026. Tork 0.3.0 (commit 108575a), Luau 0.741, and Lua 5.5.1, all interpreted (no AOT compilation), each at its fastest measured compiler level. Lower is better.",
             rows: [
-                { name: "closures",   sub: "lexical capture & upvalues", tork: 121, luau: 133, lua: 320, unit: "ms", badge: "2.64×", badgeSub: "vs Lua" },
-                { name: "calls",      sub: "register frame dispatch",    tork: 136, luau: 139, lua: 353, unit: "ms", badge: "2.60×", badgeSub: "vs Lua" },
-                { name: "array",      sub: "indexed table loops",        tork: 274, luau: 461, lua: 578, unit: "ms", badge: "2.11×", badgeSub: "vs Lua · 1.68× Luau" },
-                { name: "coroutines", sub: "stackful yield & resume",    tork: 185, luau: 224, lua: 378, unit: "ms", badge: "2.04×", badgeSub: "vs Lua · 1.21× Luau" },
-                { name: "strings",    sub: "pattern & buffer ops",       tork: 237, luau: 253, lua: 369, unit: "ms", badge: "1.56×", badgeSub: "vs Lua" },
-                { name: "methods",    sub: "inline-cached dispatch",     tork: 373, luau: 392, lua: 508, unit: "ms", badge: "1.36×", badgeSub: "vs Lua" }
+                { name: "closures",   sub: "lexical capture & upvalues", tork: 125, luau: 137, lua: 328, unit: "ms", badge: "2.61×", badgeSub: "vs Lua · 1.10× Luau" },
+                { name: "calls",      sub: "register frame dispatch",    tork: 138, luau: 137, lua: 352, unit: "ms", badge: "2.54×", badgeSub: "vs Lua · Luau 1.01× faster" },
+                { name: "array",      sub: "indexed table loops",        tork: 274, luau: 264, lua: 589, unit: "ms", badge: "2.15×", badgeSub: "vs Lua · Luau 1.04× faster" },
+                { name: "coroutines", sub: "stackful yield & resume",    tork: 176, luau: 165, lua: 375, unit: "ms", badge: "2.13×", badgeSub: "vs Lua · Luau 1.07× faster" },
+                { name: "strings",    sub: "pattern & buffer ops",       tork: 257, luau: 276, lua: 399, unit: "ms", badge: "1.55×", badgeSub: "vs Lua · 1.07× Luau" },
+                { name: "methods",    sub: "inline-cached dispatch",     tork: 369, luau: 381, lua: 499, unit: "ms", badge: "1.35×", badgeSub: "vs Lua · 1.03× Luau" }
             ]
         },
         workloads: {
             timed: true,
-            note: "Full algorithmic benchmarks from the same 15-sample Apple M1 Max (macOS arm64) run, 20 Dec 2026. Interpreted mode across all three VMs. Lower is better.",
+            note: "Full algorithmic benchmarks from the same 15-sample Apple M1 Max (macOS arm64) run, 28 Dec 2026. All three run interpreted, with no AOT compilation. Luau is faster than Tork on 9 of the 32 workloads. Lower is better.",
             rows: [
-                { name: "binary trees",  sub: "generational GC stress", tork: 336, luau: 370, lua: 718, unit: "ms", badge: "2.14×", badgeSub: "vs Lua" },
-                { name: "spectral norm", sub: "nested FP loops",        tork: 264, luau: 271, lua: 559, unit: "ms", badge: "2.12×", badgeSub: "vs Lua" },
-                { name: "fib",           sub: "deep recursion",         tork: 148, luau: 210, lua: 211, unit: "ms", badge: "1.43×", badgeSub: "vs Lua · 1.42× Luau" },
-                { name: "nbody",         sub: "orbital simulation",     tork: 526, luau: 533, lua: 744, unit: "ms", badge: "1.41×", badgeSub: "vs Lua" },
-                { name: "loops",         sub: "tight numeric loop",     tork: 243, luau: 307, lua: 325, unit: "ms", badge: "1.34×", badgeSub: "vs Lua · 1.26× Luau" },
-                { name: "fannkuch",      sub: "array permutations",     tork: 164, luau: 243, lua: 199, unit: "ms", badge: "1.48×", badgeSub: "vs Luau · 1.21× Lua" }
+                { name: "binary trees",  sub: "generational GC stress", tork: 368, luau: 389, lua: 751, unit: "ms", badge: "2.04×", badgeSub: "vs Lua · 1.06× Luau" },
+                { name: "spectral norm", sub: "nested FP loops",        tork: 268, luau: 298, lua: 568, unit: "ms", badge: "2.12×", badgeSub: "vs Lua · 1.11× Luau" },
+                { name: "fib",           sub: "deep recursion",         tork: 145, luau: 208, lua: 207, unit: "ms", badge: "1.43×", badgeSub: "vs Luau · 1.42× Lua" },
+                { name: "nbody",         sub: "orbital simulation",     tork: 528, luau: 477, lua: 751, unit: "ms", badge: "1.42×", badgeSub: "vs Lua · Luau 1.11× faster" },
+                { name: "loops",         sub: "tight numeric loop",     tork: 241, luau: 302, lua: 320, unit: "ms", badge: "1.33×", badgeSub: "vs Lua · 1.25× Luau" },
+                { name: "fannkuch",      sub: "array permutations",     tork: 162, luau: 239, lua: 197, unit: "ms", badge: "1.48×", badgeSub: "vs Luau · 1.22× Lua" }
             ]
         },
         memory: {
             verdict: "56% less allocated than Luau across all 32 workloads",
             note: "Rounded memory medians including allocator reservations across all 32 workloads. Allocations count total bytes allocated including memory later freed. Lower is better.",
             rows: [
-                { name: "Allocated (32 workloads)", sub: "sum of workload medians",    tork: 1117, luau: 2513, lua: 5101, unit: "MiB", badge: "−56%", badgeSub: "vs Luau · −78% Lua" },
+                { name: "Allocated (32 workloads)", sub: "sum of workload medians",    tork: 1116, luau: 2511, lua: 5101, unit: "MiB", badge: "−56%", badgeSub: "vs Luau · −78% Lua" },
                 { name: "Standard-state memory",    sub: "fresh VM + stdlib",          tork: 113,  luau: 249,  lua: 18,   unit: "KiB", badge: "−55%", badgeSub: "vs Luau" },
-                { name: "Highest peak heap",        sub: "largest workload median",    tork: 83,   luau: 102,  lua: 62,   unit: "MiB", badge: "−19%", badgeSub: "vs Luau" }
+                { name: "Highest peak heap",        sub: "largest workload median",    tork: 83,   luau: 160,  lua: 62,   unit: "MiB", badge: "−48%", badgeSub: "vs Luau" }
             ]
         },
         footprint: {
-            verdict: "2.0× smaller bytecode than Luau across all 32 workloads",
+            verdict: "2.1× smaller bytecode than Luau across all 32 workloads",
             note: "Whole KiB (1 KiB = 1,024 B) on Apple M1 Max arm64. Runtime machine code excludes optional batteries. Lower is better.",
             rows: [
-                { name: "Bytecode (32 workloads)", sub: "compiled chunks combined",   tork: 18,  luau: 37,  lua: 42,  unit: "KiB", badge: "−51%", badgeSub: "vs Luau · −57% Lua" },
-                { name: "Runtime + compiler",      sub: "full embeddable library",    tork: 482, luau: 755, lua: 217, unit: "KiB", badge: "−36%", badgeSub: "vs Luau" },
-                { name: "Runtime machine code",    sub: "TORK_NO_COMPILER pure C99",  tork: 251, luau: 251, lua: 170, unit: "KiB", badge: "≈ Luau", badgeSub: "0 dependencies" }
+                { name: "Bytecode (32 workloads)", sub: "compiled chunks combined",   tork: 18,  luau: 37,  lua: 42,  unit: "KiB", badge: "−53%", badgeSub: "vs Luau · −58% Lua" },
+                { name: "Runtime + compiler",      sub: "full embeddable library",    tork: 490, luau: 755, lua: 217, unit: "KiB", badge: "−35%", badgeSub: "vs Luau" },
+                { name: "Runtime machine code",    sub: "TORK_NO_COMPILER pure C99",  tork: 256, luau: 251, lua: 170, unit: "KiB", badge: "+2%", badgeSub: "vs Luau" }
             ]
         }
     };
@@ -66,7 +66,7 @@
 
     /* "vs Luau · 1.21× Lua": the badge compares with the first runtime named. */
     function verdict(r) {
-        return r.badge + " faster than " + (/^vs Luau/.test(r.badgeSub) ? "Luau" : "Lua") + " on " + r.name;
+        return r.badge + " faster than " + (/^vs Luau/.test(r.badgeSub) ? "Luau" : "Lua") + " on " + r.name + ", interpreted";
     }
 
     function showRun(r) {

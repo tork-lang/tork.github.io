@@ -70,15 +70,15 @@
     </div>
     <div id="bench-rotors">
       <div class="rotors">
-        <div class="rotor is-tork"><span class="gear" style="--ms:121" aria-hidden="true"></span><div class="rotor-read"><span>Tork 0.2.0</span><strong><b>121</b> ms</strong></div></div>
-        <div class="rotor is-luau"><span class="gear" style="--ms:133" aria-hidden="true"></span><div class="rotor-read"><span>Luau 0.741</span><strong><b>133</b> ms</strong></div></div>
-        <div class="rotor is-lua"><span class="gear" style="--ms:320" aria-hidden="true"></span><div class="rotor-read"><span>Lua 5.5.1</span><strong><b>320</b> ms</strong></div></div>
+        <div class="rotor is-tork"><span class="gear" style="--ms:125" aria-hidden="true"></span><div class="rotor-read"><span>Tork 0.3.0 VM</span><strong><b>125</b> ms</strong></div></div>
+        <div class="rotor is-luau"><span class="gear" style="--ms:137" aria-hidden="true"></span><div class="rotor-read"><span>Luau 0.741</span><strong><b>137</b> ms</strong></div></div>
+        <div class="rotor is-lua"><span class="gear" style="--ms:328" aria-hidden="true"></span><div class="rotor-read"><span>Lua 5.5.1</span><strong><b>328</b> ms</strong></div></div>
       </div>
       <p class="muted">One turn is one full run of the benchmark, slowed 20×. <button type="button" class="text-btn" id="bench-pause" aria-pressed="false">Pause</button></p>
     </div>
     <div id="bench-list-rows" hidden></div>
     <div class="bench-end">
-      <p class="verdict" id="bench-verdict" aria-live="polite">2.64× faster than Lua on closures</p>
+      <p class="verdict" id="bench-verdict" aria-live="polite">2.61× faster than Lua on closures, interpreted</p>
       <p class="muted"><span id="bench-note"></span> <a href="https://github.com/tork-lang/tork-benchmarks/blob/main/results.md">All 32 workloads and methodology</a></p>
     </div>
   </div>
@@ -195,7 +195,7 @@ tk_pcall(L, 0, 0, TK_NOHANDLER);</pre>
 <script src="js/site.js?v=21"></script>
 <script src="js/linked.js?v=1"></script>
 <script src="js/security-data.js?v=2"></script>
-<script src="js/benchmarks.js?v=7"></script>
+<script src="js/benchmarks.js?v=8"></script>
 <script src="js/home.js?v=3"></script>
 </body>
 </html>
