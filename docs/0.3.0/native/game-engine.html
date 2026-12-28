@@ -206,42 +206,7 @@ target_compile_definitions(engine PRIVATE GAME_RELEASE)
 target_link_libraries(engine PRIVATE Game_lib m)
 </pre>
 <p><code>vendor/Game-c99</code> holds the runtime, your game as C, and no Tork compiler, script source or bytecode.</p>
-<div class="callout important"><p><strong>The release needs its own description</strong>A release library does not define <code>tork_product_desc()</code> yet. Give the engine one, with a line for each module:</p></div>
-<pre class="code" data-lang="c" data-title="engine.c">
-/* A release library has no tork_product_desc(): list its modules here. */
-static int load_core(tk_State *L)
-{
-    if (tork_core_load(L, TK_GLOBALSINDEX) != TK_OK)
-        tk_error(L);
-    return 1;
-}
-
-static int load_gameplay(tk_State *L)
-{
-    if (tork_gameplay_load(L, TK_GLOBALSINDEX) != TK_OK)
-        tk_error(L);
-    return 1;
-}
-
-static const tkh_Product *tork_product_desc(void)
-{
-    static const tkh_AotModule modules[] = {
-        { "Sources/Core/core", load_core, 1 },
-        { "Sources/Gameplay/gameplay", load_gameplay, 1 }
-    };
-    static const char *const core[] = { "Sources/Core/core" };
-    static const char *const gameplay[] = { "Sources/Gameplay/gameplay" };
-    static const tkh_Library libraries[] = { { "Core", core, 1 }, { "Gameplay", gameplay, 1 } };
-    static tkh_Product product;
-    product.name = "Game";
-    product.aot_mods = modules;
-    product.naot_mods = 2;
-    product.libs = libraries;
-    product.nlibs = 2;
-    return &amp;product;
-}
-</pre>
-<p>A module’s name is its path without <code>.tork</code>. The loaders, such as <code>tork_core_load</code>, are declared in the header, and exist only when you pass <code>--emit-header</code>.</p>
+<p><code>engine.c</code> stays the same. In the release, <code>tork_product_desc()</code> lists the same modules, all of them native. <code>GAME_RELEASE</code> is for your own code, for example to leave out the reload.</p>
 <h2>Keep frames free of allocation</h2>
 <p>Put <code>@forbid(Alloc)</code> on per-frame functions in the native part. For the rest, the host library can count what each frame allocates, and warn above a limit:</p>
 <pre class="code" data-lang="c">

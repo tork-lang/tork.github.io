@@ -92,7 +92,7 @@
 <tr><td><code>@forbid(Alloc) violated in 'names' at line 3</code></td><td>That line allocates. Remove the allocation, or the attribute</td></tr>
 <tr><td><code>target 'windows-x64' is not supported yet</code></td><td>Build on macOS or Linux, or take the C files from <code>--emit-c</code></td></tr>
 <tr><td><code>unknown --backend 'llvm' (available: c)</code></td><td>Only <code>c</code> exists</td></tr>
-<tr><td>Undefined symbol <code>tork_product_desc</code></td><td>A release library does not have it. See <a href="game-engine.html#7-ship-it">the engine guide</a></td></tr>
+<tr><td>Undefined symbol <code>tork_product_desc</code></td><td>Only libraries and C projects of a package with a <code>.hybrid</code> target define it. See <a href="hybrid.html">Hot reload</a></td></tr>
 <tr><td>Undefined symbol <code>tork_&lt;module&gt;_load</code></td><td>Pass <code>--emit-header</code> to the build that makes the library or C project</td></tr>
 </tbody></table></div>
 <h2>Differences from the interpreter</h2>
@@ -111,9 +111,7 @@
 <thead><tr><th>Limit</th><th>What to do</th></tr></thead>
 <tbody>
 <tr><td>Windows is not a target yet</td><td>use the interpreter there</td></tr>
-<tr><td>The elements of typed arrays do not count towards <code>heap_limit</code></td><td>limit how much untrusted code can add, or run it in the interpreter</td></tr>
-<tr><td>In a <a href="../embedding/sandbox.html">sandboxed</a> state, a <code>Math</code> call as the last argument of another call loses its result</td><td>store the result in a constant first: <code>let root = Math.sqrt(x)</code></td></tr>
-<tr><td>In a sandboxed state, <code>String(format:)</code> is slower</td><td>build strings with interpolation in hot code</td></tr>
+<tr><td>In a <a href="../embedding/sandbox.html">sandboxed</a> state, <code>String(format:)</code> is slower</td><td>build strings with interpolation in hot code</td></tr>
 </tbody></table></div>
 <ul class="see-also">
   <li><a href="index.html">Native code</a></li>
