@@ -110,6 +110,7 @@
     if (here === "vscode") here = "plugins";
     var NAV = [
         ["features/index.html", "Language", "lang"],
+        ["features/aot.html", "Native", "aot"],
         ["features/embedding.html", "Embedding", "embedding"],
         ["features/security.html", "Security", "security"],
         ["features/agents.html", "Agents", "agents"],
@@ -153,7 +154,7 @@
         var foot = document.createElement("footer");
         foot.className = "site-foot";
         foot.innerHTML = '<div class="wrap"><span>Tork ' + window.TORK_VERSION + ", Apache License 2.0. © 2026 Erick Jung</span><nav aria-label=\"Project\">" + [
-            [GH + "/releases", "Releases"], [GH + "/issues", "Issues"], [GH + "/blob/main/docs/contributing.md", "Contributing"],
+            [GH + "/releases", "Releases"], [GH + "/issues", "Issues"],
             [root + "features/vscode.html", "VS Code"], [GH + "/blob/main/skills/tork/SKILL.md", "SKILL.md"], [root + "llms.txt", "llms.txt"]
         ].map(function (n) { return '<a href="' + n[0] + '">' + n[1] + "</a>"; }).join("") + "</nav></div>";
         body.appendChild(foot);
@@ -190,6 +191,7 @@
             '<button class="side-toggle" type="button">Browse the docs</button><div class="side-scroll">';
         window.TORK_DOCS.forEach(function (sec) {
             var open = sec.title === cur.section || sec.title === "Getting started";
+            if (!flat.some(function (p) { return p.section === sec.title; })) return;
             html += "<details" + (open ? " open" : "") + "><summary>" + esc(sec.title) + "</summary>";
             (sec.groups || [{ title: null, pages: sec.pages }]).forEach(function (g) {
                 if (g.title) html += '<div class="side-group">' + esc(g.title) + "</div>";

@@ -26,7 +26,7 @@
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="../../../css/site.css?v=41">
+<link rel="stylesheet" href="../../../css/site.css?v=44">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -130,7 +130,7 @@ print(weightedSum([10, 20, 30]))
 </pre>
 
 <h2>Host-declared domain effects</h2>
-<p>A host <a href="../toolchain/packages.html#types-of-host-modules">definition file</a> (<code>types.tork</code>) or a Tork module can declare custom capability tags with <code>effect Name</code>, tag functions that trigger them with <code>@effect(Name, ...)</code>, and forbid them across entire call trees with <code>@forbid(Name, ...)</code> (<code>E1176</code>, <code>E1179</code>). Because <code>effect</code> is contextual, it can still be used as a normal variable name.</p>
+<p>A host <a href="../toolchain/packages.html#host-types">definition file</a> (<code>types.tork</code>) or a Tork module can declare custom capability tags with <code>effect Name</code>, tag functions that trigger them with <code>@effect(Name, ...)</code>, and forbid them across entire call trees with <code>@forbid(Name, ...)</code> (<code>E1176</code>, <code>E1179</code>). Because <code>effect</code> is contextual, it can still be used as a normal variable name.</p>
 <pre class="code" data-run data-title="effects.tork">
 effect WorldWrite
 effect AssetLoad
@@ -205,7 +205,7 @@ print(ps[1].x, ps[2].x)
 <pre class="output">
 0.5	2
 </pre>
-<p><code>tork check</code> reports an allocation as <code>E1179</code>, and <a href="../toolchain/aot.html"><code>tork build --aot</code></a> checks again after optimizing. In the VM a new or copied struct is still an object, so the guarantee is about native builds.</p>
+<p><code>tork check</code> reports an allocation as <code>E1179</code>, and <a href="../native/index.html"><code>tork build --aot</code></a> checks again after optimizing. In the VM a new or copied struct is still an object, so the guarantee is about native builds.</p>
 
 <h2>Lightweight contracts</h2>
 <p><code>@requires(expr)</code> specifies a precondition proved at every call site (<code>E1180</code>) and assumed inside the function body. <code>@ensures(expr)</code> specifies a postcondition proved at every <code>return</code> (<code>E1181</code>) and propagated into the caller's control-flow state.</p>
@@ -322,11 +322,11 @@ print(model.apply(30))
   <li><a href="varargs.html">Variadic functions →</a></li>
   <li><a href="functions.html">Defining functions</a></li>
   <li><a href="../toolchain/check.html#safety-and-contracts">Type checker</a></li>
-  <li><a href="../toolchain/packages.html#types-of-host-modules">Host definition files</a></li>
+  <li><a href="../toolchain/packages.html#host-types">Host definition files</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/nav.js?v=8"></script>
 <script src="../../../js/highlight.js?v=2"></script>
-<script src="../../../js/site.js?v=21"></script>
+<script src="../../../js/site.js?v=23"></script>
 </body>
 </html>

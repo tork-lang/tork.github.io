@@ -22,7 +22,7 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 STALE_RE = re.compile(r"erickjung|0\.1\.0|0\.1\.1|editors/vscode")
-SKIP_STALE_FILES = {"playground/tork.js", "demo/engine.js", "demo/swarm.js", "demo/obby.js", "scripts/check.py"}
+SKIP_STALE_FILES = {"playground/tork.js", "demo/engine.js", "demo/shapes.js", "demo/swarm.js", "demo/obby.js", "scripts/check.py"}
 LINK_RE = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
 # Samples that intentionally demonstrate a lint warning (e.g., shadowing).
 CHECK_EXCEPTIONS = {"0.3.0-language-variables": "W1004"}
@@ -167,8 +167,26 @@ const createEngine = require("./demo/engine.js");
     process.exit(1);
   }
   const E = await createEngine({ print: () => {}, printErr: (s) => console.error(s) });
-  if (typeof E.cwrap !== "function") {
-    console.error("Demo engine missing cwrap");
+  global.window = {};
+  require("./demo/shapes.js");
+  const eLoad = E.cwrap("engine_load", "number", ["string", "string"]);
+  const eNative = E.cwrap("engine_native", "number", ["string"]);
+  const eStill = E.cwrap("engine_still", null, ["number", "number", "number"]);
+  E.cwrap("engine_init", null, ["number"])(2000);
+  const ePos = E.cwrap("engine_positions", "number", [])() >> 2;
+  for (const name in window.TORK_SHAPES) {
+    const places = ["", name].map((mode) => {
+      const ready = eLoad(window.TORK_SHAPES[name], "=scene.tork") && eNative(mode);
+      if (ready) eStill(1, 800, 600);
+      return ready && E.HEAPF32.slice(ePos, ePos + 6000).join();
+    });
+    if (!places[0] || places[0] !== places[1]) {
+      console.error("Cubes: the VM and native code disagree on " + name);
+      process.exit(1);
+    }
+  }
+  if (eLoad("let =", "=scene.tork")) {
+    console.error("Cubes: a broken script was accepted");
     process.exit(1);
   }
   const createSwarm = require("./demo/swarm.js");
@@ -205,7 +223,7 @@ const createEngine = require("./demo/engine.js");
     console.error("Tork Obby parts missing");
     process.exit(1);
   }
-  console.log("wasm ok: Playground (" + out[0] + ") + 3D Demo + Gear Swarm + Tork Obby loaded");
+  console.log("wasm ok: Playground (" + out[0] + ") + Cubes + Gear Swarm + Tork Obby loaded");
 })();
 """
     r = subprocess.run([node, "-e", script, version], cwd=ROOT, capture_output=True, text=True)

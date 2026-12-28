@@ -324,87 +324,122 @@
 
     select("classes");
 
-    /* ---- One program, annotated for Swift and Lua programmers. Notes: line -> [differs, text] ---- */
-    var LOOT =
-        "enum Loot {\n" +
-        "    case coins(amount: Double)\n" +
-        "    case item(name: String)\n" +
-        "}\n" +
-        "\n" +
-        "func label(_ loot: Loot) -> String {\n" +
-        "    switch loot {\n" +
-        "    case .coins(let n) where n >= 100: return \"a small fortune\"\n" +
-        "    case .coins(let n): return \"\\(n) coins\"\n" +
-        "    case .item(let name): return \"one \" .. name\n" +
-        "    }\n" +
-        "}\n" +
-        "\n" +
-        "func split(_ total: Double, by players: Double = 2) -> (Double, Double) {\n" +
-        "    return (total ~/ players, total % players)\n" +
-        "}\n" +
-        "\n" +
-        "var chest = [Loot.coins(amount: 120), Loot.item(name: \"lamp\")]\n" +
-        "chest.append(.coins(amount: 5))\n" +
-        "print(#chest, label(chest[1]))\n" +
-        "\n" +
-        "for (i, loot) in chest.enumerated() {\n" +
-        "    print(i, label(loot))\n" +
-        "}\n" +
-        "\n" +
-        "let (each, left) = split(125)\n" +
-        "print(\"\\(each) each, \\(left) left\")";
-    var FROM = {
-        swift: {
-            guide: ["from-swift", "Every difference from Swift"],
-            notes: {
-                2: [0, "Cases carry values."],
-                8: [0, "Patterns, bindings and where."],
-                10: [1, "Strings join with .. and not +"],
-                14: [0, "Labels and default values."],
-                15: [1, "~/ is floor division."],
-                18: [1, "120 is a Double. An Int is 120i."],
-                20: [1, "# is the length, and the first element is 1."],
-                22: [1, "The index starts at 1 here too."],
-                27: [0, "String interpolation."]
-            }
+    /* ---- The same bug in Lua and in Tork ----
+       Every output is copied from a run of Lua 5.5.1, `tork check` or `tork run`. */
+    var BUGS = [
+        {
+            "tab": "Missing value",
+            "file": "shop",
+            "lua": "local prices = { sword = 120, potion = 15 }\n\nlocal function sell(name)\n    local price = prices[name]\n    return price / 2\nend\n\nprint(sell(\"sword\"))\nprint(sell(\"shield\"))",
+            "luaLine": 5,
+            "luaOut": "60.0\nlua: shop.lua:5: attempt to perform arithmetic on a nil value (local 'price')",
+            "luaSay": "The game stops when a player tries to sell a shield.",
+            "tork": "let prices: [String: Double] = [\"sword\": 120, \"potion\": 15]\n\nfunc sell(_ name: String) -> Double {\n    let price = prices[name]\n    return price / 2\n}\n\nprint(sell(\"sword\"))\nprint(sell(\"shield\"))",
+            "torkLine": 5,
+            "torkOut": "error[E1001]: 'Double?' may be nil: unwrap it before '/'\n  --> shop.tork:5:18\n  |\n5 |     return price / 2\n  |                  ^",
+            "torkCmd": "tork check shop.tork",
+            "torkSay": "The type says the price may be missing, so you must handle it."
         },
-        lua: {
-            guide: ["from-lua", "Every difference from Lua and Luau"],
-            notes: {
-                1: [1, "Enums and classes are part of the language."],
-                6: [1, "func and braces. Types are optional, and erased."],
-                7: [1, "A real switch, with patterns."],
-                10: [0, "Strings still join with .."],
-                14: [0, "Functions return several values."],
-                15: [1, "~/ is floor division, because // is a comment."],
-                18: [1, "let and var, never local. Arrays use [ ]."],
-                19: [1, "Table functions are methods."],
-                20: [0, "# is the length, and arrays start at 1."],
-                27: [1, "Values go straight into the string."]
-            }
+        {
+            "tab": "Typo",
+            "file": "player",
+            "lua": "local player = { health = 100 }\n\nlocal function hit(amount)\n    player.heatlh = player.health - amount\nend\n\nhit(60)\nhit(60)\nprint(player.health)",
+            "luaLine": 4,
+            "luaOut": "100",
+            "luaSay": "No error. The player can never die.",
+            "tork": "class Player {\n    var health = 100\n\n    func hit(_ amount: Double) {\n        self.heatlh = self.health - amount\n    }\n}\n\nlet player = Player()\nplayer.hit(60)\nplayer.hit(60)\nprint(player.health)",
+            "torkLine": 5,
+            "torkOut": "error[E1009]: 'Player' has no member 'heatlh'\n  --> player.tork:5:14\n  |\n5 |         self.heatlh = self.health - amount\n  |              ^^^^^^",
+            "torkCmd": "tork check player.tork",
+            "torkSay": "A class has the fields it declares, and no others."
+        },
+        {
+            "tab": "New case",
+            "file": "enemy",
+            "lua": "local function speed(kind)\n    if kind == \"walker\" then return 2 end\n    if kind == \"runner\" then return 6 end\n    -- \"flyer\" was added last week\nend\n\nlocal x = 0\nx = x + speed(\"flyer\")",
+            "luaLine": 8,
+            "luaOut": "lua: enemy.lua:8: attempt to perform arithmetic on a nil value",
+            "luaSay": "Every new flyer stops the game.",
+            "tork": "enum Enemy {\n    case walker, runner\n    case flyer  // added last week\n}\n\nfunc speed(_ kind: Enemy) -> Double {\n    switch kind {\n    case .walker: return 2\n    case .runner: return 6\n    }\n}\n\nprint(speed(.flyer))",
+            "torkLine": 7,
+            "torkOut": "error[E1003]: switch does not cover Enemy.flyer\n  --> enemy.tork:7:5\n  |\n7 |     switch kind {\n  |     ^^^^^^",
+            "torkCmd": "tork check enemy.tork",
+            "torkSay": "Add an enemy, and the checker lists each switch that forgot it."
+        },
+        {
+            "tab": "Shared data",
+            "file": "spawn",
+            "lua": "local spawn = { x = 0, y = 0 }\n\nlocal a = spawn\nlocal b = spawn\na.x = 50\n\nprint(b.x)",
+            "luaLine": 5,
+            "luaOut": "50",
+            "luaSay": "No error. Moving one enemy moves them all.",
+            "tork": "struct Point {\n    var x: Double\n    var y: Double\n}\n\nlet spawn = Point(x: 0, y: 0)\nvar a = spawn\nlet b = spawn\na.x = 50\n\nprint(b.x)",
+            "torkLine": 0,
+            "torkOut": "0",
+            "torkCmd": "tork run spawn.tork",
+            "torkSay": "Nothing to catch: a struct is copied, so the bug can’t happen."
+        },
+        {
+            "tab": "Swapped values",
+            "file": "heal",
+            "lua": "local function heal(amount, seconds)\n    return amount .. \" hp over \" .. seconds .. \" s\"\nend\n\n-- meant: 50 hp over 3 seconds\nprint(heal(3, 50))",
+            "luaLine": 6,
+            "luaOut": "3 hp over 50 s",
+            "luaSay": "No error. The numbers are just wrong.",
+            "tork": "func heal(amount: Double, seconds: Double) -> String {\n    return \"\\(amount) hp over \\(seconds) s\"\n}\n\n// meant: 50 hp over 3 seconds\nprint(heal(3, 50))",
+            "torkLine": 6,
+            "torkOut": "error[E1024]: argument 1 needs the label 'amount:'\n  --> heal.tork:6:12\n  |\n6 | print(heal(3, 50))\n  |            ^",
+            "torkCmd": "tork check heal.tork",
+            "torkSay": "Arguments have names, so the call says what each number is."
+        },
+        {
+            "tab": "Hidden garbage",
+            "file": "update",
+            "lua": "local function update(bullets, dt)\n    for i, b in ipairs(bullets) do\n        bullets[i] = { x = b.x + b.vx * dt, vx = b.vx }\n    end\nend\n\nlocal bullets = {}\nfor i = 1, 1000 do bullets[i] = { x = 0, vx = i } end\n\ncollectgarbage(\"stop\")\nlocal before = collectgarbage(\"count\")\nfor frame = 1, 60 do update(bullets, 1 / 60) end\nprint((collectgarbage(\"count\") - before) // 1 .. \" KB of garbage a second\")",
+            "luaLine": 3,
+            "luaOut": "5625.0 KB of garbage a second",
+            "luaSay": "No error. The game stutters when the collector runs.",
+            "tork": "class Bullet {\n    var x = 0\n    var vx = 0\n}\n\n@forbid(Alloc)\npublic func update(_ bullets: [Bullet], dt: Double) {\n    for i in 1...#bullets {\n        let b = bullets[i]\n        bullets[i] = Bullet(x: b.x + b.vx * dt, vx: b.vx)\n    }\n}",
+            "torkLine": 10,
+            "torkOut": "error[E1179]: 'update' forbids effect 'Alloc', which is performed here\n  --> update.tork:10:22\n   |\n10 |         bullets[i] = Bullet(x: b.x + b.vx * dt, vx: b.vx)\n   |                      ^^^^^^",
+            "torkCmd": "tork check update.tork",
+            "torkSay": "This function promises not to allocate, and the checker holds it to that."
         }
-    };
-    function annotate(from) {
-        var f = FROM[from], differ = 0;
-        document.getElementById("read-lines").innerHTML = LOOT.split("\n").map(function (text, i) {
-            var note = f.notes[i + 1];
-            if (note && note[0]) differ++;
-            return '<div class="read-ln' + (note && note[0] ? " on" : "") + '"><span>' + (i + 1) + "</span><code>" + (HL.tork(text) || " ") + "</code>" +
-                (note ? "<em>" + HL.escape(note[1]) + "</em>" : "") + "</div>";
+    ];
+    var LUA_KEY = /\b(local|function|return|if|then|end|for|in|do|while|nil|and|or|not|else)\b/;
+
+    function lua(text) {
+        return text.split(/(--.*$|"[^"]*"|\b\d+(?:\.\d+)?\b|\b[a-z]+\b)/).map(function (t) {
+            var cls = /^--/.test(t) ? "com" : /^"/.test(t) ? "str" : /^\d/.test(t) ? "num" : LUA_KEY.test(t) ? "key" : "";
+            return cls ? '<span class="tk-' + cls + '">' + HL.escape(t) + "</span>" : HL.escape(t);
         }).join("");
-        document.getElementById("read-say").textContent = differ + " of " + LOOT.split("\n").length + " lines are new to you.";
-        var guide = document.getElementById("read-guide");
-        guide.href = "../docs/0.3.0/start/" + f.guide[0] + ".html";
-        guide.textContent = f.guide[1];
-        document.querySelectorAll("[data-from]").forEach(function (b) {
-            var on = b.getAttribute("data-from") === from;
-            b.classList.toggle("active", on);
-            b.setAttribute("aria-pressed", String(on));
-        });
     }
-    document.querySelectorAll("[data-from]").forEach(function (b) {
-        b.addEventListener("click", function () { annotate(b.getAttribute("data-from")); });
+    function lines(id, code, bad, paint) {
+        document.getElementById(id).innerHTML = code.split("\n").map(function (text, i) {
+            return '<div class="ln' + (i + 1 === bad ? " on" : "") + '"><span>' + (i + 1) + "</span><span>" + paint(text) + "</span></div>";
+        }).join("");
+    }
+    var bugTabs = document.getElementById("bug-tabs");
+    function showBug(n) {
+        var b = BUGS[n], put = function (id, text) { document.getElementById(id).textContent = text; };
+        Array.prototype.forEach.call(bugTabs.children, function (t, i) {
+            t.classList.toggle("active", i === n);
+            t.setAttribute("aria-pressed", String(i === n));
+        });
+        lines("bug-lua", b.lua, b.luaLine, lua);
+        lines("bug-tork", b.tork, b.torkLine, HL.tork);
+        put("bug-lua-file", b.file + ".lua"); put("bug-lua-cmd", "lua " + b.file + ".lua");
+        put("bug-lua-out", b.luaOut); put("bug-lua-say", b.luaSay);
+        put("bug-tork-file", b.file + ".tork"); put("bug-tork-cmd", b.torkCmd);
+        put("bug-tork-out", b.torkOut); put("bug-tork-say", b.torkSay);
+        document.getElementById("bug-play").href = "../playground.html#code=" + shareCode(b.tork + "\n");
+    }
+    BUGS.forEach(function (b, n) {
+        var t = document.createElement("button");
+        t.type = "button";
+        t.textContent = b.tab;
+        t.addEventListener("click", function () { showBug(n); });
+        bugTabs.appendChild(t);
     });
-    document.getElementById("read-play").href = "../playground.html#code=" + shareCode(LOOT + "\n");
-    annotate("swift");
+    showBug(0);
 })();

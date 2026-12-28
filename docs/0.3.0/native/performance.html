@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing fast code · Tork docs</title>
+<meta name="description" content="What Tork compiles to plain C, how types map to C, and how to find allocations.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/native/performance.html">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../../../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="Writing fast code · Tork docs">
+<meta property="og:description" content="What Tork compiles to plain C, how types map to C, and how to find allocations.">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/native/performance.html">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Writing fast code · Tork docs">
+<meta name="twitter:description" content="What Tork compiles to plain C, how types map to C, and how to find allocations.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Writing fast code","description":"What Tork compiles to plain C, how types map to C, and how to find allocations.","url":"https://tork-lang.org/docs/0.3.0/native/performance.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Writing fast code","item":"https://tork-lang.org/docs/0.3.0/native/performance.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=44">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="native/performance">
+<main class="wrap docs"><article class="prose">
+<h1>Writing fast code</h1>
+<p class="lead">Native code is fastest where the compiler knows the types. Annotate the parameters and results of hot functions, and keep their data in structs and typed arrays.</p>
+<h2>An example</h2>
+<pre class="code" data-run data-title="particles.tork">
+struct Particle {
+    var x: Double = 0.0
+    var vx: Double = 1.0
+}
+
+@forbid(Alloc)
+func step(_ ps: [Particle], _ dt: Double) -&gt; Double {
+    var sum = 0.0
+    for i in 1...#ps {
+        ps[i].x += ps[i].vx * dt
+        sum += ps[i].x
+    }
+    return sum
+}
+
+var particles: [Particle] = []
+for i in 1...1000 { particles.append(Particle(x: i)) }
+print(step(particles, 0.5))
+</pre>
+<pre class="output">
+501000
+</pre>
+<p>In a native build, the loop in <code>step</code> is a C loop over one block of memory. It makes no calls and allocates nothing.</p>
+<h2>What gets fast</h2>
+<ul>
+  <li><strong>Numbers, booleans, vectors and <a href="../language/structs.html">structs</a></strong> are C values: no tags and no allocation.</li>
+  <li><strong>Typed arrays</strong> such as <code>[Double]</code> and <code>[Particle]</code> are contiguous buffers.</li>
+  <li><strong>Calls between typed functions</strong> of one module are direct C calls, and the C compiler can inline small ones.</li>
+  <li><strong><code>Math</code> functions</strong> such as <code>Math.sqrt</code> call the C math library directly.</li>
+  <li><strong><code>for</code> loops over a range</strong> count with an integer, and check array bounds once before the loop where they can.</li>
+  <li><strong>Everything else</strong>, including untyped code, closures and coroutines, uses the same runtime as the interpreter.</li>
+</ul>
+<h2>How types map to C</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Tork</th><th>C, in typed functions</th></tr></thead>
+<tbody>
+<tr><td><code>Double</code></td><td><code>double</code></td></tr>
+<tr><td><code>Int</code></td><td><code>int64_t</code>, wrapping on overflow</td></tr>
+<tr><td><code>Bool</code></td><td><code>int</code></td></tr>
+<tr><td><code>Vector</code></td><td>a struct of three <code>float</code>s</td></tr>
+<tr><td><code>struct</code></td><td>a C <code>struct</code> on the stack, with its layout checked when it compiles</td></tr>
+<tr><td><code>[Double]</code>, <code>[Particle]</code></td><td>one buffer, read as <code>data[i - 1].x</code></td></tr>
+<tr><td><code>class</code>, tables, closures, <code>Any</code></td><td><code>tk_Value</code>, the runtime’s tagged value</td></tr>
+</tbody></table></div>
+<h2>Structs or classes</h2>
+<p>Use a <code>struct</code> for data that you keep in large numbers and visit every frame: particles, bullets, transforms. Use a <code>class</code> for things with an identity that several places share. An array of 1,000 structs with three <code>Double</code>s takes about 201 KB in the interpreter and 25 KB in a native build.</p>
+<p>A struct moves to the heap where untyped code receives it, so give the functions that take it a typed parameter.</p>
+<h2>Forbid allocation</h2>
+<p><code>@forbid(Alloc)</code> makes the build fail if a function, or one it calls, would allocate:</p>
+<pre class="code" data-title="bad.tork" data-fragment>
+@forbid(Alloc)
+func names(_ n: Double) -&gt; [Double] {
+    return [n]
+}
+</pre>
+<pre class="output">
+tork build --aot: bad.tork: @forbid(Alloc) violated in 'names' at line 3: 'TNEW' requires GC/heap allocation
+</pre>
+<p>See <a href="../language/attributes-effects-contracts.html">Attributes, effects and contracts</a>.</p>
+<h2>Find allocations</h2>
+<p><code>--report=alloc</code> lists allocations left inside loops, structs that had to move to the heap, and large struct copies, each with its line:</p>
+<pre class="code" data-lang="shell">
+tork build --aot -O 2 --report=alloc game.tork -o game
+</pre>
+<pre class="output">
+game.tork:8: note[aot]: heap allocation of class 'Enemy' inside loop in 'spawn' (all fields are scalar; consider 'struct')
+game.tork: note[aot]: alloc summary: 1 loop heap allocation(s), 0 boxed struct(s), 0 large struct copy(s) in loops
+</pre>
+<h2>See what it generates</h2>
+<p>Three commands show a program at each stage: bytecode, typed intermediate form, and C.</p>
+<pre class="code" data-lang="shell">
+tork disasm particles.tork
+tork disasm --tir particles.tork
+tork build --aot -O 2 --emit-c out particles.tork
+</pre>
+<p>In the intermediate form, a type such as <code>:Double</code> after an instruction means that its result is a plain C value. If a hot function shows few types, add annotations until it does.</p>
+<ul class="see-also">
+  <li><a href="c-compilers.html">C compilers →</a></li>
+  <li><a href="../language/structs.html">Structs</a></li>
+  <li><a href="index.html">Native code</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=8"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=23"></script>
+</body>
+</html>

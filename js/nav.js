@@ -132,8 +132,6 @@ window.TORK_DOCS = [
         ["toolchain/run", "Running and the REPL", "tork run repl"],
         ["toolchain/packages", "Packages", "package manifest tork new types effect"],
         ["toolchain/build", "Building", "bytecode bundle c array strip symbolicate symbol-map profile encrypt mangle hardening"],
-        ["toolchain/aot", "Ahead-of-time compilation", "aot native c99 compile tork2c release extern header emit-c alloc", "0.3.0"],
-        ["toolchain/targets", "Targets and hybrid programs", "target kit doctor cross compile ios android wasm portable-c99 hybrid hot reload", "0.3.0"],
         ["toolchain/test", "Tests and benchmarks", "tork test tork bench"],
         ["toolchain/fmt", "Formatter", "tork fmt"],
         ["toolchain/lint", "Linter", "tork lint rules"],
@@ -142,6 +140,27 @@ window.TORK_DOCS = [
         ["toolchain/doc", "Documentation", "tork doc"],
         ["toolchain/debug", "Debugger", "tork debug breakpoints dap"],
         ["toolchain/disasm", "Disassembler", "tork disasm bytecode"]
+    ] },
+    { title: "Native code", groups: [
+        { title: "Using it", pages: [
+            ["native/index", "Overview", "aot native compile ahead of time build", "0.3.0"],
+            ["native/performance", "Writing fast code", "performance speed struct typed array alloc forbid report tir emit-c", "0.3.0"],
+            ["native/c-compilers", "C compilers", "cc clang gcc ftlc flags optimization level cflags", "0.3.0"],
+            ["native/targets", "Targets and releases", "target kit doctor cross compile ios android wasm web console portable-c99 release modding", "0.3.0"]
+        ] },
+        { title: "Integrating it", pages: [
+            ["native/game-engine", "Adding Tork to a game engine", "game engine unreal unity godot console cmake frame update plugin", "0.3.0"],
+            ["native/c-interop", "Calling C, and being called", "extern header emit-header c api interop", "0.3.0"],
+            ["native/hybrid", "Hot reload", "hybrid hot live reload modules tork_host", "0.3.0"]
+        ] },
+        { title: "How it works", pages: [
+            ["native/architecture", "Architecture", "tir passes optimizer pipeline runtime abi gc coroutine", "0.3.0"],
+            ["native/why-c", "Why it generates C", "tork2c c99 il2cpp llvm jit", "0.3.0"],
+            ["native/backends", "Backends", "backend llvm native future tork2c interface", "0.3.0"]
+        ] },
+        { title: "Reference", pages: [
+            ["native/reference", "Flags, messages and differences", "options flags errors environment variables limits differences vm", "0.3.0"]
+        ] }
     ] },
     { title: "Embedding", pages: [
         ["embedding/index", "Overview", "embedding libtork host"],

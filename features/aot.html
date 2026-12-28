@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Native Code (AOT) · Features · Tork</title>
+<meta name="description" content="Compile Tork scripts to native programs. Race the interpreter against AOT, read the C99 each line becomes, see struct arrays packed in memory, and pick a target.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/features/aot.html">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="Native Code (AOT) · Features · Tork">
+<meta property="og:description" content="Compile Tork scripts to native programs. Race the interpreter against AOT, read the C99 each line becomes, see struct arrays packed in memory, and pick a target.">
+<meta property="og:url" content="https://tork-lang.org/features/aot.html">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Native Code (AOT) · Features · Tork">
+<meta name="twitter:description" content="Compile Tork scripts to native programs. Race the interpreter against AOT, read the C99 each line becomes, see struct arrays packed in memory, and pick a target.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Native Code (AOT)","description":"Compile Tork scripts to native programs. Race the interpreter against AOT, read the C99 each line becomes, see struct arrays packed in memory, and pick a target.","url":"https://tork-lang.org/features/aot.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://tork-lang.org/features/"},{"@type":"ListItem","position":3,"name":"Native Code (AOT)","item":"https://tork-lang.org/features/aot.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../css/site.css?v=44">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../" data-nav="features" data-subnav="aot">
+<main>
+<section class="top" style="padding-bottom:0"><div class="wrap">
+  <h1>Same script. Native code.</h1>
+  <p class="lead"><code>tork build --aot</code> turns a script into C99, and your C compiler turns that into a program. The language stays the same, and errors still name your file and line.</p>
+</div></section>
+
+<section id="race" aria-label="Interpreter and AOT benchmarks" style="padding-block:clamp(32px,4vw,56px) var(--band)"><div class="wrap">
+  <div class="pick" id="race-pick" role="group" aria-label="Benchmark" style="margin-left:-12px"></div>
+  <div id="race-rotors">
+    <div class="rotors rotors-2">
+      <div class="rotor is-luau"><span class="gear" aria-hidden="true"></span><div class="rotor-read"><span>Interpreted<br><code>tork run</code></span><strong><b id="race-vm"></b> ms</strong></div></div>
+      <div class="rotor is-tork"><span class="gear" aria-hidden="true"></span><div class="rotor-read"><span>Native<br><code>tork build --aot -O 2</code></span><strong><b id="race-aot"></b> ms</strong></div></div>
+    </div>
+    <p class="muted">One turn is one full run of the benchmark, slowed 100×. <button type="button" class="text-btn" id="race-pause" aria-pressed="false">Pause</button></p>
+  </div>
+  <p class="verdict" id="race-verdict" aria-live="polite" style="margin-top:28px"></p>
+  <div class="field" id="race-field"></div>
+  <p class="muted" id="race-note" style="margin-top:24px;font-size:15px"></p>
+</div></section>
+
+<section class="band" id="c" style="padding-top:0"><div class="wrap">
+  <div class="split">
+    <h2>Read what it wrote.</h2>
+    <p class="lead">Pick a line. Interpreted, it becomes bytecode. Compiled, it becomes C you can open, step through and ship.</p>
+  </div>
+  <div class="byte-bar">
+    <div class="seg" role="group" aria-label="What the line becomes">
+      <button type="button" aria-pressed="false" data-becomes="vm">Bytecode</button>
+      <button type="button" class="active" aria-pressed="true" data-becomes="aot">C99</button>
+    </div>
+    <p class="byte-say" id="c-say" aria-live="polite"></p>
+  </div>
+  <div class="linked">
+    <div class="pane">
+      <div class="pane-bar"><span>boids.tork</span><a class="act" id="c-play" href="../playground.html">Open in playground</a></div>
+      <div class="lines" id="c-src"></div>
+    </div>
+    <div class="pane">
+      <div class="pane-bar"><span id="c-title"></span></div>
+      <pre id="c-ops"></pre>
+      <p class="pane-note" id="c-note"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="hot" id="memory" style="padding-top:var(--band)"><div class="wrap">
+  <div class="split">
+    <h2>A thousand boids, side by side.</h2>
+    <p class="lead">Interpreted, every <code>Boid</code> is an object of its own. Compiled, a <code>[Boid]</code> is one block of memory, 24 bytes after 24 bytes.</p>
+  </div>
+  <p class="kb" aria-live="polite"><span id="mem-kb"></span><small>KB</small></p>
+  <div class="kb-bar">
+    <div class="seg" role="group" aria-label="Build">
+      <button type="button" aria-pressed="false" data-mem="vm">Interpreted</button>
+      <button type="button" class="active" aria-pressed="true" data-mem="aot">Native</button>
+    </div>
+    <p id="mem-say"></p>
+  </div>
+</div>
+<div class="cells" id="mem-cells" role="img"></div>
+<div class="wrap"><p style="padding-block:20px var(--band)">Each square is 64 bytes. Memory held by 1,000 appended elements on macOS arm64.</p></div>
+</section>
+
+<section class="band" id="targets"><div class="wrap">
+  <div class="split">
+    <h2>Build it for there, from here.</h2>
+    <p class="lead">One command per platform. You bring that platform’s C compiler; <code>tork doctor</code> tells you what is missing.</p>
+  </div>
+  <div class="kinds" role="group" aria-label="Platform" id="tg-pick"></div>
+  <div class="cmd"><code id="tg-cmd"></code><button type="button" id="tg-copy">Copy</button></div>
+  <p class="linked-say" id="tg-say" aria-live="polite"></p>
+  <div class="rows rows-2" id="tg-rows" style="margin-top:28px"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 style="margin-bottom:48px">Before you ship.</h2>
+  <div class="rows">
+    <a class="row" href="../docs/0.3.0/native/hybrid.html"><h3>Keep reloading while you build</h3><p>Mark a module <code>.hybrid</code>: debug builds run it on the VM, so a host can reload it live. Release builds compile it like the rest.</p><span class="go">Hybrid programs</span></a>
+    <a class="row" href="../docs/0.3.0/native/targets.html"><h3>Leave the compiler at home</h3><p><code>--release</code> ships no compiler, no <code>loadString</code> and no bytecode.</p><span class="go">Build configurations</span></a>
+    <a class="row" href="../docs/0.3.0/native/reference.html#differences-from-the-interpreter"><h3>Know what differs</h3><p>Typed arrays are packed, so reading past the end is an error unless your code tests for <code>nil</code>. The guide lists every difference.</p><span class="go">AOT guide</span></a>
+    <a class="row" href="../docs/0.3.0/language/structs.html"><h3>Give it types to work with</h3><p>Structs and typed arrays are what become plain C. Untyped code still compiles, but gains less.</p><span class="go">Structs</span></a>
+  </div>
+</div></section>
+</main>
+<script src="../js/nav.js?v=8"></script>
+<script src="../js/highlight.js?v=2"></script>
+<script src="../js/site.js?v=23"></script>
+<script src="../js/features-aot.js?v=1"></script>
+</body>
+</html>

@@ -26,7 +26,7 @@
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="../../../css/site.css?v=41">
+<link rel="stylesheet" href="../../../css/site.css?v=44">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -65,7 +65,7 @@ let package = Package(
 )
 </pre>
 
-<p>An executable target lives in <code>Sources/&lt;name&gt;/</code> and has a <code>main.tork</code>. A library target is <code>Sources/&lt;name&gt;/</code>. A test target is <code>Tests/&lt;name&gt;/</code>. In <a href="targets.html#hybrid-programs">native builds</a>, <code>mode: .hybrid</code> on an executable or library target keeps it reloadable while debugging. <code>tork</code> writes its own files under <code>.build/</code>. In a package, <code>tork run</code> with no file runs the executable product.</p>
+<p>An executable target lives in <code>Sources/&lt;name&gt;/</code> and has a <code>main.tork</code>. A library target is <code>Sources/&lt;name&gt;/</code>. A test target is <code>Tests/&lt;name&gt;/</code>. In <a href="../native/hybrid.html">native builds</a>, <code>mode: .hybrid</code> on an executable or library target keeps it reloadable while debugging. <code>tork</code> writes its own files under <code>.build/</code>. In a package, <code>tork run</code> with no file runs the executable product.</p>
 <h2>Create and run a package</h2>
 <p>The generated executable imports the library target. Run the default product, pass it a name, and run its test:</p>
 <pre class="code" data-lang="shell">
@@ -123,8 +123,8 @@ let package = Package(
   <li><a href="../language/modules.html">Modules</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/nav.js?v=8"></script>
 <script src="../../../js/highlight.js?v=2"></script>
-<script src="../../../js/site.js?v=21"></script>
+<script src="../../../js/site.js?v=23"></script>
 </body>
 </html>

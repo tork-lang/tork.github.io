@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adding Tork to a game engine · Tork docs</title>
+<meta name="description" content="Build game code as a native library, bind your engine, call it each frame, reload it while you work, and ship it as C.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/native/game-engine.html">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../../../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="Adding Tork to a game engine · Tork docs">
+<meta property="og:description" content="Build game code as a native library, bind your engine, call it each frame, reload it while you work, and ship it as C.">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/native/game-engine.html">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Adding Tork to a game engine · Tork docs">
+<meta name="twitter:description" content="Build game code as a native library, bind your engine, call it each frame, reload it while you work, and ship it as C.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Adding Tork to a game engine","description":"Build game code as a native library, bind your engine, call it each frame, reload it while you work, and ship it as C.","url":"https://tork-lang.org/docs/0.3.0/native/game-engine.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Adding Tork to a game engine","item":"https://tork-lang.org/docs/0.3.0/native/game-engine.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=44">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="native/game-engine">
+<main class="wrap docs"><article class="prose">
+<h1>Adding Tork to a game engine</h1>
+<p class="lead">This guide adds a small game to a C or C++ engine. The hot part is native, the gameplay part reloads while the game runs, and the release is plain C that your engine’s own build compiles.</p>
+<p>It has four parts:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Part</th><th>Written in</th><th>During development</th><th>In a release</th></tr></thead>
+<tbody>
+<tr><td>Engine</td><td>C or C++</td><td>native</td><td>native</td></tr>
+<tr><td><code>Core</code>: bullets, movement</td><td>Tork, <code>mode: .aot</code></td><td>native</td><td>native</td></tr>
+<tr><td><code>Gameplay</code>: rules, tuning</td><td>Tork, <code>mode: .hybrid</code></td><td>interpreted, reloadable</td><td>native</td></tr>
+<tr><td><code>Engine</code> module</td><td>C functions that scripts call</td><td>C</td><td>C</td></tr>
+</tbody></table></div>
+<h2>1. Lay out the package</h2>
+<pre class="code" data-lang="tork" data-title="Package.tork" data-fragment>
+let package = Package(
+    name: "Game",
+    types: [Engine: ["Engine/types.tork"]],
+    products: [.library(name: "Game", targets: ["Core", "Gameplay"])],
+    targets: [
+        .library(name: "Core", mode: .aot),
+        .library(name: "Gameplay", dependencies: ["Core"], mode: .hybrid),
+    ]
+)
+</pre>
+<p><code>types</code> tells the type checker what the engine offers. The file declares one function:</p>
+<pre class="code" data-lang="tork" data-title="Engine/types.tork" data-fragment>
+/// Draws one line of text.
+let drawText: (String) -&gt; ()
+</pre>
+<h2>2. Write the game</h2>
+<p>Keep large arrays and loops in the native part:</p>
+<pre class="code" data-lang="tork" data-title="Sources/Core/core.tork" data-fragment>
+public struct Bullet {
+    var x: Double
+    var vx: Double
+}
+
+var bullets: [Bullet] = []
+
+public func fire(_ x: Double, _ vx: Double) {
+    bullets.append(Bullet(x: x, vx: vx))
+}
+
+@forbid(Alloc)
+func move(_ bs: [Bullet], _ dt: Double) -&gt; Double {
+    var farthest = 0.0
+    for i in 1...#bs {
+        bs[i].x += bs[i].vx * dt
+        if bs[i].x &gt; farthest { farthest = bs[i].x }
+    }
+    return farthest
+}
+
+public func step(_ dt: Double) -&gt; Double {
+    return move(bullets, dt)
+}
+</pre>
+<p>Keep what designers change in the reloadable part:</p>
+<pre class="code" data-lang="tork" data-title="Sources/Gameplay/gameplay.tork" data-fragment>
+import Engine
+import Core
+
+let speed = 10
+
+public func start(_ level: Double) {
+    Core.fire(0, speed)
+}
+
+public func update(_ dt: Double) {
+    let farthest = Core.step(dt)
+    Engine.drawText("bullet at \(farthest)")
+}
+</pre>
+<h2>3. Offer engine functions</h2>
+<p>Register a module, and scripts can write <code>import Engine</code>:</p>
+<pre class="code" data-lang="c" data-title="engine.c">
+/* What scripts see as `import Engine`. */
+static int draw_text(tk_State *L)
+{
+    printf("draw: %s\n", tkL_checkstring(L, 1));
+    return 0;
+}
+
+static int open_engine(tk_State *L)
+{
+    static const tkL_Reg functions[] = { { "drawText", draw_text }, { NULL, NULL } };
+    tk_newtable(L);
+    tkL_register(L, NULL, functions);
+    return 1;
+}
+</pre>
+<h2>4. Start it, and call it each frame</h2>
+<p><code>tork_product_desc()</code> describes the package, and <code>tkh_open_product</code> makes its modules available to <code>require</code>. Both use <code>tork_host.h</code>, a small C library that comes with Tork.</p>
+<pre class="code" data-lang="c" data-title="engine.c">
+#include "tork_lib.h"
+#include "tork_host.h"
+#include "game.h"
+
+tk_State *L = tk_newstate(NULL, NULL, NULL);
+tk_openlibs(L);
+tkL_registermodule(L, "Engine", open_engine);
+if (tkh_open_product(L, tork_product_desc()) != TK_OK)
+    fprintf(stderr, "%s\n", tk_tostring(L, -1));
+
+call_gameplay(L, "start", 0);
+while (engine_is_running()) {
+    call_gameplay(L, "update", engine_delta_time());
+    tk_gc(L, TK_GC_STEP, 64);
+    engine_present();
+}
+tk_close(L);
+</pre>
+<p>Call scripts in protected mode, so that an error in a script never takes the engine down:</p>
+<pre class="code" data-lang="c" data-title="engine.c">
+/* Calls Gameplay.&lt;name&gt;(number). A script error is printed, and the game goes on. */
+static void call_gameplay(tk_State *L, const char *name, double number)
+{
+    tk_getglobal(L, "require");
+    tk_pushstring(L, "Gameplay");
+    if (tk_pcall(L, 1, 1, TK_NOHANDLER) == TK_OK) {
+        tk_getfield(L, -1, name);
+        tk_pushnumber(L, number);
+        if (tk_pcall(L, 1, 0, TK_NOHANDLER) == TK_OK) {
+            tk_pop(L, 1);
+            return;
+        }
+    }
+    fprintf(stderr, "%s\n", tk_tostring(L, -1));
+    tk_settop(L, 0);
+}
+</pre>
+<ul>
+  <li><strong>Garbage collection:</strong> <code>TK_GC_STEP</code> does a little of the collector’s work, here 64 KB at a time, at a moment you choose.</li>
+  <li><strong>Tasks:</strong> if scripts use <code>Task</code> or <code>async</code>, also call <code>tk_taskstep</code> each frame. See <a href="../embedding/tasks.html">Driving tasks</a>.</li>
+  <li><strong>Threads:</strong> use a <code>tk_State</code> from one thread at a time.</li>
+</ul>
+<h2>5. Build it for development</h2>
+<pre class="code" data-lang="shell">
+tork build --aot -O 2 --kind lib --emit-header debug/game.h -o debug
+</pre>
+<p>This writes <code>debug/libGame.a</code> and the header. Link them with <code>libtorkhost.a</code>, <code>libtork_aot.a</code> and <code>libtork.a</code>, in that order, from a <a href="targets.html#runtime-kits">runtime kit</a>. Four frames of half a second print:</p>
+<pre class="output">
+draw: bullet at 5
+draw: bullet at 10
+draw: bullet at 15
+draw: bullet at 20
+</pre>
+<h2>6. Reload while the game runs</h2>
+<p>When <code>gameplay.tork</code> changes on disk, reload it between two frames:</p>
+<pre class="code" data-lang="c" data-title="engine.c">
+if (tkh_reload_module(L, tork_product_desc(), "Sources/Gameplay/gameplay") != TK_OK) {
+    fprintf(stderr, "reload: %s\n", tk_tostring(L, -1));
+    tk_pop(L, 1);
+}
+</pre>
+<p>The bullets stay where they are, because they belong to <code>Core</code>. If the edit has an error, the old code keeps running. <a href="hybrid.html">Hot reload</a> covers what is kept and what is not.</p>
+<h2>7. Ship it</h2>
+<p>For a release, export C and let your engine’s build compile it, for every platform it supports:</p>
+<pre class="code" data-lang="shell">
+tork build --aot --release -O 2 --target portable-c99 --emit-header release/game.h -o vendor
+</pre>
+<pre class="code" data-lang="text" data-title="CMakeLists.txt">
+cmake_minimum_required(VERSION 3.16)
+project(MyEngine C)
+add_subdirectory(vendor/Game-c99 EXCLUDE_FROM_ALL)
+add_executable(engine engine.c)
+target_include_directories(engine PRIVATE release)
+target_compile_definitions(engine PRIVATE GAME_RELEASE)
+target_link_libraries(engine PRIVATE Game_lib m)
+</pre>
+<p><code>vendor/Game-c99</code> holds the runtime, your game as C, and no Tork compiler, script source or bytecode.</p>
+<div class="callout important"><p><strong>The release needs its own description</strong>A release library does not define <code>tork_product_desc()</code> yet. Give the engine one, with a line for each module:</p></div>
+<pre class="code" data-lang="c" data-title="engine.c">
+/* A release library has no tork_product_desc(): list its modules here. */
+static int load_core(tk_State *L)
+{
+    if (tork_core_load(L, TK_GLOBALSINDEX) != TK_OK)
+        tk_error(L);
+    return 1;
+}
+
+static int load_gameplay(tk_State *L)
+{
+    if (tork_gameplay_load(L, TK_GLOBALSINDEX) != TK_OK)
+        tk_error(L);
+    return 1;
+}
+
+static const tkh_Product *tork_product_desc(void)
+{
+    static const tkh_AotModule modules[] = {
+        { "Sources/Core/core", load_core, 1 },
+        { "Sources/Gameplay/gameplay", load_gameplay, 1 }
+    };
+    static const char *const core[] = { "Sources/Core/core" };
+    static const char *const gameplay[] = { "Sources/Gameplay/gameplay" };
+    static const tkh_Library libraries[] = { { "Core", core, 1 }, { "Gameplay", gameplay, 1 } };
+    static tkh_Product product;
+    product.name = "Game";
+    product.aot_mods = modules;
+    product.naot_mods = 2;
+    product.libs = libraries;
+    product.nlibs = 2;
+    return &amp;product;
+}
+</pre>
+<p>A module’s name is its path without <code>.tork</code>. The loaders, such as <code>tork_core_load</code>, are declared in the header, and exist only when you pass <code>--emit-header</code>.</p>
+<h2>Keep frames free of allocation</h2>
+<p>Put <code>@forbid(Alloc)</code> on per-frame functions in the native part. For the rest, the host library can count what each frame allocates, and warn above a limit:</p>
+<pre class="code" data-lang="c">
+tkh_FrameProfiler profiler;
+tkh_frame_profiler_attach(L, &amp;profiler, 0, NULL, NULL); /* warn above 0 bytes */
+
+tkh_frame_begin(&amp;profiler);
+call_gameplay(L, "update", dt);
+tkh_frame_end(L, &amp;profiler);
+
+tkh_frame_profiler_detach(L, &amp;profiler);
+</pre>
+<h2>Common engines</h2>
+<p>Tork ships no ready-made engine plug-ins. These are the usual ways in:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Engine</th><th>Way in</th></tr></thead>
+<tbody>
+<tr><td>Your own, in C or C++</td><td>as above: link the library, or add the C project to your build</td></tr>
+<tr><td>Unreal Engine</td><td>compile the C project in a module, or link it as a third-party library, and call it from C++</td></tr>
+<tr><td>Unity</td><td>build a native plug-in: a small C interface around your calls, used from C# with <code>DllImport</code></td></tr>
+<tr><td>Godot</td><td>write a GDExtension in C or C++ that owns the <code>tk_State</code></td></tr>
+<tr><td>Console SDKs</td><td>the C project uses no POSIX headers, so the SDK’s own compiler can build it</td></tr>
+</tbody></table></div>
+<p>Two games in the repository run this way on the desktop and in the browser: <a href="https://github.com/tork-lang/tork/tree/main/examples/embed-gear-swarm">embed-gear-swarm</a> and <a href="https://github.com/tork-lang/tork/tree/main/examples/embed-obby">embed-obby</a>. Build them with <code>./run.sh --aot</code>.</p>
+<ul class="see-also">
+  <li><a href="hybrid.html">Hot reload →</a></li>
+  <li><a href="c-interop.html">Calling C, and being called</a></li>
+  <li><a href="../embedding/sandbox.html">Sandbox and interrupts</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=8"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=23"></script>
+</body>
+</html>

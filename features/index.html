@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="../css/site.css?v=41">
+<link rel="stylesheet" href="../css/site.css?v=44">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -68,34 +68,33 @@
   <p class="linked-say" id="lang-say" aria-live="polite"></p>
 </div></section>
 
-<section class="band" id="read"><div class="wrap">
+<section class="band" id="bugs"><div class="wrap">
   <div class="split">
-    <h2>You can already read this.</h2>
-    <p class="lead">One whole program, annotated for the language you come from. Orange lines are the ones that will surprise you.</p>
+    <h2>Bugs your players never meet.</h2>
+    <p class="lead">Six everyday bugs, written in Lua and in Tork. Lua finds out while someone is playing, or never. Tork tells you before the game runs, or makes the bug impossible.</p>
   </div>
-  <div class="byte-bar">
-    <div class="seg" role="group" aria-label="Coming from">
-      <button type="button" class="active" aria-pressed="true" data-from="swift">I know Swift</button>
-      <button type="button" aria-pressed="false" data-from="lua">I know Lua</button>
+  <div class="bug-tabs" id="bug-tabs" role="group" aria-label="Bug"></div>
+  <div class="bugs">
+    <div class="pane">
+      <div class="pane-bar"><span id="bug-lua-file"></span><span>Lua</span></div>
+      <div class="lines" id="bug-lua"></div>
+      <div class="bug-out"><code id="bug-lua-cmd"></code><pre id="bug-lua-out"></pre></div>
+      <p class="bug-say" id="bug-lua-say"></p>
     </div>
-    <p class="byte-say" id="read-say" aria-live="polite"></p>
+    <div class="pane">
+      <div class="pane-bar"><span id="bug-tork-file"></span><a class="act" id="bug-play" href="../playground.html">Open in playground</a></div>
+      <div class="lines" id="bug-tork"></div>
+      <div class="bug-out is-tork"><code id="bug-tork-cmd"></code><pre id="bug-tork-out"></pre></div>
+      <p class="bug-say" id="bug-tork-say"></p>
+    </div>
   </div>
-  <div class="pane">
-    <div class="pane-bar"><span>loot.tork</span><a class="act" id="read-play" href="../playground.html">Open in playground</a></div>
-    <div class="read" id="read-lines"></div>
-    <div class="pane-note"><span class="muted">Output</span><pre class="read-out">3	a small fortune
-1	a small fortune
-2	one lamp
-3	5 coins
-62 each, 1 left</pre></div>
-  </div>
-  <p style="margin-top:28px"><a id="read-guide" href="../docs/0.3.0/start/from-swift.html">Every difference from Swift</a></p>
+  <p class="muted" style="margin-top:28px">Types are optional, and cost nothing at run time. Coming from <a href="../docs/0.3.0/start/from-swift.html">Swift</a> or <a href="../docs/0.3.0/start/from-lua.html">Lua</a>?</p>
 </div></section>
 </main>
-<script src="../js/nav.js?v=7"></script>
+<script src="../js/nav.js?v=8"></script>
 <script src="../js/highlight.js?v=2"></script>
-<script src="../js/site.js?v=21"></script>
+<script src="../js/site.js?v=23"></script>
 <script src="../js/linked.js?v=1"></script>
-<script src="../js/features-lang.js?v=4"></script>
+<script src="../js/features-lang.js?v=5"></script>
 </body>
 </html>

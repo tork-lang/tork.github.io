@@ -118,7 +118,7 @@
             lines.push('    tk_sandbox(L); /* freeze shared globals */');
         }
         if (hasCompiler) {
-            lines.push('    if (tkL_loadstring(L, "print(1 + 2)") == TK_OK) {');
+            lines.push('    if (tk_loadstring(L, "=host", "print(1 + 2)", 12, 0) == TK_OK) {');
             lines.push('        tk_pcall(L, 0, 0, TK_NOHANDLER);');
             lines.push('    }');
         } else {

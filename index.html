@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/site.css?v=41">
+<link rel="stylesheet" href="css/site.css?v=44">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -70,16 +70,16 @@
     </div>
     <div id="bench-rotors">
       <div class="rotors">
-        <div class="rotor is-tork"><span class="gear" style="--ms:125" aria-hidden="true"></span><div class="rotor-read"><span>Tork 0.3.0 VM</span><strong><b>125</b> ms</strong></div></div>
-        <div class="rotor is-luau"><span class="gear" style="--ms:137" aria-hidden="true"></span><div class="rotor-read"><span>Luau 0.741</span><strong><b>137</b> ms</strong></div></div>
-        <div class="rotor is-lua"><span class="gear" style="--ms:328" aria-hidden="true"></span><div class="rotor-read"><span>Lua 5.5.1</span><strong><b>328</b> ms</strong></div></div>
+        <div class="rotor is-tork"><span class="gear" style="--ms:124" aria-hidden="true"></span><div class="rotor-read"><span>Tork 0.3.0 VM</span><strong><b>124</b> ms</strong></div></div>
+        <div class="rotor is-luau"><span class="gear" style="--ms:135" aria-hidden="true"></span><div class="rotor-read"><span>Luau 0.741</span><strong><b>135</b> ms</strong></div></div>
+        <div class="rotor is-lua"><span class="gear" style="--ms:294" aria-hidden="true"></span><div class="rotor-read"><span>Lua 5.5.1</span><strong><b>294</b> ms</strong></div></div>
       </div>
       <p class="muted">One turn is one full run of the benchmark, slowed 20×. <button type="button" class="text-btn" id="bench-pause" aria-pressed="false">Pause</button></p>
     </div>
     <div id="bench-list-rows" hidden></div>
     <div class="bench-end">
-      <p class="verdict" id="bench-verdict" aria-live="polite">2.61× faster than Lua on closures, interpreted</p>
-      <p class="muted"><span id="bench-note"></span> <a href="https://github.com/tork-lang/tork-benchmarks/blob/main/results.md">All 32 workloads and methodology</a></p>
+      <p class="verdict" id="bench-verdict" aria-live="polite">2.37× faster than Lua on closures, interpreted</p>
+      <p class="muted"><span id="bench-note"></span> <a href="https://github.com/tork-lang/tork-benchmarks/blob/main/results.md">All 32 workloads and methodology</a>. <a href="features/aot.html">Compile it to native code</a></p>
     </div>
   </div>
 </section>
@@ -173,29 +173,33 @@ tk_pcall(L, 0, 0, TK_NOHANDLER);</pre>
 </section>
 
 <section class="scene" id="scene" aria-label="Live 3D scene scripted in Tork">
-  <canvas id="em-viewport" width="960" height="540" aria-label="3D scene. Drag to orbit."></canvas>
-  <div class="scene-load" id="em-loading">Loading the scene…</div>
-  <div class="scene-tools"><div class="wrap" style="width:100%;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center">
-    <div class="seg" role="group" aria-label="Scene">
-      <button type="button" class="active" data-em-scene="ring" disabled>Ring</button>
-      <button type="button" data-em-scene="solar" disabled>Solar system</button>
-      <button type="button" id="em-add-cube" disabled>Add a cube</button>
+  <canvas id="em-viewport" aria-label="Thousands of small cubes in 3D, forming a shape. Drag to turn, click to burst."></canvas>
+  <div class="scene-load" id="em-loading">Starting Tork…</div>
+  <div class="scene-tools"><div class="wrap">
+    <div class="seg" role="group" aria-label="Shapes">
+      <button type="button" data-em-shape="gear" class="active" disabled>Gear</button>
+      <button type="button" data-em-shape="galaxy" disabled>Galaxy</button>
+      <button type="button" data-em-shape="knot" disabled>Knot</button>
+      <button type="button" data-em-shape="ocean" disabled>Ocean</button>
+      <button type="button" data-em-shape="planet" disabled>Planet</button>
+      <button type="button" data-em-shape="storm" disabled>Storm</button>
     </div>
-    <span id="em-3d-metrics"></span>
+    <button type="button" class="scene-pause" id="em-pause" disabled>Pause</button>
   </div></div>
   <div class="scene-copy"><div class="wrap">
-    <h2>This scene is a Tork script.</h2>
-    <div class="btns"><a class="btn" href="demo.html#3d">Edit it live</a><a class="btn btn-ghost" href="demo.html">Play the games</a></div>
+    <h2>Every cube asks a Tork script where to go.</h2>
+    <p id="em-meter">12,000 cubes, every frame.</p>
+    <div class="btns"><a class="btn" href="demo.html#3d">Edit the script</a><a class="btn btn-ghost" href="demo.html">Play the games</a></div>
   </div></div>
 </section>
 
 </main>
-<script src="js/nav.js?v=7"></script>
+<script src="js/nav.js?v=8"></script>
 <script src="js/highlight.js?v=2"></script>
-<script src="js/site.js?v=21"></script>
+<script src="js/site.js?v=23"></script>
 <script src="js/linked.js?v=1"></script>
 <script src="js/security-data.js?v=2"></script>
-<script src="js/benchmarks.js?v=8"></script>
-<script src="js/home.js?v=3"></script>
+<script src="js/benchmarks.js?v=9"></script>
+<script src="js/home.js?v=4"></script>
 </body>
 </html>
