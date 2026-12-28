@@ -26,7 +26,7 @@
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="../../../css/site.css?v=44">
+<link rel="stylesheet" href="../../../css/site.css?v=45">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -70,7 +70,7 @@ print(double(21))
 42
 </pre>
 <h2>Measured performance</h2>
-<p>The <a href="https://github.com/tork-lang/tork-benchmarks/blob/main/results.md">latest benchmark results</a> use 15 samples per configuration across all 32 workloads on Apple M1 Max (macOS arm64), Tork <code>0.3.0</code> at commit <code>108575a</code> (28 Dec 2026). They measure the interpreter, not <a href="../native/index.html">ahead-of-time builds</a>. They cover execution, memory, GC, compilation, loading, state creation and code size. With both sandboxed, Luau is faster on 8 of the 32 workloads, most clearly on <code>builtins</code> and <code>buffers</code>; with neither sandboxed, Tork is faster on all 32. The full results have every number and its noise. The budgets above remain design goals.</p>
+<p>The <a href="https://github.com/tork-lang/tork-benchmarks/blob/main/results.md">latest benchmark results</a> use 15 samples per configuration across all 32 workloads on Apple M1 Max (macOS arm64), Tork <code>0.3.0</code> at commit <code>108575a</code>, Luau <code>0.741</code> and Lua <code>5.5.1</code> (28 Dec 2026). They measure the interpreter, not <a href="../native/index.html">ahead-of-time builds</a>. They cover execution, memory, GC, compilation, loading, state creation and code size. With both sandboxed, Luau is faster on 8 of the 32 workloads, most clearly on <code>builtins</code> and <code>buffers</code>; with neither sandboxed, Tork is faster on all 32. The full results have every number and its noise. The budgets above remain design goals.</p>
 <h2>Explore the runtime</h2>
 <p>Start with <a href="values.html">Values and memory</a>, then follow how <a href="tables.html">tables</a>, <a href="threads.html">calls</a> and the <a href="gc.html">garbage collector</a> use those values. For the source-to-bytecode path, see the <a href="compiler.html">compiler</a> and <a href="instructions.html">instruction set</a>.</p>
 <p>The table above describes design goals and budgets; it is not a measurement of a particular build or workload.</p>

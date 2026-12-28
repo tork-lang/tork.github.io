@@ -16,6 +16,7 @@
 
     /* ---- Benchmarks: milliseconds in the order of LANGS ---- */
     var LANGS = ["Tork interpreted", "Tork AOT", "Luau native", "LuaJIT", "Swift", "Blood", "Python"];
+    var VERSIONS = ["0.3.0", "0.3.0", "0.741", "2.1", "6.2.4", "0.0.24", "3.14.6"];
     /* data:start */
     var RUNS = {
         "nbody": [524.7, 21.8, 152.8, 51.6, 34.4, 18.7, 2689.5],
@@ -33,7 +34,7 @@
         "classes": [305.8, 3.1, 341.6, 143.3, 1.6, 1.8, 576.7],
         "sort": [379.7, 86.7, 373.0, 553.4, 100.9, 130.3, 361.1]
     };
-    var NOTE = "Median of 15 runs on Apple M1 Max, 28 Dec 2026, Tork 0.3.0. Tork’s generated C was compiled with Apple clang 17.0.0 (clang-1700.6.4.2) at -O3. Swift and Blood use their own compilers, Luau native and LuaJIT generate machine code themselves, and Python is interpreted. Luau runs sandboxed, as its own command does; Tork doesn’t. Lower is better.";
+    var NOTE = "Median of 15 runs on Apple M1 Max, 28 Dec 2026. Tork’s generated C was compiled with Apple clang 17.0.0 (clang-1700.6.4.2) at -O3. Swift and Blood use their own compilers, Luau native and LuaJIT (build 2.1.1795877850) generate machine code themselves, and Python is interpreted. Luau runs sandboxed, as its own command does; Tork doesn’t. Lower is better.";
     /* data:end */
     /* What a reader needs to know before believing a ratio. */
     var WHY = {
@@ -58,7 +59,7 @@
         var order = t.map(function (v, i) { return [v, i]; }).sort(function (a, b) { return a[0] - b[0]; });
         var max = order[order.length - 1][0];
         $("race-field").innerHTML = order.map(function (o) {
-            return '<div class="' + (o[1] === 1 ? "is-aot" : o[1] === 0 ? "is-vm" : "") + '"><span>' + LANGS[o[1]] + '</span><i style="width:' +
+            return '<div class="' + (o[1] === 1 ? "is-aot" : o[1] === 0 ? "is-vm" : "") + '"><span>' + LANGS[o[1]] + " <small>" + VERSIONS[o[1]] + '</small></span><i style="width:' +
                 (o[0] / max * 100).toFixed(2) + '%"></i><span>' + ms(o[0]) + " ms</span></div>";
         }).join("");
     }

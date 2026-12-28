@@ -169,7 +169,8 @@ a.row:hover h3, a.row:hover .go { color: var(--amber); }
 .rotors-2 .rotor .gear { animation-duration: calc(var(--ms) * 100ms); }
 .rotor-read code { font-weight: 500; font-size: .8em; color: var(--muted); }
 .field { margin-top: 28px; }
-.field div { display: grid; grid-template-columns: 132px minmax(0, 1fr) 96px; gap: 16px; align-items: center; line-height: 36px; }
+.field div { display: grid; grid-template-columns: 196px minmax(0, 1fr) 96px; gap: 16px; align-items: center; line-height: 36px; }
+.field small { font-size: .85em; font-weight: 400; color: var(--muted); }
 .field i { display: block; height: 20px; min-width: 2px; background: var(--iron); }
 .field span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .field .is-aot { color: var(--ink); font-weight: 600; }
@@ -185,7 +186,7 @@ a.row:hover h3, a.row:hover .go { color: var(--amber); }
 .verdict { font: 600 clamp(28px, 3.2vw, 48px)/1 var(--head); color: var(--ink); }
 .bars-row { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr) 150px; gap: 12px 48px; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--line); }
 .bars-row small { display: block; color: var(--muted); font-size: 15px; line-height: 1.4; font-family: var(--body); font-weight: 400; letter-spacing: 0; }
-.bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 84px; gap: 12px; align-items: center; font-size: 15px; line-height: 28px; }
+.bar { display: grid; grid-template-columns: 84px minmax(0, 1fr) 84px; gap: 12px; align-items: center; font-size: 15px; line-height: 28px; }
 .bar i { display: block; height: 18px; background: var(--iron); }
 .bar.is-luau i { background: var(--steel); }
 .bar.is-tork i { background: var(--orange); }
@@ -638,7 +639,8 @@ button.ln:hover { background: var(--raise); }
     body { font-size: 16.5px; }
     .files { font-size: 45vw; }
     .bugs { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 2px; } .bugs .pane { display: flex; grid-row: auto; }
-    .field div { grid-template-columns: 118px minmax(0, 1fr) 76px; gap: 10px; }
+    .field div { grid-template-columns: 118px minmax(0, 1fr) 76px; gap: 10px; line-height: 20px; padding-block: 6px; }
+    .field small { display: block; }
     .bytes { grid-template-columns: repeat(32, minmax(0, 1fr)); }
     .hex { grid-template-columns: repeat(16, minmax(0, 1fr)); font-size: 11px; }
     .tm { height: auto; display: grid; gap: 2px; }

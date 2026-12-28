@@ -58,7 +58,7 @@
     };
 
     var RUNTIMES = ["tork", "luau", "lua"];
-    var NAMES = { tork: "Tork", luau: "Luau", lua: "Lua" };
+    var NAMES = { tork: "Tork 0.3.0", luau: "Luau 0.741", lua: "Lua 5.5.1" };
 
     function fmtNum(n) {
         return n >= 1000 ? n.toLocaleString("en-US") : String(n);
