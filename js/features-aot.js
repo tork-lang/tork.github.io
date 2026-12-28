@@ -33,7 +33,7 @@
         "classes": [308.4, 3.0, 344.3, 143.6, 1.6, 1.8, 576.8],
         "sort": [383.6, 87.8, 375.8, 565.0, 102.4, 133.1, 376.1]
     };
-    var NOTE = "Median of 15 runs on Apple M1 Max, 28 Dec 2026, Tork 0.3.0. Tork’s generated C was compiled with Apple clang 17.0.0 (clang-1700.6.4.2) at -O3. Swift and Blood use their own compilers, Luau native and LuaJIT generate machine code themselves, and Python is interpreted. Lower is better.";
+    var NOTE = "Median of 15 runs on Apple M1 Max, 28 Dec 2026, Tork 0.3.0. Tork’s generated C was compiled with Apple clang 17.0.0 (clang-1700.6.4.2) at -O3. Swift and Blood use their own compilers, Luau native and LuaJIT generate machine code themselves, and Python is interpreted. Luau runs sandboxed, as its own command does; Tork doesn’t. Lower is better.";
     /* data:end */
     /* What a reader needs to know before believing a ratio. */
     var WHY = {
