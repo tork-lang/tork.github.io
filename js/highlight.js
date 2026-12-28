@@ -2,7 +2,7 @@
 (function () {
     "use strict";
     var KEY = words("break case catch continue default do else for guard if in repeat return switch throw try where while await " +
-        "let var func class enum protocol extension typealias subscript init deinit import " +
+        "let var func class struct mutating enum protocol extension typealias subscript init deinit import " +
         "public private static override prefix throws async as is typeof self super true false nil");
     var TYPE = words("Any Unknown Never Void Nil Bool Double Int String Vector Buffer Thread Userdata Table Function Type Task CancellationError");
     var LIB = words("Coroutine Bit32 OS Debug Task");

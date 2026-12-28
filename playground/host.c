@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0. Copyright (c) 2026 Erick Jung. */
 /*
-** The Playground's host, built to WebAssembly with emcc (docs/contributing.md).
+** The Playground's host, built to WebAssembly with emcc (docs/internals/repository.md).
 ** run(src) compiles and runs one program in a fresh state with the standard
 ** library, the task scheduler and the batteries `tork run` opens. print
 ** goes to stdout and errors to stderr, which the page shows. A program

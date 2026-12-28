@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Native code · Tork docs</title>
+<meta name="description" content="Compile Tork programs, libraries and game code to native code through portable C99.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/native/index.html">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../../../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="Native code · Tork docs">
+<meta property="og:description" content="Compile Tork programs, libraries and game code to native code through portable C99.">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/native/index.html">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Native code · Tork docs">
+<meta name="twitter:description" content="Compile Tork programs, libraries and game code to native code through portable C99.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Native code","description":"Compile Tork programs, libraries and game code to native code through portable C99.","url":"https://tork-lang.org/docs/0.3.0/native/index.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Native code","item":"https://tork-lang.org/docs/0.3.0/native/index.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=46">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="native/index">
+<main class="wrap docs"><article class="prose">
+<h1>Native code</h1>
+<p class="lead"><code>tork build --aot</code> compiles Tork to native code, by way of portable C99. The same source still runs in the interpreter, so you can develop with one and ship the other.</p>
+<div class="callout note"><p><strong>New in 0.3.0</strong>Native builds are experimental. They need a C compiler; the installed <code>tork</code> carries everything else.</p></div>
+<h2>Your first native program</h2>
+<pre class="code" data-run data-title="fib.tork">
+func fib(_ n: Double) -&gt; Double {
+    if n &lt; 2 { return n }
+    return fib(n - 1) + fib(n - 2)
+}
+
+print(fib(30))
+</pre>
+<pre class="output">
+832040
+</pre>
+<pre class="code" data-lang="shell">
+tork doctor
+tork build --aot -O 2 fib.tork -o fib
+./fib
+</pre>
+<p><code>tork doctor</code> tells you whether a C compiler is installed. The first build also compiles the runtime and keeps it in <code>~/.tork</code>, so later builds are faster. Pass <code>-O 2</code> whenever you want speed: the default level is meant for quick builds.</p>
+<h2>When to use it</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Interpreter</th><th>Native build</th></tr></thead>
+<tbody>
+<tr><td>Start a changed program</td><td>at once</td><td>after the C compiler has run</td></tr>
+<tr><td>Typed numbers, structs, loops</td><td>good</td><td>best: plain C</td></tr>
+<tr><td>Untyped code, tables, closures</td><td>good</td><td>a smaller gain: both use the same runtime</td></tr>
+<tr><td>Load new code while running</td><td>yes</td><td>through <a href="hybrid.html">hybrid modules</a>, in debug builds</td></tr>
+<tr><td>Platforms that forbid generating code while running, such as iOS</td><td>yes</td><td>yes</td></tr>
+<tr><td>What you ship</td><td>bytecode and the runtime</td><td>one program or library, with no Tork compiler or bytecode in a release</td></tr>
+</tbody></table></div>
+<p>See how both compare with other languages, and the C that a function becomes, on the <a href="../../../features/aot.html">Native page</a>.</p>
+<h2>What stays the same</h2>
+<ul>
+  <li>The language. There are no keywords or annotations that only native builds understand.</li>
+  <li>Tables, closures, coroutines, <code>async</code> and <code>await</code>, errors, <code>deinit</code> and the garbage collector.</li>
+  <li>Error messages and tracebacks, with the same file and line.</li>
+</ul>
+<p>Typed arrays differ in a few ways, listed under <a href="reference.html#differences-from-the-interpreter">Differences from the interpreter</a>.</p>
+<h2>Find your way</h2>
+<dl>
+  <dt>Make programs fast</dt><dd><a href="performance.html">Writing fast code</a> and <a href="c-compilers.html">C compilers</a>.</dd>
+  <dt>Put Tork in your game</dt><dd><a href="c-interop.html">Calling C, and being called</a>, <a href="game-engine.html">Adding Tork to a game engine</a> and <a href="hybrid.html">Hot reload</a>.</dd>
+  <dt>Ship it</dt><dd><a href="targets.html">Targets and releases</a>.</dd>
+  <dt>Understand it</dt><dd><a href="architecture.html">Architecture</a>, <a href="why-c.html">Why it generates C</a> and <a href="backends.html">Backends</a>.</dd>
+</dl>
+<ul class="see-also">
+  <li><a href="performance.html">Writing fast code →</a></li>
+  <li><a href="reference.html">Flags, messages and differences</a></li>
+  <li><a href="../../../features/aot.html">Native code, benchmarked and taken apart</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=8"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=23"></script>
+</body>
+</html>

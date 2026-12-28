@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture · Tork docs</title>
+<meta name="description" content="How tork build --aot turns a program into native code: stages, typed intermediate form, runtime and memory.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/native/architecture.html">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../../../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="Architecture · Tork docs">
+<meta property="og:description" content="How tork build --aot turns a program into native code: stages, typed intermediate form, runtime and memory.">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/native/architecture.html">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Architecture · Tork docs">
+<meta name="twitter:description" content="How tork build --aot turns a program into native code: stages, typed intermediate form, runtime and memory.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Architecture","description":"How tork build --aot turns a program into native code: stages, typed intermediate form, runtime and memory.","url":"https://tork-lang.org/docs/0.3.0/native/architecture.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Architecture","item":"https://tork-lang.org/docs/0.3.0/native/architecture.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=46">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="native/architecture">
+<main class="wrap docs"><article class="prose">
+<h1>Architecture</h1>
+<p class="lead">A native build adds one path beside the interpreter. Both start from the same bytecode and use the same runtime, which is what keeps their behaviour the same.</p>
+<h2>The stages</h2>
+<pre class="code" data-lang="text">
+main.tork
+   |
+Tork compiler, type checker
+   |
+bytecode, types, effects ---&gt; interpreter (tork run)
+   |
+TIR, the typed intermediate form
+   |
+optimizer passes, for every backend
+   |
+backend: tork2c
+   |
+C99 sources
+   |
+C compiler
+   |
+program, library, WebAssembly
+</pre>
+<h2>TIR</h2>
+<p>TIR is the typed intermediate form. Each function becomes a graph of blocks. Its instructions are close to bytecode, with what the type checker found out attached: types, struct layouts, effects and the C functions from your header.</p>
+<pre class="code" data-lang="shell">
+tork disasm --tir boids.tork
+</pre>
+<pre class="output">
+  bb1: ; pc=4 succ=(2,1)
+       4: TGET       a=6   b=0   c=3   imm=0     :Struct struct=Boid [GT] ; L10
+       8: TGETF      a=8   b=8   c=0   imm=1     :Double extra=1 struct=Boid.speed [GT] ; L10
+      10: MUL        a=8   b=8   c=1   imm=0     :Double [GT] ; L10
+</pre>
+<p>Starting from bytecode means that there is one compiler for the language. A new language feature works in native code as soon as its instructions do.</p>
+<h2>The optimizer</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Pass</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Verify</td><td>checks that the graph is well formed, and finds the error handlers of each block</td></tr>
+<tr><td>Coroutines</td><td>finds where a function can suspend. One that cannot becomes a plain C function</td></tr>
+<tr><td>Types</td><td>follows types through each function, and keeps values in C variables where the type is certain</td></tr>
+<tr><td>Calls</td><td>makes calls between typed functions, to the C math library and to your C functions direct</td></tr>
+<tr><td>Effects</td><td>removes suspension and interrupt checks from code that cannot need them</td></tr>
+<tr><td>Loops</td><td>counts with integers, checks bounds once before a loop, and keeps array addresses in variables</td></tr>
+<tr><td>Recursion</td><td>runs functions that only compute with numbers on 64-bit integers first, and starts over with <code>Double</code>s if a result would not fit</td></tr>
+<tr><td>Allocation</td><td>verifies <code>@forbid(Alloc)</code>, and writes the <code>--report=alloc</code> list</td></tr>
+</tbody></table></div>
+<h2>Two versions of a function</h2>
+<p>A function with typed parameters becomes two C functions:</p>
+<ul>
+  <li><strong><code>p0_fast</code></strong> takes and returns C values. Typed callers use it directly.</li>
+  <li><strong><code>p0_boxed</code></strong> takes tagged values from the Tork stack, and handles any type.</li>
+</ul>
+<p>Other callers enter through a small check. If the arguments have the declared types, it calls the fast version; otherwise the general one. This is why annotations never change what a program does.</p>
+<h2>Memory and garbage collection</h2>
+<p>Tables, strings, closures and class instances live in the same heap as in the interpreter, and compiled functions keep them on the Tork stack, where the collector finds them. Numbers and structs in C variables are invisible to the collector, and cost it nothing.</p>
+<p>A typed array is one object with a separate block for its elements. When the array grows the block may move, so the compiler works out which calls could grow it, and reads the address again after them.</p>
+<h2>Coroutines, errors and interrupts</h2>
+<ul>
+  <li><strong>Coroutines:</strong> a function that can suspend also gets a version that continues from a saved position, so <code>await</code> works without a separate C stack.</li>
+  <li><strong>Errors:</strong> <code>throw</code>, <code>try</code> and <code>catch</code> work across compiled, interpreted and C functions. Compiled code records its line, so messages match the interpreter’s.</li>
+  <li><strong>Interrupts:</strong> loops without a known end check whether the host wants to stop them, as in the interpreter. <code>--interrupts=off</code> removes the check.</li>
+</ul>
+<h2>In the source</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Folder</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td><code>toolchain/aot/</code></td><td>TIR passes, the backend interface and the driver</td></tr>
+<tr><td><code>toolchain/aot/backends/tork2c/</code></td><td>the C99 generator, the header generator and the object cache</td></tr>
+<tr><td><code>toolchain/aot/runtime/</code></td><td><code>libtork_aot</code>: what generated code calls beside <code>libtork</code></td></tr>
+<tr><td><code>toolchain/target/</code></td><td>targets, <code>tork doctor</code>, kits and packaging</td></tr>
+<tr><td><code>hosts/torkhost/</code></td><td>the host library for hybrid programs</td></tr>
+</tbody></table></div>
+<ul class="see-also">
+  <li><a href="why-c.html">Why it generates C →</a></li>
+  <li><a href="../internals/index.html">Runtime design</a></li>
+  <li><a href="../toolchain/disasm.html">Disassembler</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=8"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=23"></script>
+</body>
+</html>

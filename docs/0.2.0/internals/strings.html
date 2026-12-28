@@ -7,26 +7,26 @@
 <meta name="description" content="Every string is interned. Equality is pointer equality.">
 <!-- seo:start -->
 <link rel="canonical" href="https://tork-lang.org/docs/0.2.0/internals/strings.html">
-<meta name="theme-color" content="#fc5b01">
+<meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Strings (Runtime Internals) · Tork docs">
 <meta property="og:description" content="Every string is interned. Equality is pointer equality.">
 <meta property="og:url" content="https://tork-lang.org/docs/0.2.0/internals/strings.html">
-<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=2">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Strings (Runtime Internals) · Tork docs">
 <meta name="twitter:description" content="Every string is interned. Equality is pointer equality.">
-<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=2">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Strings (Runtime Internals)","description":"Every string is interned. Equality is pointer equality.","url":"https://tork-lang.org/docs/0.2.0/internals/strings.html","image":"https://tork-lang.org/img/og-card.png?v=2","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Strings (Runtime Internals)","item":"https://tork-lang.org/docs/0.2.0/internals/strings.html"}]}]}</script>
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Strings (Runtime Internals)","description":"Every string is interned. Equality is pointer equality.","url":"https://tork-lang.org/docs/0.2.0/internals/strings.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Strings (Runtime Internals)","item":"https://tork-lang.org/docs/0.2.0/internals/strings.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
-<link rel="stylesheet" href="../../../css/site.css?v=29">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=46">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -52,9 +52,9 @@ print(#word, word.count())
 <h2>Compare constructed strings</h2>
 <p>Concatenation creates a string value that can be compared with another string.</p>
 <pre class="code" data-run>
-let parts = [&quot;mo&quot;, &quot;le&quot;]
+let parts = [&quot;ge&quot;, &quot;ar&quot;]
 let name = parts[1] .. parts[2]
-print(name == &quot;mole&quot;)
+print(name == &quot;gear&quot;)
 </pre>
 <pre class="output">
 true
@@ -72,8 +72,8 @@ true
   <li><a href="../language/strings.html">Strings</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=18"></script>
+<script src="../../../js/nav.js?v=8"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=23"></script>
 </body>
 </html>

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grammar · Tork docs</title>
+<meta name="description" content="Read Tork's EBNF grammar and see its constructs in a complete program.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/language/grammar.html">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../../../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="Grammar · Tork docs">
+<meta property="og:description" content="Read Tork&#x27;s EBNF grammar and see its constructs in a complete program.">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/language/grammar.html">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Grammar · Tork docs">
+<meta name="twitter:description" content="Read Tork&#x27;s EBNF grammar and see its constructs in a complete program.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Grammar","description":"Read Tork's EBNF grammar and see its constructs in a complete program.","url":"https://tork-lang.org/docs/0.3.0/language/grammar.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Grammar","item":"https://tork-lang.org/docs/0.3.0/language/grammar.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=46">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/grammar">
+<main class="wrap docs"><article class="prose">
+<h1>Grammar</h1>
+<p class="lead">This reference describes the structure of a Tork source file using extended Backus–Naur form (EBNF).</p>
+<h2>Reading the grammar</h2>
+<p>Quoted text represents literal syntax. Square brackets mark an optional part, braces mark a part that can repeat, and <code>|</code> separates alternatives. The starting rule is <code>chunk</code>; <code>sep</code> represents a newline or semicolon.</p>
+<p>The grammar summarizes syntax. For line continuation and comments, see <a href="syntax.html">Syntax</a>; for binary-operator precedence and associativity, see <a href="operators.html">Operators</a>.</p>
+<h2>Grammar reference</h2>
+<pre class="code" data-lang="text" data-title="grammar.ebnf">
+chunk        = [ shebang ] { stmt sep } ;
+sep          = newline | &quot;;&quot; ;
+
+stmt         = decl | &quot;return&quot; [ exprlist ] | &quot;break&quot; | &quot;continue&quot;
+             | &quot;throw&quot; expr | ifstmt | guardstmt | whilestmt | repeatstmt
+             | forstmt | switchstmt | dostmt | assign | callexpr ;
+
+decl         = { attr } [ &quot;public&quot; | &quot;private&quot; ]
+               ( binding | funcdecl | classdecl | structdecl | enumdecl
+               | extdecl | protodecl | aliasdecl | typefuncdecl | effectdecl )
+             | importdecl ;
+attr         = &quot;@discardableResult&quot; | &quot;@pure&quot; | &quot;@nothrow&quot; | &quot;@bounded&quot;
+             | ( &quot;@effect&quot; | &quot;@forbid&quot; ) &quot;(&quot; name { &quot;,&quot; name } &quot;)&quot;
+             | ( &quot;@requires&quot; | &quot;@ensures&quot; ) &quot;(&quot; expr [ &quot;=&gt;&quot; expr ] &quot;)&quot; ;
+effectdecl   = &quot;effect&quot; name ;
+binding      = [ &quot;async&quot; ] ( &quot;let&quot; | &quot;var&quot; ) bindtarget [ &quot;:&quot; type ] [ &quot;=&quot; exprlist ]
+               { &quot;,&quot; bindtarget [ &quot;:&quot; type ] [ &quot;=&quot; exprlist ] } ;
+bindtarget   = name | &quot;(&quot; name { &quot;,&quot; name } &quot;)&quot; ;
+importdecl   = &quot;import&quot; ( name [ &quot;.&quot; ( name | &quot;{&quot; name { &quot;,&quot; name } [ &quot;,&quot; ] &quot;}&quot; ) ]
+             | string &quot;as&quot; name ) ;
+aliasdecl    = &quot;typealias&quot; name [ generics ] &quot;=&quot; ( type | paramgroup ) ;
+paramgroup   = &quot;(&quot; ftparam { &quot;,&quot; ftparam } &quot;)&quot; ;   (* every parameter labeled, or a pasted group *)
+typefuncdecl = &quot;type&quot; &quot;func&quot; name &quot;(&quot; [ params ] &quot;)&quot; &quot;-&gt;&quot; type block ;
+
+funcdecl     = [ &quot;static&quot; ] [ &quot;override&quot; ] [ &quot;async&quot; ] &quot;func&quot; funcname [ generics ]
+               &quot;(&quot; [ params ] &quot;)&quot; [ &quot;async&quot; ] [ &quot;throws&quot; ] [ &quot;-&gt;&quot; type ] block ;
+funcname     = name { &quot;.&quot; name } ;
+params       = param { &quot;,&quot; param } [ &quot;,&quot; &quot;...&quot; ] | &quot;...&quot; ;
+param        = &quot;self&quot; | [ label ] name [ &quot;:&quot; type [ &quot;...&quot; ] ] [ &quot;=&quot; expr ] ;
+label        = name | &quot;_&quot; ;
+initdecl     = &quot;init&quot; &quot;(&quot; [ params ] &quot;)&quot; [ &quot;throws&quot; ] block ;
+opdecl       = &quot;static&quot; [ &quot;prefix&quot; ] &quot;func&quot; operator &quot;(&quot; [ params ] &quot;)&quot; [ &quot;-&gt;&quot; type ] block ;
+subscriptdecl= &quot;subscript&quot; &quot;(&quot; params &quot;)&quot; [ &quot;-&gt;&quot; type ]
+               &quot;{&quot; ( &quot;get&quot; block [ &quot;set&quot; block ] | &quot;set&quot; block &quot;get&quot; block ) &quot;}&quot; ;
+
+classdecl    = &quot;class&quot;  name [ generics ] [ &quot;:&quot; typelist ] &quot;{&quot; { member sep } &quot;}&quot; ;
+structdecl   = &quot;struct&quot; name [ &quot;:&quot; typelist ] &quot;{&quot; { member sep } &quot;}&quot; ;
+enumdecl     = &quot;enum&quot;   name [ &quot;:&quot; type ] [ &quot;:&quot; typelist ] &quot;{&quot; { enummember sep } &quot;}&quot; ;
+extdecl      = &quot;extension&quot; name [ &quot;:&quot; typelist ] &quot;{&quot; { member sep } &quot;}&quot; ;
+protodecl    = &quot;protocol&quot; name [ generics ] [ &quot;:&quot; typelist ] &quot;{&quot; { protomember sep } &quot;}&quot; ;
+member       = { attr } [ &quot;private&quot; ]
+               ( [ &quot;static&quot; ] binding | [ &quot;mutating&quot; ] funcdecl | initdecl | deinitdecl | opdecl | subscriptdecl ) ;
+deinitdecl   = &quot;deinit&quot; block ;
+enummember   = &quot;case&quot; enumcase { &quot;,&quot; enumcase } | member ;
+enumcase     = name [ &quot;(&quot; [ label &quot;:&quot; ] type { &quot;,&quot; [ label &quot;:&quot; ] type } &quot;)&quot; ]
+               [ &quot;=&quot; literal ] ;
+protomember  = [ &quot;static&quot; | &quot;mutating&quot; ] [ &quot;async&quot; ] &quot;func&quot; name [ generics ] &quot;(&quot; [ params ] &quot;)&quot; [ &quot;async&quot; ] [ &quot;throws&quot; ] [ &quot;-&gt;&quot; type ]
+             | &quot;static&quot; [ &quot;prefix&quot; ] &quot;func&quot; operator &quot;(&quot; [ params ] &quot;)&quot; [ &quot;-&gt;&quot; type ]
+             | &quot;init&quot; &quot;(&quot; [ params ] &quot;)&quot; [ &quot;throws&quot; ]
+             | [ &quot;static&quot; ] ( &quot;var&quot; | &quot;let&quot; ) name &quot;:&quot; type ;
+
+ifstmt       = &quot;if&quot; conds block [ &quot;else&quot; ( ifstmt | block ) ] ;
+guardstmt    = &quot;guard&quot; conds &quot;else&quot; block ;
+conds        = cond { &quot;,&quot; cond } ;
+cond         = expr | &quot;let&quot; name [ &quot;:&quot; type ] &quot;=&quot; expr ;
+whilestmt    = &quot;while&quot; conds block ;
+repeatstmt   = &quot;repeat&quot; block &quot;while&quot; expr ;
+forstmt      = &quot;for&quot; forvars &quot;in&quot; forsource block ;
+forvars      = name | &quot;(&quot; name &quot;,&quot; name &quot;)&quot; | &quot;_&quot; ;
+forsource    = expr ( &quot;...&quot; | &quot;..&lt;&quot; ) expr
+             | &quot;stride&quot; &quot;(&quot; &quot;from&quot; &quot;:&quot; expr &quot;,&quot; ( &quot;to&quot; | &quot;through&quot; ) &quot;:&quot; expr &quot;,&quot; &quot;by&quot; &quot;:&quot; expr &quot;)&quot;
+             | expr [ &quot;.&quot; &quot;enumerated&quot; &quot;(&quot; &quot;)&quot; ] ;
+switchstmt   = &quot;switch&quot; expr &quot;{&quot; { caseclause } [ &quot;default&quot; &quot;:&quot; stmts ] &quot;}&quot; ;
+caseclause   = &quot;case&quot; pattern { &quot;,&quot; pattern } [ &quot;where&quot; expr ] &quot;:&quot; stmts ;
+pattern      = expr [ ( &quot;...&quot; | &quot;..&lt;&quot; ) expr ]
+             | &quot;let&quot; name
+             | &quot;.&quot; name [ &quot;(&quot; patbind { &quot;,&quot; patbind } &quot;)&quot; ]
+             | &quot;is&quot; type ;
+patbind      = &quot;let&quot; name | &quot;_&quot; | expr ;
+dostmt       = &quot;do&quot; block { &quot;catch&quot; [ &quot;let&quot; name [ &quot;as&quot; type ] ] block } ;
+
+assign       = target { &quot;,&quot; target } assignop exprlist ;
+assignop     = &quot;=&quot; | &quot;+=&quot; | &quot;-=&quot; | &quot;*=&quot; | &quot;/=&quot; | &quot;~/=&quot; | &quot;%=&quot; | &quot;^=&quot; | &quot;..=&quot; | &quot;??=&quot; ;
+target       = name | postfix &quot;.&quot; name | postfix &quot;[&quot; expr &quot;]&quot; ;
+
+exprlist     = expr { &quot;,&quot; expr } ;
+expr         = ( &quot;try&quot; | &quot;try?&quot; | &quot;await&quot; ) expr | ternary ;
+ternary      = binary [ &quot;?&quot; expr &quot;:&quot; expr ] ;
+(* binary levels follow the precedence table in language/lexical.md *)
+unary        = ( &quot;-&quot; | &quot;!&quot; | &quot;#&quot; ) unary | postfix ;
+postfix      = primary { &quot;.&quot; name | &quot;?.&quot; name | &quot;[&quot; expr &quot;]&quot; | call | &quot;!&quot; | &quot;as&quot; type } ;
+call         = &quot;(&quot; [ arg { &quot;,&quot; arg } ] &quot;)&quot; [ closure ] | closure ;
+arg          = [ name &quot;:&quot; ] expr ;
+primary      = literal | name | &quot;self&quot; | &quot;super&quot; &quot;.&quot; name | &quot;(&quot; expr &quot;)&quot; | &quot;...&quot;
+             | &quot;.&quot; name [ call ]
+             | arraylit | tablelit | closure | interp ;
+arraylit     = &quot;[&quot; [ expr { &quot;,&quot; expr } [ &quot;,&quot; ] ] &quot;]&quot; ;
+tablelit     = &quot;[&quot; &quot;:&quot; &quot;]&quot; | &quot;[&quot; entry { &quot;,&quot; entry } [ &quot;,&quot; ] &quot;]&quot; ;
+entry        = ( name | &quot;(&quot; expr &quot;)&quot; | literal ) &quot;:&quot; expr ;
+closure      = &quot;{&quot; [ closureparams &quot;in&quot; ] stmts &quot;}&quot; ;
+closureparams= name { &quot;,&quot; name } | &quot;(&quot; [ params ] &quot;)&quot; [ &quot;async&quot; ] [ &quot;throws&quot; ] [ &quot;-&gt;&quot; type ] ;
+
+type         = uniontype ;
+uniontype    = intertype { &quot;|&quot; intertype } ;
+intertype    = opttype { &quot;&amp;&quot; opttype } ;
+opttype      = basetype [ &quot;?&quot; ] ;
+basetype     = name [ &quot;&lt;&quot; typelist &quot;&gt;&quot; ] [ &quot;.&quot; &quot;Type&quot; ] | &quot;[&quot; type &quot;]&quot; | &quot;[&quot; type &quot;:&quot; type &quot;]&quot;
+             | &quot;{&quot; [ field { &quot;,&quot; field } ] &quot;}&quot;
+             | &quot;(&quot; [ typelist ] &quot;)&quot;
+             | [ generics ] &quot;(&quot; [ ftparam { &quot;,&quot; ftparam } ] &quot;)&quot; [ &quot;async&quot; ] [ &quot;throws&quot; ] &quot;-&gt;&quot; type
+             | &quot;typeof&quot; &quot;(&quot; expr &quot;)&quot; | literal | &quot;each&quot; name ;
+ftparam      = [ name &quot;:&quot; ] type [ &quot;...&quot; ] [ &quot;=&quot; &quot;nil&quot; ] | &quot;...&quot; name ;
+field        = [ &quot;let&quot; | &quot;var&quot; | &quot;set&quot; ] name &quot;:&quot; type ;
+typelist     = type { &quot;,&quot; type } ;
+generics     = &quot;&lt;&quot; gparam { &quot;,&quot; gparam } &quot;&gt;&quot; ;
+gparam       = [ &quot;each&quot; ] name [ &quot;:&quot; type ] ;
+</pre>
+
+<h2>A complete program</h2>
+<p>This program combines classes, an operator, an enum, a <code>switch</code> and a loop. It updates a player three times, then prints the position and state:</p>
+<pre class="code" data-run>
+class Vec2 {
+    var x = 0.0
+    var y = 0.0
+    static func + (a: Vec2, b: Vec2) -&gt; Vec2 {
+        Vec2(x: a.x + b.x, y: a.y + b.y)
+    }
+}
+
+enum State { case idle, running, dead }
+
+class Player {
+    var pos = Vec2()
+    var hp = 100.0
+    var state = State.idle
+
+    func update(_ dt: Double) {
+        switch state {
+        case .dead:
+            return
+        case .idle:
+            state = .running
+        default:
+            break
+        }
+        pos = pos + Vec2(x: dt * 4, y: 0)
+        if hp &lt;= 0 { state = .dead }
+    }
+}
+
+let p = Player()
+for _ in 1...3 { p.update(1) }
+print(p.pos.x)
+print(p.state)
+</pre>
+<pre class="output">
+12
+running
+</pre>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>Compiles to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Grammar</td><td>Describes source syntax; the compiler parses it and handles each construct</td><td>See the relevant topic for compilation and cost</td></tr>
+</tbody></table></div>
+</div>
+
+<ul class="see-also">
+  <li><a href="lexical.html">Lexical structure</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=8"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=23"></script>
+</body>
+</html>

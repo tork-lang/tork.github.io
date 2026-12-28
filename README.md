@@ -31,7 +31,7 @@ of [tork-lang/tork](https://github.com/tork-lang/tork) using Emscripten
 
 All intermediate object files and archives stay under `build/` inside this
 repository (`../tork` is not modified). Bump the `?v=` query strings in
-`playground/worker.js` + `js/playground.js` (and `demo.html` + `js/demo.js`)
+`playground/worker.js` + `js/playground.js` (and `demo.html`, `js/home.js` + `js/cubes.js`)
 when refreshing the WebAssembly binaries.
 
 ## Verification
@@ -53,7 +53,7 @@ python3 scripts/check.py --tork ../tork/build/make/toolchain/tork
 ## Related repositories
 
 - Core language, `libtork`, batteries & toolchain: [tork-lang/tork](https://github.com/tork-lang/tork)
-- VS Code extension: [tork-lang/tork-vscode](https://github.com/tork-lang/tork-vscode)
+- VS Code extension: [Marketplace](https://marketplace.visualstudio.com/items?itemName=tork.tork), [source](https://github.com/tork-lang/tork-vscode)
 - Benchmarks: [tork-lang/tork-benchmarks](https://github.com/tork-lang/tork-benchmarks)
 
 ## License

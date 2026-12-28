@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backends · Tork docs</title>
+<meta name="description" content="The interface between Tork's optimizer and its code generators, what exists today and what could follow.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/native/backends.html">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../../../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="Backends · Tork docs">
+<meta property="og:description" content="The interface between Tork's optimizer and its code generators, what exists today and what could follow.">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/native/backends.html">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Backends · Tork docs">
+<meta name="twitter:description" content="The interface between Tork's optimizer and its code generators, what exists today and what could follow.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Backends","description":"The interface between Tork's optimizer and its code generators, what exists today and what could follow.","url":"https://tork-lang.org/docs/0.3.0/native/backends.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Backends","item":"https://tork-lang.org/docs/0.3.0/native/backends.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=46">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="native/backends">
+<main class="wrap docs"><article class="prose">
+<h1>Backends</h1>
+<p class="lead">A backend turns optimized TIR into something that runs. There is one today, and the interface is there for more.</p>
+<h2>Today</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Backend</th><th>Flag</th><th>Produces</th></tr></thead>
+<tbody>
+<tr><td>tork2c</td><td><code>--backend=c</code>, the default</td><td>C99, and through a C compiler every kind of output</td></tr>
+</tbody></table></div>
+<pre class="code" data-lang="shell">
+tork build --aot --backend=c -O 2 main.tork -o app
+</pre>
+<p>Choosing another C compiler with <a href="c-compilers.html"><code>--cc</code></a> does not change the backend: the generated C stays the same.</p>
+<h2>What could follow</h2>
+<div class="callout note"><p><strong>Ideas, not promises</strong>None of these has been started or scheduled. The flags below are errors today.</p></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Backend</th><th>It would be good for</th><th>The hard part</th></tr></thead>
+<tbody>
+<tr><td>LLVM, <code>--backend=llvm</code></td><td>no separate C compiler step, exact debug information for <code>.tork</code> files, more control over optimization</td><td>a large dependency that changes often; consoles would still need C</td></tr>
+<tr><td>Native, <code>--backend=native</code></td><td>very fast builds, no other tools to install</td><td>a generator for each processor, plus object files, unwinding and debug information for each system</td></tr>
+<tr><td>WebAssembly, directly</td><td>browser builds without Emscripten</td><td>replacing what Emscripten provides: exceptions, memory and the C library</td></tr>
+</tbody></table></div>
+<p>tork2c would stay in any case. It is the only one that reaches every console and engine.</p>
+<h2>How a backend plugs in</h2>
+<p>A backend is a C struct, registered in <code>toolchain/aot/aot_backend.c</code>:</p>
+<pre class="code" data-lang="c" data-title="toolchain/aot/aot_backend.h">
+typedef struct AotBackend {
+    const char *name;     /* canonical CLI name (e.g. "c") */
+    const char *alias;    /* optional CLI alias (e.g. "tork2c", or NULL) */
+    const char *summary;  /* one-line description for help/doctor */
+    int (*validate_opt)(const AotBuildOpt *opt, char *err, size_t errcap);
+    int (*build)(const AotBuildUnit *unit, const AotBuildOpt *opt);
+} AotBackend;
+</pre>
+<p><code>build</code> receives every module of the program as verified, typed and optimized TIR, with the package’s libraries, aliases and hybrid modules. <code>validate_opt</code> refuses options that the backend cannot honour.</p>
+<h3>What is shared</h3>
+<ul>
+  <li>Reading the program, TIR, and the <a href="architecture.html#the-optimizer">optimizer passes</a>.</li>
+  <li>The checks: <code>@forbid(Alloc)</code>, contracts and C headers.</li>
+  <li>The runtime: <code>libtork</code>, <code>libtork_aot</code> and the batteries.</li>
+</ul>
+<h3>What still has to move</h3>
+<p>Two parts are not general yet, and a second backend would start with them:</p>
+<ul>
+  <li>Several optimizations are decided inside the C generator. They belong in the shared passes, so that each backend doesn’t repeat them.</li>
+  <li>Packaging for the targets expects C files as its input. It would have to accept object files too.</li>
+</ul>
+<h3>What it must get right</h3>
+<ul>
+  <li>The same results as <code>tork run</code>. The test suite runs programs both ways and compares them.</li>
+  <li>Objects stay where the garbage collector can find them, across every call that can allocate.</li>
+  <li>Coroutines can suspend in the middle of a function.</li>
+  <li>Errors unwind through its code, and name the right line.</li>
+</ul>
+<ul class="see-also">
+  <li><a href="reference.html">Flags, messages and differences →</a></li>
+  <li><a href="architecture.html">Architecture</a></li>
+  <li><a href="why-c.html">Why it generates C</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=8"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=23"></script>
+</body>
+</html>

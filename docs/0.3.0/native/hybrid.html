@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hot reload · Tork docs</title>
+<meta name="description" content="Keep part of a native program reloadable during development with hybrid modules.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/native/hybrid.html">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../../../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="Hot reload · Tork docs">
+<meta property="og:description" content="Keep part of a native program reloadable during development with hybrid modules.">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/native/hybrid.html">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hot reload · Tork docs">
+<meta name="twitter:description" content="Keep part of a native program reloadable during development with hybrid modules.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Hot reload","description":"Keep part of a native program reloadable during development with hybrid modules.","url":"https://tork-lang.org/docs/0.3.0/native/hybrid.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Hot reload","item":"https://tork-lang.org/docs/0.3.0/native/hybrid.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=46">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="native/hybrid">
+<main class="wrap docs"><article class="prose">
+<h1>Hot reload</h1>
+<p class="lead">A package can mix native and interpreted modules. During development the interpreted ones reload while the program runs. In a release, everything is native.</p>
+<h2>Choose a mode for each target</h2>
+<pre class="code" data-lang="tork" data-title="Package.tork" data-fragment>
+let package = Package(
+    name: "MyGame",
+    products: [.executable(name: "game", targets: ["App"])],
+    targets: [
+        .library(name: "Core", mode: .aot),
+        .library(name: "Gameplay", dependencies: ["Core"], mode: .hybrid),
+        .executable(name: "App", dependencies: ["Core", "Gameplay"]),
+    ]
+)
+</pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Mode</th><th>Debug build</th><th>Release build</th></tr></thead>
+<tbody>
+<tr><td><code>.aot</code>, or none</td><td>native</td><td>native</td></tr>
+<tr><td><code>.hybrid</code></td><td>interpreted, and read again from disk</td><td>native</td></tr>
+</tbody></table></div>
+<pre class="code" data-lang="shell">
+tork build --aot --debug -o dev
+tork build --aot --release -O 2 -o dist
+</pre>
+<p>A debug program reads its hybrid files when it starts, so an edit needs no new build.</p>
+<h2>Reload without restarting</h2>
+<p>A C host can reload a module at any moment between two calls into Tork:</p>
+<pre class="code" data-lang="c">
+int tkh_reload_module(tk_State *L, const tkh_Product *prod, const char *mod_name);
+</pre>
+<p>It reads the file again, compiles it and runs it. <code>tkh_reload_source</code> does the same with source from memory, for example from an editor inside the game.</p>
+<h2>What survives</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>After a reload</th></tr></thead>
+<tbody>
+<tr><td>State in native modules</td><td>kept</td></tr>
+<tr><td>Variables at the top of the reloaded module</td><td>start again from their first values</td></tr>
+<tr><td>Functions you look up through <code>require</code></td><td>the new ones</td></tr>
+<tr><td>Functions a caller stored earlier</td><td>still the old ones, until it looks them up again</td></tr>
+<tr><td>An edit that does not compile, or fails while loading</td><td>ignored: the old module stays, and the error is on top of the stack</td></tr>
+</tbody></table></div>
+<p>So keep long-lived state in a native module, or in the host, and keep rules and numbers in the hybrid one.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Compiled and interpreted modules share one <code>tk_State</code>: they see the same values, globals and garbage collector. A hybrid module is an ordinary bytecode module with the path of its source. A release build compiles it to C like the others, and leaves the Tork compiler out.</p>
+</div>
+<ul class="see-also">
+  <li><a href="targets.html">Targets and releases →</a></li>
+  <li><a href="game-engine.html">Adding Tork to a game engine</a></li>
+  <li><a href="../toolchain/packages.html">Packages</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=8"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=23"></script>
+</body>
+</html>

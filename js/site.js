@@ -1,4 +1,4 @@
-/* The site's shared parts, built from js/nav.js: header, footer, and on docs pages the
+/* The site's shared parts, built from js/nav.js: header, install band, footer, and on docs pages the
    sidebar, breadcrumbs, outline and previous/next links. Also code blocks (highlighting, Copy, Run). */
 (function () {
     "use strict";
@@ -11,6 +11,9 @@
     var GH = "https://github.com/tork-lang/tork";
     var DOC_VERSION_KEY = "tork-docs-version";
 
+    /* The version this page belongs to: a docs page's folder, or the newest. */
+    var pageVersion = (doc && (location.pathname.match(/\/docs\/(\d[^/]*)\//) || [])[1]) || window.TORK_VERSION;
+
     function docVersions() {
         return window.TORK_VERSIONS || [{ version: window.TORK_VERSION, root: null }];
     }
@@ -18,6 +21,18 @@
         var list = docVersions();
         for (var i = 0; i < list.length; i++) if (list[i].version === name) return list[i];
         return null;
+    }
+    /* Whether a version has a page of nav.js: versions are listed newest first. */
+    function hasPage(version, page) {
+        var names = docVersions().map(function (v) { return v.version; }), found = false;
+        window.TORK_DOCS.forEach(function (sec) {
+            (sec.groups || [sec]).forEach(function (g) {
+                g.pages.forEach(function (p) {
+                    if (p[0] === page) found = !p[3] || names.indexOf(version) <= names.indexOf(p[3]);
+                });
+            });
+        });
+        return found;
     }
     function docVersionBase(v) {
         return v && v.root ? v.root.replace(/\/?$/, "/") : "";
@@ -37,20 +52,16 @@
     if (doc) {
         try {
             var chosen = docVersion(localStorage.getItem(DOC_VERSION_KEY));
-            if (chosen && chosen.version !== window.TORK_VERSION) location.replace(docVersionUrl(chosen, doc));
+            if (chosen && chosen.version !== pageVersion && hasPage(chosen.version, doc)) location.replace(docVersionUrl(chosen, doc));
         } catch (e) { /* storage blocked: the menu still switches this visit */ }
     }
 
     function icon(path) {
         return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + "</svg>";
     }
-    function link(href, text, key) {
-        var on = key && key === active ? ' class="active" aria-current="page"' : "";
-        return '<a href="' + href + '"' + on + ">" + text + "</a>";
-    }
     /* One choice for every docs page, remembered in localStorage. */
     function versionMenu() {
-        var current = window.TORK_VERSION || "";
+        var current = pageVersion || "";
         var items = docVersions().map(function (v) {
             var here = v.version === current;
             return "<li><button type=\"button\" data-version=\"" + esc(v.version) + "\" role=\"option\" aria-selected=\"" + (here ? "true" : "false") + "\">" +
@@ -80,140 +91,92 @@
                 var name = b.getAttribute("data-version");
                 var v = docVersion(name);
                 try { localStorage.setItem(DOC_VERSION_KEY, name); } catch (e) {}
-                if (!v || v.version === window.TORK_VERSION) { verClose(); return; }
-                location.href = docVersionUrl(v, doc);
+                if (!v || v.version === pageVersion) { verClose(); return; }
+                location.href = docVersionUrl(v, hasPage(name, doc) ? doc : "index");
             });
         });
         document.addEventListener("click", function (ev) { if (!ver.contains(ev.target)) verClose(); });
         document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") verClose(); });
     }
 
+    window.TorkCopy = function (btn, text) {
+        if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {});
+        btn.textContent = "Copied";
+        window.setTimeout(function () { btn.textContent = "Copy"; }, 1300);
+    };
+
     /* ---- Header and footer ---- */
-    if (doc) active = "docs";
-    var subnav = body.getAttribute("data-subnav") || "";
-    var FEATURES = [
-        { href: "features/index.html",     title: "Language & Runtime",    short: "Language",      tag: "Disasm", desc: "Swift-like syntax compiled to zero-cost primitives",         key: "lang" },
-        { href: "features/agents.html",    title: "For Coding Agents",     short: "Coding Agents", tag: "Lab",    desc: "Contracts, effects, JSON checker, explain & SKILL.md",       key: "agents" },
-        { href: "features/security.html",  title: "Security & Hardening",  short: "Security",      tag: "Lab",    desc: "Interactive bytecode lab: strip, mangle, profiles & ChaCha20", key: "security" },
-        { href: "features/embedding.html", title: "Embedding & Footprint", short: "Embedding",     tag: "Lab",    desc: "Two-file C99 amalgamation, build configurator & C hosts",   key: "embedding" },
-        { href: "features/vscode.html",    title: "VS Code Extension",     short: "VS Code",       tag: "IDE",    desc: "LSP, DAP debugger, inline eval & Test Explorer",            key: "vscode" },
-        { href: "features/plugins.html",   title: "Plugins & Tooling",     short: "Plugins",       tag: "8+ CLI", desc: "AI agent skill, 8 built-in batteries, protocols & CLI",      key: "plugins" }
-    ];
-    var featItems = FEATURES.map(function (f) {
-        var cur = active === "features" && subnav === f.key ? ' class="nav-drop-item is-current" aria-current="page"' : ' class="nav-drop-item"';
-        return '<a href="' + root + f.href + '"' + cur + '>' +
-            '<strong>' + esc(f.title) + '<em class="nav-drop-tag">' + esc(f.tag) + '</em></strong>' +
-            '<span>' + esc(f.desc) + '</span></a>';
-    }).join("");
-    var featActive = active === "features" ? " active" : "";
-    var docsActive = active === "docs" ? ' class="head-docs active" aria-current="page"' : ' class="head-docs"';
+    var here = doc ? "docs" : active === "features" ? body.getAttribute("data-subnav") : active;
+    if (here === "vscode") here = "plugins";
+    var NAV = [
+        ["features/index.html", "Language", "lang"],
+        ["features/aot.html", "Native", "aot"],
+        ["features/embedding.html", "Embedding", "embedding"],
+        ["features/security.html", "Security", "security"],
+        ["features/agents.html", "Agents", "agents"],
+        ["features/plugins.html", "Tooling", "plugins"],
+        ["playground.html", "Playground", "playground"],
+        ["demo.html", "Demos", "demo"]
+    ].map(function (n) { return [root + n[0], n[1], n[2]]; });
+    NAV.push([docsUrl("index"), "Docs", "docs"], [GH, "GitHub", ""]);
 
     var head = document.createElement("header");
     head.className = "site-head";
-    head.innerHTML =
-        '<div class="wrap head-in">' +
-        '<a class="brand" href="' + root + 'index.html" aria-label="Tork home"><img src="' + root + 'img/gear.png" alt="" width="40" height="40">tork</a>' +
-        '<nav class="nav-links" aria-label="Main">' +
-        '<div class="nav-drop">' +
-        '<button type="button" class="nav-drop-btn' + featActive + '" aria-haspopup="true" aria-expanded="false">' +
-        'Features' + icon('<path d="m6 9 6 6 6-6"/>') + '</button>' +
-        '<div class="nav-drop-menu" hidden>' + featItems + '</div></div>' +
-        link(root + "playground.html", "Playground", "playground") +
-        link(root + "demo.html", "Demos", "demo") +
-        "</nav>" +
-        '<div class="head-tools">' +
-        '<a href="' + docsUrl("index") + '"' + docsActive + '>Docs</a>' +
-        '<span class="head-sep" aria-hidden="true"></span>' +
-        '<a class="head-github" href="' + GH + '" aria-label="Tork on GitHub" title="Tork on GitHub">' +
-        // Unmodified GitHub_Invertocat_Black.svg from https://brand.github.com/GitHub_Logos.zip.
-        '<img src="' + root + 'img/github.svg" alt="" width="24" height="24"></a>' +
-        '<button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false">' + icon('<path d="M4 6h16M4 12h16M4 18h16"/>') + "</button>" +
-        "</div></div>";
+    head.innerHTML = '<div class="head-in"><a class="brand" href="' + root + 'index.html" aria-label="Tork home"><span class="gear" aria-hidden="true"></span>tork</a>' +
+        '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>' +
+        '<nav class="nav" id="site-nav" aria-label="Main">' + NAV.map(function (n) {
+            return '<a href="' + n[0] + '"' + (n[2] && n[2] === here ? ' aria-current="page"' : "") + ">" + n[1] + "</a>";
+        }).join("") + "</nav></div>";
     body.insertBefore(head, body.firstChild);
-
-    if (active === "features") {
-        var subBar = document.createElement("nav");
-        subBar.className = "feat-subnav";
-        subBar.setAttribute("aria-label", "Features sections");
-        subBar.innerHTML = '<div class="wrap feat-subnav-in">' + FEATURES.map(function (f) {
-            var on = subnav === f.key ? ' class="active" aria-current="page"' : "";
-            return '<a href="' + root + f.href + '"' + on + ">" + esc(f.short || f.title) + "</a>";
-        }).join("") + "</div>";
-        head.parentNode.insertBefore(subBar, head.nextSibling);
-    }
-
-    var footFeat = FEATURES.map(function (f) {
-        return "<li>" + link(root + f.href, esc(f.title)) + "</li>";
-    }).join("");
-    var foot = document.createElement("footer");
-    foot.className = "site-foot";
-    foot.innerHTML =
-        '<div class="wrap"><div class="foot-grid">' +
-        '<div><a class="brand" href="' + root + 'index.html"><img src="' + root + 'img/gear-white.png" alt="" width="32" height="32">tork</a>' +
-        "<p>Small to embed. Fast to run.<br>Swift-like syntax and a Lua-inspired core for games, tools, and embedded scripting.</p></div>" +
-        "<div><h4>Features</h4><ul>" + footFeat + "</ul></div>" +
-        "<div><h4>Explore</h4><ul>" +
-        "<li>" + link(root + "playground.html", "Playground") + "</li>" +
-        "<li>" + link(root + "demo.html", "Demos") + "</li>" +
-        "<li>" + link(docsUrl("index"), "Documentation") + "</li>" +
-        "<li>" + link(docsUrl("start/tour"), "A tour of Tork") + "</li>" +
-        "<li>" + link(docsUrl("library/index"), "Standard library") + "</li></ul></div>" +
-        "<div><h4>Project</h4><ul>" +
-        "<li>" + link(GH, "GitHub") + "</li>" +
-        "<li>" + link(GH + "/releases", "Releases") + "</li>" +
-        "<li>" + link(GH + "/blob/main/skills/tork/SKILL.md", "Agent SKILL.md") + "</li>" +
-        "<li>" + link(root + "llms.txt", "llms.txt") + "</li>" +
-        "<li>" + link(GH + "/issues", "Issues") + "</li>" +
-        "<li>" + link(GH + "/blob/main/docs/contributing.md", "Contributing") + "</li></ul></div>" +
-        '</div><div class="foot-note"><span>Tork ' + window.TORK_VERSION + " · Apache License 2.0</span><span>Copyright © 2026 Erick Jung</span></div></div>";
-    body.appendChild(foot);
-
-    function onScroll() { head.classList.toggle("scrolled", window.scrollY > 4); }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
     var menu = head.querySelector(".menu-btn");
-    menu.addEventListener("click", function () {
-        var open = head.classList.toggle("open");
+    function setMenu(open) {
+        head.classList.toggle("open", open);
         menu.setAttribute("aria-expanded", String(open));
-    });
-    var drop = head.querySelector(".nav-drop");
-    var dropBtn = head.querySelector(".nav-drop-btn");
-    var dropMenu = head.querySelector(".nav-drop-menu");
-    if (drop && dropBtn && dropMenu) {
-        function setDrop(open) {
-            drop.classList.toggle("open", open);
-            dropMenu.hidden = !open;
-            dropBtn.setAttribute("aria-expanded", String(open));
-        }
-        dropBtn.addEventListener("click", function (ev) {
-            ev.stopPropagation();
-            setDrop(dropMenu.hidden);
-        });
-        document.addEventListener("click", function (ev) {
-            if (!drop.contains(ev.target)) setDrop(false);
-        });
-        document.addEventListener("keydown", function (ev) {
-            if (ev.key === "Escape") setDrop(false);
-        });
+        menu.textContent = open ? "Close" : "Menu";
+        document.documentElement.style.overflow = open ? "hidden" : "";
+    }
+    menu.addEventListener("click", function () { setMenu(!head.classList.contains("open")); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") setMenu(false); });
+
+    /* Reading pages end with the install command. The playground and demos are apps, and fill the window. */
+    var INSTALL = "curl -fsSL https://raw.githubusercontent.com/tork-lang/tork/main/scripts/install.sh | sh";
+    if (!doc && (active === "features" || active === "home")) {
+        var end = document.createElement("section");
+        end.className = "end";
+        end.innerHTML = '<span class="gear" aria-hidden="true"></span><div class="wrap end-in"><h2>Install it. Run it.</h2>' +
+            '<div class="cmd"><code>' + esc(INSTALL) + '</code><button type="button">Copy</button></div>' +
+            '<div class="btns"><a class="btn" href="' + docsUrl("start/first-program") + '">Write your first program</a>' +
+            '<a class="btn btn-ghost" href="' + docsUrl("start/install") + '">Windows and other ways to install</a></div></div>';
+        end.querySelector("button").addEventListener("click", function () { window.TorkCopy(this, INSTALL); });
+        body.appendChild(end);
+    }
+    if (active !== "playground" && active !== "404") {
+        var foot = document.createElement("footer");
+        foot.className = "site-foot";
+        foot.innerHTML = '<div class="wrap"><span>Tork ' + window.TORK_VERSION + ", Apache License 2.0. © 2026 Erick Jung</span><nav aria-label=\"Project\">" + [
+            [GH + "/releases", "Releases"], [GH + "/issues", "Issues"],
+            [root + "features/vscode.html", "VS Code"], [GH + "/blob/main/skills/tork/SKILL.md", "SKILL.md"], [root + "llms.txt", "llms.txt"]
+        ].map(function (n) { return '<a href="' + n[0] + '">' + n[1] + "</a>"; }).join("") + "</nav></div>";
+        body.appendChild(foot);
     }
 
     /* ---- Docs: sidebar, breadcrumbs, outline, previous/next ---- */
     var flat = [];
     window.TORK_DOCS.forEach(function (sec) {
         (sec.groups || [{ title: null, pages: sec.pages }]).forEach(function (g) {
-            g.pages.forEach(function (p) { flat.push({ path: p[0], title: p[1], keywords: p[2] || "", section: sec.title, group: g.title }); });
+            g.pages.forEach(function (p) { if (hasPage(pageVersion, p[0])) flat.push({ path: p[0], title: p[1], keywords: p[2] || "", section: sec.title, group: g.title }); });
         });
     });
-    function docHref(path) { return root + "docs/" + window.TORK_VERSION + "/" + path + ".html"; }
+    function docHref(path) { return root + "docs/" + pageVersion + "/" + path + ".html"; }
     function slug(text) {
         return text.toLowerCase().replace(/[^\w\- ]/g, "").trim().replace(/\s+/g, "-");
     }
 
     var article = document.querySelector(".docs .prose");
     if (doc && article) {
-        var here = -1;
-        flat.forEach(function (p, i) { if (p.path === doc) here = i; });
-        var cur = flat[here] || { section: "", title: document.title };
+        var at = -1;
+        flat.forEach(function (p, i) { if (p.path === doc) at = i; });
+        var cur = flat[at] || { section: "", title: document.title };
 
         var side = document.createElement("aside");
         side.className = "docs-side";
@@ -225,14 +188,16 @@
             '<span class="docs-search-kbd" aria-hidden="true">/</span>' +
             "</div>" +
             '<div class="docs-search-results" role="region" aria-label="Search results" hidden></div>' +
-            '<button class="side-toggle" type="button">Browse the docs ▾</button><div class="side-scroll">';
+            '<button class="side-toggle" type="button">Browse the docs</button><div class="side-scroll">';
         window.TORK_DOCS.forEach(function (sec) {
             var open = sec.title === cur.section || sec.title === "Getting started";
+            if (!flat.some(function (p) { return p.section === sec.title; })) return;
             html += "<details" + (open ? " open" : "") + "><summary>" + esc(sec.title) + "</summary>";
             (sec.groups || [{ title: null, pages: sec.pages }]).forEach(function (g) {
                 if (g.title) html += '<div class="side-group">' + esc(g.title) + "</div>";
                 html += "<ul>";
                 g.pages.forEach(function (p) {
+                    if (!hasPage(pageVersion, p[0])) return;
                     var on = p[0] === doc ? ' class="on" aria-current="page"' : "";
                     html += '<li><a href="' + docHref(p[0]) + '"' + on + ">" + esc(p[1]) + "</a></li>";
                 });
@@ -304,14 +269,6 @@
             (cur.group ? "<span>" + esc(cur.section) + "</span><span>/</span><span>" + esc(cur.group) + "</span>" : "<span>" + esc(cur.section) + "</span>") +
             "<span>/</span><span>" + esc(cur.title) + "</span>";
         article.insertBefore(crumbs, article.firstChild);
-        var h1 = article.querySelector(":scope > h1");
-        if (h1 && cur.section) {
-            var eb = document.createElement("p");
-            eb.className = "doc-eyebrow";
-            eb.textContent = cur.group ? cur.section + " · " + cur.group : cur.section;
-            h1.parentNode.insertBefore(eb, h1);
-        }
-
         /* Headings get anchors; h2 and h3 make the outline. */
         var outline = [];
         article.querySelectorAll(":scope > h2, :scope > h3, :scope > .under-hood > h2").forEach(function (h) {
@@ -329,15 +286,15 @@
         var showH3 = outline.filter(function (o) { return o.level === 2; }).length < 4;
         toc.innerHTML = (outline.length ? "<h4>On this page</h4>" + outline.filter(function (o) { return o.level === 2 || showH3; }).map(function (o) {
             return '<a href="#' + o.id + '" class="lv' + o.level + '">' + esc(o.text) + "</a>";
-        }).join("") : "") + '<img class="mascot" src="' + root + 'img/reading.webp" alt="" width="200" loading="lazy">';
+        }).join("") : "");
         article.parentNode.appendChild(toc);
 
         var pager = document.createElement("nav");
         pager.className = "pager";
         pager.setAttribute("aria-label", "Pages");
         var ph = "";
-        if (here > 0) ph += '<a href="' + docHref(flat[here - 1].path) + '"><small>Previous</small>' + esc(flat[here - 1].title) + "</a>";
-        if (here >= 0 && here + 1 < flat.length) ph += '<a class="next" href="' + docHref(flat[here + 1].path) + '"><small>Next</small>' + esc(flat[here + 1].title) + "</a>";
+        if (at > 0) ph += '<a href="' + docHref(flat[at - 1].path) + '"><small>Previous</small>' + esc(flat[at - 1].title) + "</a>";
+        if (at >= 0 && at + 1 < flat.length) ph += '<a class="next" href="' + docHref(flat[at + 1].path) + '"><small>Next</small>' + esc(flat[at + 1].title) + "</a>";
         pager.innerHTML = ph;
         article.appendChild(pager);
 
@@ -432,7 +389,7 @@
         block.className = "codeblock lang-" + lang;
         pre.parentNode.insertBefore(block, pre);
         var bar = document.createElement("div");
-        bar.className = "code-bar";
+        bar.className = "pane-bar";
         var title = pre.getAttribute("data-title") || { tork: "tork", shell: "shell", c: "c", json: "json", text: "" }[lang] || lang;
         bar.innerHTML = '<span class="name">' + esc(title) + '</span><span class="actions"></span>';
         var actions = bar.querySelector(".actions");
@@ -440,19 +397,18 @@
         if (pre.hasAttribute("data-run")) {
             runBtn = document.createElement("button");
             runBtn.type = "button";
-            runBtn.className = "copy-btn run-inline-btn";
-            runBtn.textContent = "▶ Run";
+            runBtn.className = "go";
+            runBtn.textContent = "Run";
             actions.appendChild(runBtn);
 
             var pg = document.createElement("a");
-            pg.className = "copy-btn run-btn";
+            pg.className = "act";
             pg.href = root + "playground.html#code=" + share(src + "\n");
-            pg.textContent = "Playground ↗";
+            pg.textContent = "Playground";
             actions.appendChild(pg);
         }
         var copy = document.createElement("button");
         copy.type = "button";
-        copy.className = "copy-btn";
         copy.textContent = "Copy";
         copy.addEventListener("click", function () {
             navigator.clipboard.writeText(src).then(function () {
@@ -475,7 +431,7 @@
                 runBtn.textContent = "Running…";
                 runTorkInline(src, function (isErr, text, label) {
                     runBtn.disabled = false;
-                    runBtn.textContent = "▶ Run";
+                    runBtn.textContent = "Run";
                     if (!outPre) {
                         outPre = document.createElement("pre");
                         outPre.className = "output";

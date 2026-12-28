@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Targets and releases · Tork docs</title>
+<meta name="description" content="Build Tork for desktop, mobile, the web and consoles, and choose what a release contains.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/native/targets.html">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../../../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="Targets and releases · Tork docs">
+<meta property="og:description" content="Build Tork for desktop, mobile, the web and consoles, and choose what a release contains.">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/native/targets.html">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Targets and releases · Tork docs">
+<meta name="twitter:description" content="Build Tork for desktop, mobile, the web and consoles, and choose what a release contains.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Targets and releases","description":"Build Tork for desktop, mobile, the web and consoles, and choose what a release contains.","url":"https://tork-lang.org/docs/0.3.0/native/targets.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Targets and releases","item":"https://tork-lang.org/docs/0.3.0/native/targets.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=46">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="native/targets">
+<main class="wrap docs"><article class="prose">
+<h1>Targets and releases</h1>
+<p class="lead">One package can become a desktop program, a mobile library, a WebAssembly module or a C project for a console.</p>
+<h2>Choose a target</h2>
+<p><code>--target</code> selects the platform and <code>--kind</code> what to produce. Without them, <code>tork build --aot</code> makes an executable for your machine.</p>
+<pre class="code" data-lang="shell">
+tork targets
+tork doctor
+tork build --aot --release -O 2 --target web-wasm32 -o dist/
+</pre>
+<p><code>tork doctor</code> shows which compilers and SDKs it can find. Each target needs its own: Xcode for Apple platforms, the NDK for Android, Emscripten for the web.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Target</th><th>Platform</th><th>Kinds</th></tr></thead>
+<tbody>
+<tr><td><code>macos-arm64</code></td><td>macOS Apple Silicon (arm64)</td><td><code>exe</code>, <code>lib</code>, <code>shared</code>, <code>xcframework</code></td></tr>
+<tr><td><code>macos-x64</code></td><td>macOS Intel (x86_64)</td><td><code>exe</code>, <code>lib</code>, <code>shared</code>, <code>xcframework</code></td></tr>
+<tr><td><code>macos</code></td><td>macOS Universal (arm64 + x86_64 via lipo)</td><td><code>exe</code>, <code>lib</code>, <code>shared</code>, <code>xcframework</code></td></tr>
+<tr><td><code>ios-arm64</code></td><td>iOS device (arm64)</td><td><code>lib</code>, <code>xcframework</code></td></tr>
+<tr><td><code>iossim-arm64</code></td><td>iOS Simulator (arm64)</td><td><code>lib</code>, <code>xcframework</code></td></tr>
+<tr><td><code>ios</code></td><td>iOS XCFramework (ios-arm64 + iossim-arm64)</td><td><code>lib</code>, <code>xcframework</code></td></tr>
+<tr><td><code>android-arm64</code></td><td>Android ARM64 (API 24+, 16 KiB page aligned)</td><td><code>exe</code>, <code>lib</code>, <code>shared</code></td></tr>
+<tr><td><code>android-x64</code></td><td>Android x86_64 emulator (API 24+, 16 KiB page aligned)</td><td><code>exe</code>, <code>lib</code>, <code>shared</code></td></tr>
+<tr><td><code>android</code></td><td>Android multi-ABI (arm64-v8a + x86_64)</td><td><code>lib</code>, <code>shared</code></td></tr>
+<tr><td><code>linux-x64</code></td><td>Linux x86_64 (GNU)</td><td><code>exe</code>, <code>lib</code>, <code>shared</code></td></tr>
+<tr><td><code>linux-arm64</code></td><td>Linux ARM64 (GNU)</td><td><code>exe</code>, <code>lib</code>, <code>shared</code></td></tr>
+<tr><td><code>windows-x64</code></td><td>Windows x86_64</td><td>not supported yet</td></tr>
+<tr><td><code>windows-arm64</code></td><td>Windows ARM64</td><td>not supported yet</td></tr>
+<tr><td><code>web-wasm32</code></td><td>WebAssembly (Emscripten wasm32 + native Wasm exceptions)</td><td><code>exe</code>, <code>lib</code>, <code>web</code></td></tr>
+<tr><td><code>portable-c99</code></td><td>Zero-POSIX portable C99 project (Switch, PS5, Xbox, Unreal, Godot)</td><td><code>c-project</code></td></tr>
+</tbody></table></div>
+<p>On Windows, <code>tork</code> runs programs and builds bytecode; <code>--emit-c</code> writes the C files there too.</p>
+<h2>What each kind is</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Kind</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>exe</code></td><td>a program</td></tr>
+<tr><td><code>lib</code></td><td>a static library, for a C host</td></tr>
+<tr><td><code>shared</code></td><td>a shared library</td></tr>
+<tr><td><code>xcframework</code></td><td>an Apple framework with a slice for each platform</td></tr>
+<tr><td><code>web</code></td><td>a <code>.js</code> loader and its <code>.wasm</code> module</td></tr>
+<tr><td><code>c-project</code></td><td>C sources with a <code>CMakeLists.txt</code></td></tr>
+</tbody></table></div>
+<h2>Debug, release and modding</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>--debug</code> (default)</td><td>includes the compiler, and keeps <a href="hybrid.html">hybrid</a> targets reloadable</td></tr>
+<tr><td><code>--release</code></td><td>everything is native: no compiler, no <code>loadString</code>, no bytecode</td></tr>
+<tr><td><code>--release --modding</code></td><td>native, with a sandboxed <code>loadString</code> for user mods</td></tr>
+</tbody></table></div>
+<p><code>--strip</code> also leaves out source lines. Errors then have no <code>file:line</code>.</p>
+<h2>Export a C project</h2>
+<p>For a console SDK or a game engine, export C99 sources that use no POSIX headers:</p>
+<pre class="code" data-lang="shell">
+tork build --aot --release -O 2 --target portable-c99 --kind c-project -o dist/c_project
+</pre>
+<p>The project has a CMake library target, <code>&lt;product&gt;_lib</code>, with the runtime and your code. <a href="game-engine.html#7-ship-it">The engine guide</a> adds one to a build. <code>sources.json</code> lists the same files for other build systems.</p>
+<h2>Runtime kits</h2>
+<p>The runtime is compiled once for each target and configuration, into a kit under <code>~/.tork</code> (or <code>$TORK_HOME</code>). Builds make missing kits themselves; you can also do it ahead of time:</p>
+<pre class="code" data-lang="shell">
+tork kit build linux-x64 --release
+tork kit list
+tork kit clean
+</pre>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>A kit has two folders: <code>lib</code>, with <code>libtork</code>, the AOT support library, the host library and the batteries, and <code>include</code>, with their headers. All are built with one compiler and configuration. An installed <code>tork</code> carries the C sources of these libraries and unpacks them on the first native build.</p>
+</div>
+<ul class="see-also">
+  <li><a href="architecture.html">Architecture →</a></li>
+  <li><a href="hybrid.html">Hot reload</a></li>
+  <li><a href="../embedding/index.html">Embedding</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=8"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=23"></script>
+</body>
+</html>

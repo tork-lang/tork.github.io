@@ -750,7 +750,7 @@
                 return;
             }
             window.createTorkSwarm({
-                locateFile: function (path, prefix) { return prefix + path + "?v=1"; },
+                locateFile: function (path, prefix) { return prefix + path + "?v=2"; },
                 print: function () {},
                 printErr: function () {}
             }).then(function (mod) {

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C compilers · Tork docs</title>
+<meta name="description" content="Which C compiler Tork uses, how to choose another one, and the flags each level passes.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/native/c-compilers.html">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../../../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="C compilers · Tork docs">
+<meta property="og:description" content="Which C compiler Tork uses, how to choose another one, and the flags each level passes.">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/native/c-compilers.html">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="C compilers · Tork docs">
+<meta name="twitter:description" content="Which C compiler Tork uses, how to choose another one, and the flags each level passes.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"C compilers","description":"Which C compiler Tork uses, how to choose another one, and the flags each level passes.","url":"https://tork-lang.org/docs/0.3.0/native/c-compilers.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"C compilers","item":"https://tork-lang.org/docs/0.3.0/native/c-compilers.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=46">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="native/c-compilers">
+<main class="wrap docs"><article class="prose">
+<h1>C compilers</h1>
+<p class="lead">Tork writes C and leaves machine code to a C compiler you already have. Any C99 compiler that accepts the usual <code>cc</code> flags can work; Clang and GCC are the ones that are tested.</p>
+<h2>Install one</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>System</th><th>C compiler</th></tr></thead>
+<tbody>
+<tr><td>macOS</td><td>Apple clang: <code>xcode-select --install</code>. Building for iOS needs Xcode</td></tr>
+<tr><td>Linux</td><td>GCC or Clang from your distribution, reachable as <code>cc</code></td></tr>
+<tr><td>Windows</td><td>not supported yet; <code>--emit-c</code> writes the C files</td></tr>
+</tbody></table></div>
+<pre class="code" data-lang="shell">
+tork doctor
+</pre>
+<p>It lists every target with the compiler it found, or with what is missing.</p>
+<h2>Choose one</h2>
+<p>For a plain build, <code>tork</code> takes the first of these that is set:</p>
+<ol>
+  <li><code>--cc &lt;compiler&gt;</code></li>
+  <li>the variable <code>TORK_AOT_CC</code></li>
+  <li>the variable <code>CC</code></li>
+  <li><code>cc</code></li>
+</ol>
+<pre class="code" data-lang="shell">
+tork build --aot -O 2 --cc clang main.tork -o app
+TORK_AOT_CFLAGS="-march=native" tork build --aot -O 2 main.tork -o app
+</pre>
+<p><code>TORK_AOT_CFLAGS</code> adds flags. A program built with <code>-march=native</code> may not start on an older processor.</p>
+<div class="callout important"><p><strong>Builds with --target or --release</strong>These use the compiler that belongs to the target, and ignore <code>--cc</code>: Xcode’s clang for Apple systems, the NDK’s for Android, <code>emcc</code> for the web. <code>tork doctor</code> shows which one.</p></div>
+<h2>Optimization levels</h2>
+<p>Tork’s <code>-O</code> level sets both its own optimizer and the C compiler’s:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Tork</th><th>C compiler</th><th>Use it for</th></tr></thead>
+<tbody>
+<tr><td><code>-O 0</code></td><td><code>-O0 -g</code></td><td>stepping through the C in a debugger</td></tr>
+<tr><td><code>-O 1</code>, the default</td><td><code>-O1</code></td><td>quick builds</td></tr>
+<tr><td><code>-O 2</code></td><td><code>-O3</code></td><td>speed</td></tr>
+<tr><td><code>--release</code></td><td><code>-O3</code> at any level</td><td>shipping; add <code>-O 2</code> for Tork’s own optimizer</td></tr>
+</tbody></table></div>
+<p>The C is compiled as strict C99, with <code>-std=c99 -Wall -Wextra -pedantic</code>. Plain builds also treat warnings as errors.</p>
+<h2>What is tested</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Compiler</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Apple clang</td><td>every AOT test, on macOS; the <a href="../../../features/aot.html">published benchmarks</a> use version 17.0.0 on an M1 Max</td></tr>
+<tr><td>GCC</td><td>set up in continuous integration, on Linux</td></tr>
+<tr><td>Emscripten (<code>emcc</code>)</td><td>WebAssembly builds, run in Node</td></tr>
+<tr><td>Android NDK</td><td>used by the Android targets</td></tr>
+<tr><td>FTLC (<code>--cc=ftlc</code>)</td><td>experimental: compiles the program and the runtime together. Programs for your own machine only, not libraries, targets or hybrid programs</td></tr>
+<tr><td>MSVC</td><td>not supported yet</td></tr>
+</tbody></table></div>
+<h2>Build the C yourself</h2>
+<p>To use a compiler that <code>tork</code> cannot start, such as a console SDK’s, export a <a href="targets.html#export-a-c-project">C project</a>. It contains the runtime, the generated C and a <code>CMakeLists.txt</code>.</p>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Each module is one C file. The files compile in parallel, and unchanged ones come from <code>.build/aot-cache</code>. An entry is reused only while the generated C, the flags, the C compiler’s version and Tork’s version all stay the same. <code>--no-cache</code> skips the cache, and <code>tork cache clean</code> empties it.</p>
+</div>
+<ul class="see-also">
+  <li><a href="c-interop.html">Calling C, and being called →</a></li>
+  <li><a href="why-c.html">Why it generates C</a></li>
+  <li><a href="targets.html">Targets and releases</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=8"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=23"></script>
+</body>
+</html>

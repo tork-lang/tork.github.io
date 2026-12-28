@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why it generates C · Tork docs</title>
+<meta name="description" content="What Tork gains and gives up by compiling to C99 instead of machine code or LLVM.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/native/why-c.html">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../../../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="Why it generates C · Tork docs">
+<meta property="og:description" content="What Tork gains and gives up by compiling to C99 instead of machine code or LLVM.">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/native/why-c.html">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why it generates C · Tork docs">
+<meta name="twitter:description" content="What Tork gains and gives up by compiling to C99 instead of machine code or LLVM.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Why it generates C","description":"What Tork gains and gives up by compiling to C99 instead of machine code or LLVM.","url":"https://tork-lang.org/docs/0.3.0/native/why-c.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Why it generates C","item":"https://tork-lang.org/docs/0.3.0/native/why-c.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=46">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="native/why-c">
+<main class="wrap docs"><article class="prose">
+<h1>Why it generates C</h1>
+<p class="lead">Tork’s first native backend, <strong>tork2c</strong>, writes C99. Unity’s IL2CPP takes a similar path with C++. For a small language that lives inside other programs, C is the most useful thing to produce first.</p>
+<h2>What it gains</h2>
+<dl>
+  <dt>It goes where C goes</dt>
+  <dd>Phones, browsers, consoles and engines all come with a C compiler. Tork needs no code generator of its own for any of them.</dd>
+  <dt>It fits the runtime</dt>
+  <dd>libtork is C99. Generated code includes its headers, so a table lookup can be inlined, and calls into the runtime or your engine are ordinary C calls.</dd>
+  <dt>It uses optimizers that already exist</dt>
+  <dd>Tork removes what only Tork knows about: tags, bounds, allocations. Clang or GCC then does registers, inlining and vectors.</dd>
+  <dt>You can read it</dt>
+  <dd><code>--emit-c</code> shows what happened to your code. C debuggers, profilers and sanitizers work on it.</dd>
+  <dt>It keeps tork small</dt>
+  <dd>There is no LLVM to download or link. The <code>tork</code> command stays one file.</dd>
+  <dt>It needs no code generation while running</dt>
+  <dd>Some platforms, such as iOS, do not let apps create machine code. A native build has all its code from the start.</dd>
+</dl>
+<h2>What it gives up</h2>
+<dl>
+  <dt>You need a C compiler</dt>
+  <dd>Only to build: the finished program needs neither a C compiler nor <code>tork</code>.</dd>
+  <dt>Builds take longer</dt>
+  <dd>Most of the time goes to the C compiler, above all at <code>-O 2</code>. The object cache and <a href="hybrid.html">hybrid modules</a> are there for this.</dd>
+  <dt>Less control</dt>
+  <dd>C decides how registers and calls work. A backend of Tork’s own could, for example, pass values in ways C cannot express.</dd>
+  <dt>Debuggers show C first</dt>
+  <dd>Tork’s own errors and tracebacks name your <code>.tork</code> lines, but a C debugger steps through the generated file.</dd>
+</dl>
+<h2>Why not…</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Alternative</th><th>Why it isn’t first</th></tr></thead>
+<tbody>
+<tr><td>LLVM</td><td>excellent code, but a very large dependency, and consoles and engines still expect their own toolchains</td></tr>
+<tr><td>A JIT</td><td>compiles while the program runs, which some platforms forbid. It also adds warm-up time and memory</td></tr>
+<tr><td>Tork’s own machine code generator</td><td>fast builds and full control, but one more generator for each processor, object format and calling convention</td></tr>
+<tr><td>C++</td><td>adds nothing the generated code needs, and fewer places accept it</td></tr>
+</tbody></table></div>
+<p>None of them is ruled out. The generator is only the last step, behind an interface that others can share: see <a href="backends.html">Backends</a>.</p>
+<ul class="see-also">
+  <li><a href="backends.html">Backends →</a></li>
+  <li><a href="architecture.html">Architecture</a></li>
+  <li><a href="c-compilers.html">C compilers</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=8"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=23"></script>
+</body>
+</html>

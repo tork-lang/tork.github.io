@@ -28,10 +28,6 @@
         { id: "profile", label: "Profiled bytecode",  on: false }
     ];
 
-    function esc(s) {
-        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
     function allItems() { return CORE.concat(LIBS); }
 
     function findItem(list, id) {
@@ -39,14 +35,67 @@
         return null;
     }
 
-    function renderChips(containerId, list, isExtra) {
-        var host = document.getElementById(containerId);
-        if (!host) return;
-        host.innerHTML = list.map(function (it) {
-            var sz = isExtra ? "" : '<span class="chip-sz">' + (it.on ? it.kb.toFixed(1) + " KB" : "off") + "</span>";
-            return '<button type="button" class="feat-chip' + (it.on ? " on" : "") + '" data-cfg-id="' + it.id + '" aria-pressed="' + String(it.on) + '">' +
-                esc(it.label) + sz + "</button>";
-        }).join("");
+    /* The binary as a squarified treemap. What no macro removes is one fixed block. */
+    var map = document.getElementById("cfg-map");
+    var REST = FULL_KB - allItems().reduce(function (n, it) { return n + it.kb; }, 0);
+
+    function layout(items, w, h) {
+        var total = items.reduce(function (n, i) { return n + i.kb; }, 0), scale = w * h / total;
+        var x = 0, y = 0, left = items.slice(), out = [];
+        while (left.length) {
+            var short = Math.min(w - x, h - y), row = [], sum = 0, best = Infinity;
+            while (left.length) {
+                var next = sum + left[0].kb * scale, side = next / short;
+                var worst = Math.max.apply(null, row.concat(left[0]).map(function (i) {
+                    var len = i.kb * scale / side;
+                    return Math.max(len / side, side / len);
+                }));
+                if (row.length && worst > best) break;
+                best = worst;
+                sum = next;
+                row.push(left.shift());
+            }
+            var thick = sum / short, pos = 0, tall = w - x >= h - y;
+            row.forEach(function (i) {
+                var len = i.kb * scale / thick;
+                out.push({ item: i, x: tall ? x : x + pos, y: tall ? y + pos : y, w: tall ? thick : len, h: tall ? len : thick });
+                pos += len;
+            });
+            if (tall) x += thick; else y += thick;
+        }
+        return out;
+    }
+
+    function drawMap() {
+        var w = map.clientWidth, h = map.clientHeight;
+        if (!map.children.length) {
+            allItems().concat({ id: "rest", label: "VM and GC", kb: REST, on: true }).sort(function (a, b) { return b.kb - a.kb; }).forEach(function (it) {
+                var b = document.createElement("button");
+                b.type = "button";
+                b.disabled = it.id === "rest";
+                b.innerHTML = "<span>" + it.label + "</span><small>" + it.kb.toFixed(1) + " KB</small>";
+                b.title = b.disabled ? "Always there" : it.macro;
+                b.item = it;
+                b.addEventListener("click", function () {
+                    it.on = !it.on;
+                    clearPresetHighlight();
+                    render();
+                });
+                map.appendChild(b);
+            });
+        }
+        var boxes = layout(Array.prototype.map.call(map.children, function (b) { return b.item; }), w, h);
+        boxes.forEach(function (r, i) {
+            var b = map.children[i];
+            b.style.left = r.x + "px";
+            b.style.top = r.y + "px";
+            b.style.width = r.w + "px";
+            b.style.height = r.h + "px";
+            b.classList.toggle("tiny", r.w < 96 || r.h < 54);
+            b.classList.toggle("big", r.w > 300 && r.h > 160);
+            b.classList.toggle("off", !r.item.on);
+            if (!b.disabled) b.setAttribute("aria-pressed", String(r.item.on));
+        });
     }
 
     function buildHostCode(hasCompiler, hasTask, hasSandbox, hasProfile) {
@@ -69,7 +118,7 @@
             lines.push('    tk_sandbox(L); /* freeze shared globals */');
         }
         if (hasCompiler) {
-            lines.push('    if (tkL_loadstring(L, "print(1 + 2)") == TK_OK) {');
+            lines.push('    if (tk_loadstring(L, "=host", "print(1 + 2)", 12, 0) == TK_OK) {');
             lines.push('        tk_pcall(L, 0, 0, TK_NOHANDLER);');
             lines.push('    }');
         } else {
@@ -89,9 +138,9 @@
     }
 
     function render() {
-        renderChips("cfg-core", CORE, false);
-        renderChips("cfg-libs", LIBS, false);
-        renderChips("cfg-extra", EXTRA, true);
+        drawMap();
+        document.getElementById("opt-sandbox").checked = findItem(EXTRA, "sandbox").on;
+        document.getElementById("opt-prof").checked = findItem(EXTRA, "profile").on;
 
         var saved = 0;
         var flags = [];
@@ -108,42 +157,30 @@
         if (hasProfile) flags.push('-DTORK_PROFILE_HEADER=\'"build_profile.h"\'');
 
         var est = Math.max(175.0, FULL_KB - saved);
-        var pct = Math.round((est / FULL_KB) * 100);
         var dropPct = Math.round(((FULL_KB - est) / FULL_KB) * 100);
-
-        document.getElementById("cfg-size").textContent = est.toFixed(1) + " KB";
-        document.getElementById("cfg-bar").style.width = pct + "%";
-
-        var deltaEl = document.getElementById("cfg-delta");
-        if (saved < 0.1) {
-            deltaEl.textContent = "full build baseline";
-            deltaEl.className = "metric-badge badge-neutral";
-        } else {
-            deltaEl.textContent = "−" + saved.toFixed(1) + " KB (−" + dropPct + "%)";
-            deltaEl.className = "metric-badge badge-good";
-        }
+        document.getElementById("cfg-size").textContent = Math.round(est);
+        document.getElementById("cfg-delta").textContent = saved < 0.1 ? "" : "−" + saved.toFixed(1) + " KB (−" + dropPct + "%).";
 
         var offCount = allItems().filter(function (i) { return !i.on; }).length;
         document.getElementById("cfg-note").textContent = offCount === 0
-            ? "Includes compiler, task scheduler, and all 11 standard library modules."
-            : "Stripped " + offCount + " module" + (offCount === 1 ? "" : "s") +
-              (hasCompiler ? "; runtime compilation enabled." : "; loads precompiled .tkb bytecode only.");
+            ? "Everything in: compiler, task scheduler and 11 library modules."
+            : "Cut " + offCount + " module" + (offCount === 1 ? "" : "s") +
+              (hasCompiler ? "; still compiles source." : "; loads precompiled bundles only.");
 
         var cmd = "cc -std=c99 -O2 " + (flags.length ? flags.join(" ") + " " : "") + "-Ibuild/dist host.c build/dist/tork.c -lm -o app";
         document.getElementById("cfg-cmd").textContent = cmd;
         document.getElementById("cfg-host-code").textContent = buildHostCode(hasCompiler, hasTask, hasSandbox, hasProfile);
 
-        document.querySelectorAll("[data-cfg-id]").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-                var id = btn.getAttribute("data-cfg-id");
-                var it = findItem(CORE, id) || findItem(LIBS, id) || findItem(EXTRA, id);
-                if (!it) return;
-                it.on = !it.on;
-                clearPresetHighlight();
-                render();
-            });
-        });
     }
+
+    [["opt-sandbox", "sandbox"], ["opt-prof", "profile"]].forEach(function (p) {
+        document.getElementById(p[0]).addEventListener("change", function (e) {
+            findItem(EXTRA, p[1]).on = e.target.checked;
+            clearPresetHighlight();
+            render();
+        });
+    });
+    window.addEventListener("resize", drawMap);
 
     function clearPresetHighlight() {
         document.querySelectorAll("[data-embed-preset]").forEach(function (b) { b.classList.remove("active"); });
@@ -177,15 +214,9 @@
         b.addEventListener("click", function () { applyPreset(b.getAttribute("data-embed-preset")); });
     });
 
-    var copyBtn = document.getElementById("cfg-copy");
-    if (copyBtn) {
-        copyBtn.addEventListener("click", function () {
-            var text = document.getElementById("cfg-cmd").textContent;
-            if (navigator.clipboard) navigator.clipboard.writeText(text);
-            copyBtn.textContent = "Copied";
-            setTimeout(function () { copyBtn.textContent = "Copy"; }, 1200);
-        });
-    }
+    document.getElementById("cfg-copy").addEventListener("click", function () {
+        window.TorkCopy(this, document.getElementById("cfg-cmd").textContent);
+    });
 
     render();
 })();

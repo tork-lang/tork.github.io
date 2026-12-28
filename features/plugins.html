@@ -7,28 +7,28 @@
 <meta name="description" content="Explore Tork's VS Code extension, AI agent skill, 8 built-in batteries, and single-binary CLI with LSP, DAP debugger, formatter, linter, test runner, and doc generator.">
 <!-- seo:start -->
 <link rel="canonical" href="https://tork-lang.org/features/plugins.html">
-<meta name="theme-color" content="#fc5b01">
+<meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Plugins &amp; Tooling · Features · Tork">
 <meta property="og:description" content="Explore Tork&#x27;s VS Code extension, AI agent skill, 8 built-in batteries, and single-binary CLI with LSP, DAP debugger, formatter, linter, test runner, and doc generator.">
 <meta property="og:url" content="https://tork-lang.org/features/plugins.html">
-<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=2">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Plugins &amp; Tooling · Features · Tork">
 <meta name="twitter:description" content="Explore Tork&#x27;s VS Code extension, AI agent skill, 8 built-in batteries, and single-binary CLI with LSP, DAP debugger, formatter, linter, test runner, and doc generator.">
-<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=2">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Plugins & Tooling","description":"Explore Tork's VS Code extension, AI agent skill, 8 built-in batteries, and single-binary CLI with LSP, DAP debugger, formatter, linter, test runner, and doc generator.","url":"https://tork-lang.org/features/plugins.html","image":"https://tork-lang.org/img/og-card.png?v=2","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://tork-lang.org/features/"},{"@type":"ListItem","position":3,"name":"Plugins & Tooling","item":"https://tork-lang.org/features/plugins.html"}]}]}</script>
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Plugins & Tooling","description":"Explore Tork's VS Code extension, AI agent skill, 8 built-in batteries, and single-binary CLI with LSP, DAP debugger, formatter, linter, test runner, and doc generator.","url":"https://tork-lang.org/features/plugins.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://tork-lang.org/features/"},{"@type":"ListItem","position":3,"name":"Plugins & Tooling","item":"https://tork-lang.org/features/plugins.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
-<link rel="stylesheet" href="../css/site.css?v=29">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../css/site.css?v=46">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -38,248 +38,39 @@
 </head>
 <body data-root="../" data-nav="features" data-subnav="plugins">
 <main>
+<section class="top" id="cli-tools"><div class="wrap">
+  <h1 style="margin-bottom:clamp(24px,3vw,48px)">tork</h1>
+  <div class="verbs" id="verbs" role="group" aria-label="Commands"></div>
+  <div class="verb-say" aria-live="polite"><p class="lead"><code id="verb-cmd"></code><span id="verb-text"></span></p><a id="verb-link" href="../docs/0.3.0/toolchain/index.html">Read the docs</a></div>
+</div></section>
 
-<section class="sec-hero">
-  <div class="wrap sec-hero-in">
-    <p class="eyebrow">Plugins &amp; Tooling</p>
-    <h1>Editor, agent skills, and batteries.<br>Ready out of the box.</h1>
-    <p class="lead">Tork ships as one native executable containing the VM, compiler, LSP language server, DAP debugger, formatter, linter, test runner, and doc generator—paired with a self-contained VS Code extension, an AI agent <code>SKILL.md</code>, and 8 optional batteries.</p>
-    <div class="sec-hero-stats">
-      <div class="sec-stat">
-        <strong>5 VSIXs</strong>
-        <span>platform VS Code bundles with embedded <code>tork</code> binary</span>
-      </div>
-      <div class="sec-stat">
-        <strong>8 batteries</strong>
-        <span>Foundation, Math, IO, Concurrency, System, Testing, Logging, Inspect</span>
-      </div>
-      <div class="sec-stat">
-        <strong>1 binary</strong>
-        <span><code>run</code>, <code>check</code>, <code>fmt</code>, <code>lint</code>, <code>test</code>, <code>build</code>, <code>lsp</code>, <code>debug</code></span>
-      </div>
-    </div>
+<section class="band" id="batteries" style="background:var(--panel)"><div class="wrap">
+  <div class="split"><h2>Eight batteries. Import one, or none.</h2><p class="lead">All of them come with the <code>tork</code> command, and each can be linked into a C host on its own. <a href="../docs/0.3.0/batteries/index.html">Overview</a></p></div>
+  <div class="rows imports">
+    <a class="row" href="../docs/0.3.0/batteries/foundation.html"><h3><span>import</span> Foundation</h3><p>JSON, <code>Path</code>, <code>Data</code>, <code>Result</code>, collections, <code>Time</code> and <code>UUID</code>.</p></a>
+    <a class="row" href="../docs/0.3.0/batteries/math.html"><h3><span>import</span> Math</h3><p>Scalar math, 3D ray and geometry helpers, 30 easing curves, Perlin noise, and seeded random streams.</p></a>
+    <a class="row" href="../docs/0.3.0/batteries/io.html"><h3><span>import</span> IO</h3><p>Async files, streams and binary readers across POSIX, Win32 and WebAssembly.</p></a>
+    <a class="row" href="../docs/0.3.0/batteries/concurrency.html"><h3><span>import</span> Concurrency</h3><p>Task groups, bounded channels, semaphores and async combinators built on coroutines.</p></a>
+    <a class="row" href="../docs/0.3.0/batteries/system.html"><h3><span>import</span> System</h3><p>Arguments, environment, processes with piped I/O, exit codes and PIDs.</p></a>
+    <a class="row" href="../docs/0.3.0/batteries/testing.html"><h3><span>import</span> Testing</h3><p><code>test(...)</code> and <code>benchmark(...)</code> blocks, expectations, JSONL output and contract assertions.</p></a>
+    <a class="row" href="../docs/0.3.0/batteries/logging.html"><h3><span>import</span> Logging</h3><p>Leveled, structured loggers with custom sinks and metadata.</p></a>
+    <a class="row" href="../docs/0.3.0/batteries/inspect.html"><h3><span>import</span> Inspect</h3><p>Pretty-printing, deep inspection and cycle-safe value dumps.</p></a>
   </div>
-</section>
+</div></section>
 
-<section class="band sec-lab-band" id="vscode">
-  <div class="wrap">
-    <div class="sec-section-head">
-      <div>
-        <p class="eyebrow">Official Editor Plugin</p>
-        <h2>VS Code extension (<code>tork-vscode</code>)</h2>
-        <p class="muted">Powered directly by <code>tork lsp</code> and <code>tork debug --dap</code> with zero npm runtime dependencies. Lives in its own repository at <code>tork-lang/tork-vscode</code>.</p>
-      </div>
-      <a class="btn btn-primary btn-sm arrow" href="https://github.com/tork-lang/tork-vscode">Open tork-vscode</a>
-    </div>
-
-    <p class="lab-cue">Hover types, contract annotations, Test Explorer, and DAP breakpoints — all driven by one native tork binary</p>
-
-    <div class="feat-vscode-grid">
-      <div class="vscode-win" aria-label="VS Code Tork extension preview">
-        <div class="vscode-title">
-          <span class="dots"><i></i><i></i><i></i></span>
-          <span>cooldown.tork — Visual Studio Code (Tork)</span>
-        </div>
-        <div class="vscode-body">
-          <div class="vscode-side">
-            <div class="vscode-side-hd">Test Explorer</div>
-            <div class="vscode-test-row"><span class="vscode-pass">✓</span> cooldown_test.tork</div>
-            <div class="vscode-test-row" style="padding-left:14px"><span class="vscode-pass">✓</span> clamps at zero</div>
-            <div class="vscode-test-row" style="padding-left:14px"><span class="vscode-pass">✓</span> ticks normally</div>
-            <div class="vscode-side-hd" style="margin-top:16px">Debugger (DAP)</div>
-            <div class="vscode-test-row">● Breakpoint :5</div>
-            <div class="vscode-test-row">remaining = 2.5</div>
-            <div class="vscode-test-row">dt = 0.5</div>
-          </div>
-          <div class="vscode-code">
-            <div><span style="color:#f6b394">@pure</span> <span style="color:#f6b394">@requires</span>(dt &gt; 0) <span style="color:#f6b394">@ensures</span>(result &gt;= 0)</div>
-            <div><span style="color:#d48c6a">func</span> <span style="color:#9ecbff">stepCooldown</span>(_ remaining: Double, dt: Double) -&gt; Double {</div>
-            <div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#d48c6a">let</span> next = remaining - dt</div>
-            <div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#d48c6a">return</span> next &gt; 0 ? next : 0</div>
-            <div>}</div>
-            <div style="margin-top:8px">stepCooldown(2.5, dt: 0.5)<span class="vscode-inline-val">⇒ 2</span></div>
-            <div class="vscode-hover">
-              <div class="vh-attr">@pure @bounded @requires(dt &gt; 0) @ensures(result &gt;= 0)</div>
-              <div class="vh-sig">func stepCooldown(_ remaining: Double, dt: Double) -&gt; Double</div>
-              <div class="vh-doc">Hover info, signature help, go-to-definition, semantic tokens, and quick fixes served live by <code>tork lsp</code>.</div>
-            </div>
-          </div>
-        </div>
-        <div class="vscode-status">
-          <span>Tork LSP: Ready</span>
-          <span>Contracts: Checked · UTF-8 · Tork</span>
-        </div>
-      </div>
-
-      <div class="sec-card">
-        <h3>What's included in the VS Code plugin</h3>
-        <ul style="margin:10px 0 16px;padding-left:18px;font-size:14.5px;line-height:1.65;color:var(--text)">
-          <li><strong>Language Server (<code>tork lsp</code>):</strong> live diagnostics, semantic tokens, hover types &amp; docs, completion, signature help, rename, go-to-definition, and nil-safety quick fixes.</li>
-          <li><strong>Integrated Debugger (<code>tork debug --dap</code>):</strong> breakpoints, conditional stepping, call stacks, locals, and watch evaluation.</li>
-          <li><strong>Test Explorer:</strong> discover, run, and debug <code>test("...")</code> suites right from the sidebar gutter.</li>
-          <li><strong>Inline REPL Evaluation:</strong> evaluate expressions and selections inline while editing.</li>
-        </ul>
-        <p style="font-size:13.5px;color:var(--muted);margin:0 0 8px"><strong>Prebuilt platform <code>.vsix</code> targets on GitHub Releases:</strong></p>
-        <div class="feat-os-list">
-          <span class="feat-os-pill">darwin-arm64</span>
-          <span class="feat-os-pill">darwin-x64</span>
-          <span class="feat-os-pill">linux-x64</span>
-          <span class="feat-os-pill">linux-arm64</span>
-          <span class="feat-os-pill">win32-x64</span>
-        </div>
-        <div style="margin-top:16px;display:flex;gap:16px;flex-wrap:wrap">
-          <a class="link-arrow" href="vscode.html">Explore all VS Code features</a>
-          <a class="link-arrow" href="https://github.com/tork-lang/tork-vscode">Source in tork-vscode</a>
-          <a class="link-arrow" href="../docs/0.2.0/toolchain/editors.html">LSP documentation</a>
-        </div>
-      </div>
-    </div>
+<section class="band" id="vscode"><div class="wrap">
+  <div class="split"><h2>Works where you already write.</h2><p class="lead">The language server, debugger and JSON checker live inside the same executable, so any editor or agent can use them without wrappers.</p></div>
+  <div class="rows">
+    <a class="row" href="vscode.html"><h3>VS Code</h3><p>Diagnostics with evidence, debugging, Test Explorer and inline evaluation. It runs the <code>tork</code> you have installed.</p><span class="go">Try the tour</span></a>
+    <a class="row" href="../docs/0.3.0/toolchain/editors.html"><h3>Neovim, Helix, Zed, Emacs</h3><p>Point any LSP client at <code>tork lsp</code> over stdio.</p><span class="go">Set it up</span></a>
+    <a class="row" href="../docs/0.3.0/toolchain/debug.html"><h3>Any DAP debugger</h3><p>Launch <code>tork debug --dap</code>, or run <code>tork debug</code> in the terminal.</p><span class="go">Debugger guide</span></a>
+    <a class="row" href="agents.html"><h3>Coding agents</h3><p>Give them <code>SKILL.md</code>, and they check their own edits with <code>--json</code> and <code>--verify</code>.</p><span class="go">See the loop</span></a>
   </div>
-</section>
-
-<section class="sec-section" id="agent-and-editors">
-  <div class="wrap">
-    <div class="sec-section-head">
-      <div>
-        <p class="eyebrow">AI Agents &amp; Other Editors</p>
-        <h2>Open protocols. Works with any editor or agent.</h2>
-        <p class="muted">Because LSP, DAP, and the JSON checker live inside the core <code>tork</code> executable, any editor or coding agent can integrate directly without extra wrappers.</p>
-      </div>
-    </div>
-
-    <div class="sec-pillars">
-      <div class="sec-card sec-pillar-card">
-        <div class="sec-pillar-num">AI Coding Agents</div>
-        <h3>Official Tork Skill (<code>SKILL.md</code>)</h3>
-        <p>Drop <code>skills/tork/SKILL.md</code> into Claude Code, Cursor, Codex, or Antigravity so your agent writes idiomatic Tork and runs <code>tork check --json</code> / <code>--verify</code> automatically.</p>
-        <div style="display:flex;gap:14px;flex-wrap:wrap">
-          <a class="link-arrow" href="https://github.com/tork-lang/tork/blob/main/skills/tork/SKILL.md">Open SKILL.md</a>
-          <a class="link-arrow" href="agents.html">Agent lab</a>
-        </div>
-      </div>
-
-      <div class="sec-card sec-pillar-card">
-        <div class="sec-pillar-num">LSP Protocol</div>
-        <h3>Neovim, Helix, Zed &amp; Emacs</h3>
-        <p>Point any Language Server Protocol client at <code>tork lsp</code> over stdio for diagnostics, completion, hover docs, formatting, and semantic highlighting.</p>
-        <a class="link-arrow" href="../docs/0.2.0/toolchain/editors.html">Configure tork lsp</a>
-      </div>
-
-      <div class="sec-card sec-pillar-card">
-        <div class="sec-pillar-num">DAP Protocol</div>
-        <h3>Any DAP Debugger Client</h3>
-        <p>Launch <code>tork debug --dap</code> from any Debug Adapter Protocol client (or run <code>tork debug</code> interactively in the terminal) for full source-level debugging.</p>
-        <a class="link-arrow" href="../docs/0.2.0/toolchain/debug.html">Debugger guide</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="band sec-section" id="batteries">
-  <div class="wrap">
-    <div class="sec-section-head">
-      <div>
-        <p class="eyebrow">Optional Libraries</p>
-        <h2>Eight batteries included in <code>batteries/</code>.</h2>
-        <p class="muted">Every battery is bundled in the <code>tork</code> CLI and can be selectively linked into C hosts. All APIs carry typed definitions, effect annotations, and executable doc examples.</p>
-      </div>
-      <a class="link-arrow" href="../docs/0.2.0/batteries/index.html">Batteries overview</a>
-    </div>
-
-    <div class="feat-bat-grid">
-      <a class="feat-bat-card" href="../docs/0.2.0/batteries/foundation.html">
-        <div class="feat-bat-top"><h3>Foundation</h3><span class="feat-bat-tag">Core</span></div>
-        <p>JSON encode/decode, <code>Path</code> manipulation, <code>Data</code>, <code>Result</code>, collections, <code>Time</code>, and <code>UUID</code>.</p>
-        <code class="bat-imp">import Foundation</code>
-      </a>
-
-      <a class="feat-bat-card" href="../docs/0.2.0/batteries/math.html">
-        <div class="feat-bat-top"><h3>Math</h3><span class="feat-bat-tag">Pure + RNG</span></div>
-        <p>Scalar math, 3D ray/geometry helpers, 30 easing curves, Perlin noise, and deterministic seeded RNG streams.</p>
-        <code class="bat-imp">import Math</code>
-      </a>
-
-      <a class="feat-bat-card" href="../docs/0.2.0/batteries/io.html">
-        <div class="feat-bat-top"><h3>IO</h3><span class="feat-bat-tag">Async + Wasm</span></div>
-        <p>Async-first file, stream, binary reader/writer, and <code>FileManager</code> APIs across POSIX, Win32, and WebAssembly.</p>
-        <code class="bat-imp">import IO</code>
-      </a>
-
-      <a class="feat-bat-card" href="../docs/0.2.0/batteries/concurrency.html">
-        <div class="feat-bat-top"><h3>Concurrency</h3><span class="feat-bat-tag">Async</span></div>
-        <p>Structured task groups, bounded channels, semaphores, and cooperative async combinators built on coroutines.</p>
-        <code class="bat-imp">import Concurrency</code>
-      </a>
-
-      <a class="feat-bat-card" href="../docs/0.2.0/batteries/system.html">
-        <div class="feat-bat-top"><h3>System</h3><span class="feat-bat-tag">OS</span></div>
-        <p>Command-line arguments, environment variables, process spawning with piped I/O, exit codes, and PIDs.</p>
-        <code class="bat-imp">import System</code>
-      </a>
-
-      <a class="feat-bat-card" href="../docs/0.2.0/batteries/testing.html">
-        <div class="feat-bat-top"><h3>Testing</h3><span class="feat-bat-tag">QA</span></div>
-        <p>BDD-style <code>test(...)</code> &amp; <code>benchmark(...)</code> blocks, rich expectations, JSONL output, and contract assertions.</p>
-        <code class="bat-imp">import Testing</code>
-      </a>
-
-      <a class="feat-bat-card" href="../docs/0.2.0/batteries/logging.html">
-        <div class="feat-bat-top"><h3>Logging</h3><span class="feat-bat-tag">Observability</span></div>
-        <p>Leveled structured loggers with custom sinks, metadata fields, and zero-noise filtering.</p>
-        <code class="bat-imp">import Logging</code>
-      </a>
-
-      <a class="feat-bat-card" href="../docs/0.2.0/batteries/inspect.html">
-        <div class="feat-bat-top"><h3>Inspect</h3><span class="feat-bat-tag">Debug</span></div>
-        <p>Pretty-printing, deep structural inspection, cycle-safe formatting, and runtime value dumps.</p>
-        <code class="bat-imp">import Inspect</code>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section class="sec-section" id="cli-tools">
-  <div class="wrap">
-    <div class="sec-section-head">
-      <div>
-        <p class="eyebrow">All-In-One CLI</p>
-        <h2>Every tool built into <code>tork</code>.</h2>
-        <p class="muted">Install once with <a href="../docs/0.2.0/start/install.html"><code>install.sh</code> or <code>install.ps1</code></a>—no separate formatter, linter, or bundler required.</p>
-      </div>
-    </div>
-
-    <div class="feat-cli-grid">
-      <div class="feat-cli-card">
-        <code>tork run / repl</code>
-        <p>Execute source files, packages, or precompiled <code>--bytecode</code> bundles; interactive terminal or <code>--json</code> REPL.</p>
-      </div>
-      <div class="feat-cli-card">
-        <code>tork check</code>
-        <p>Static type, nil-safety, effect, and contract checker with <code>--json</code>, <code>--explain</code>, <code>--verify</code>, and <code>--stdio</code>.</p>
-      </div>
-      <div class="feat-cli-card">
-        <code>tork build / symbolicate</code>
-        <p>Package bytecode bundles with <code>--strip</code>, <code>--mangle</code>, <code>--profile</code>, <code>--encrypt</code>, and off-device crash recovery.</p>
-      </div>
-      <div class="feat-cli-card">
-        <code>tork fmt / lint</code>
-        <p>Canonical formatter (<code>--check</code> for CI) and idiomatic linter with safe automatic fixes (<code>--fix</code>).</p>
-      </div>
-      <div class="feat-cli-card">
-        <code>tork test / bench</code>
-        <p>Run test suites with <code>--check-contracts</code> and measure execution time and allocations per benchmark.</p>
-      </div>
-      <div class="feat-cli-card">
-        <code>tork doc / disasm</code>
-        <p>Generate Markdown API reference directly from doc comments and inspect register VM bytecode.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
+</div></section>
 </main>
-<script src="../js/nav.js?v=6"></script>
-<script src="../js/highlight.js"></script>
-<script src="../js/site.js?v=18"></script>
+<script src="../js/nav.js?v=8"></script>
+<script src="../js/highlight.js?v=2"></script>
+<script src="../js/site.js?v=23"></script>
+<script src="../js/tooling.js?v=1"></script>
 </body>
 </html>

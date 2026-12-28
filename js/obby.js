@@ -1028,7 +1028,7 @@
                 return;
             }
             window.createTorkObby({
-                locateFile: function (path) { return "demo/" + path + "?v=1"; }
+                locateFile: function (path) { return "demo/" + path + "?v=2"; }
             }).then(function (mod) {
                 wasmMod = mod;
                 api = {

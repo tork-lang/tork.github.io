@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runtime design · Tork docs</title>
+<meta name="description" content="What libtork is made of, and the budgets it keeps.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/internals/">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../../../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="Runtime design · Tork docs">
+<meta property="og:description" content="What libtork is made of, and the budgets it keeps.">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/internals/">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Runtime design · Tork docs">
+<meta name="twitter:description" content="What libtork is made of, and the budgets it keeps.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Runtime design","description":"What libtork is made of, and the budgets it keeps.","url":"https://tork-lang.org/docs/0.3.0/internals/","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Runtime design","item":"https://tork-lang.org/docs/0.3.0/internals/"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=46">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="internals/index">
+<main class="wrap docs"><article class="prose">
+<h1>Runtime design</h1>
+<p class="lead">Explore how libtork represents values, executes code, manages memory and compiles source. The runtime can also be built without the compiler.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Budget</th><th>Limit</th></tr></thead>
+<tbody>
+<tr><td>Language</td><td>pure C99, with an optional computed-goto path</td></tr>
+<tr><td>Core size</td><td>runtime and standard library under 20K lines and under 300 KB of arm64 code at -O2</td></tr>
+<tr><td>Standard state</td><td>under 48 KiB of live heap after collection with stdlib open; optional batteries are measured separately</td></tr>
+<tr><td>GC</td><td>incremental work with an atomic phase; pause time depends on the work performed</td></tr>
+<tr><td>Load</td><td>linear in the bytecode size, with no verification pass</td></tr>
+</tbody></table></div>
+
+<p>Public symbols are <code>tk_</code> (runtime), <code>tkL_</code> (library helpers), and <code>tkc_</code> (compiler). Internal symbols are <code>tki_</code>.</p>
+<h2>Work with an array</h2>
+<p>A table can present an array-like interface to Tork code. The runtime decides how to store its keys.</p>
+<pre class="code" data-run>
+let tools = [&quot;lamp&quot;, &quot;rope&quot;]
+print(tools[1], #tools)
+</pre>
+<pre class="output">
+lamp	2
+</pre>
+<h2>Call a function</h2>
+<p>A Tork call creates a frame in the current thread; see <a href="threads.html">Threads and calls</a> for the details.</p>
+<pre class="code" data-run>
+func double(_ value: Double) -&gt; Double {
+    return value * 2
+}
+print(double(21))
+</pre>
+<pre class="output">
+42
+</pre>
+<h2>Measured performance</h2>
+<p>The <a href="https://github.com/tork-lang/tork-benchmarks/blob/main/results.md">latest benchmark results</a> use 15 samples per configuration across all 32 workloads on Apple M1 Max (macOS arm64), Tork <code>0.3.0</code> at commit <code>108575a</code>, Luau <code>0.741</code> and Lua <code>5.5.1</code> (28 Dec 2026). They measure the interpreter, not <a href="../native/index.html">ahead-of-time builds</a>. They cover execution, memory, GC, compilation, loading, state creation and code size. With both sandboxed, Luau is faster on 8 of the 32 workloads, most clearly on <code>builtins</code> and <code>buffers</code>; with neither sandboxed, Tork is faster on all 32. The full results have every number and its noise. The budgets above remain design goals.</p>
+<h2>Explore the runtime</h2>
+<p>Start with <a href="values.html">Values and memory</a>, then follow how <a href="tables.html">tables</a>, <a href="threads.html">calls</a> and the <a href="gc.html">garbage collector</a> use those values. For the source-to-bytecode path, see the <a href="compiler.html">compiler</a> and <a href="instructions.html">instruction set</a>.</p>
+<p>The table above describes design goals and budgets; it is not a measurement of a particular build or workload.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>Tork calls use frames in a thread’s value stack. An embedder can load Tork bytecode without linking the compiler.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="values.html">Values and memory →</a></li>
+  <li><a href="../embedding/index.html">Embedding</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=8"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=23"></script>
+</body>
+</html>

@@ -1,13 +1,15 @@
 /* The site's navigation: the docs' table of contents, in reading order (high level to low level).
    Each page: [path under docs/<version>/ without .html, title, keywords].
    A page is docs/<version>/<path>.html, for example
-   docs/0.2.0/start/first-program.html. */
-window.TORK_VERSION = "0.2.0";
+   docs/0.3.0/start/first-program.html.
+   A fourth item is the first version that has the page. */
+window.TORK_VERSION = "0.3.0";
 /* Versions that have a docs tree. Choosing one is stored for the whole site
    and every docs URL uses that segment: docs/<version>/<page>.html.
-   Add { version: "0.3.0" } when docs/0.3.0/ exists. root is optional
+   The newest comes first. root is optional
    and only set when that version is hosted on another origin. */
 window.TORK_VERSIONS = [
+    { version: "0.3.0" },
     { version: "0.2.0" }
 ];
 window.TORK_DOCS = [
@@ -51,6 +53,7 @@ window.TORK_DOCS = [
         { title: "Types", pages: [
             ["language/types", "Types overview", "class enum overview"],
             ["language/classes", "Classes", "class record memberwise init inheritance override super"],
+            ["language/structs", "Structs", "struct value copy mutating self equality memberwise", "0.3.0"],
             ["language/enums", "Enumerations", "enum case raw value associated values"],
             ["language/extensions", "Extensions", "extension add methods"],
             ["language/protocols", "Protocols", "protocol conformance requirements"],
@@ -137,6 +140,27 @@ window.TORK_DOCS = [
         ["toolchain/doc", "Documentation", "tork doc"],
         ["toolchain/debug", "Debugger", "tork debug breakpoints dap"],
         ["toolchain/disasm", "Disassembler", "tork disasm bytecode"]
+    ] },
+    { title: "Native code", groups: [
+        { title: "Using it", pages: [
+            ["native/index", "Overview", "aot native compile ahead of time build", "0.3.0"],
+            ["native/performance", "Writing fast code", "performance speed struct typed array alloc forbid report tir emit-c", "0.3.0"],
+            ["native/c-compilers", "C compilers", "cc clang gcc ftlc flags optimization level cflags", "0.3.0"],
+            ["native/targets", "Targets and releases", "target kit doctor cross compile ios android wasm web console portable-c99 release modding", "0.3.0"]
+        ] },
+        { title: "Integrating it", pages: [
+            ["native/game-engine", "Adding Tork to a game engine", "game engine unreal unity godot console cmake frame update plugin", "0.3.0"],
+            ["native/c-interop", "Calling C, and being called", "extern header emit-header c api interop", "0.3.0"],
+            ["native/hybrid", "Hot reload", "hybrid hot live reload modules tork_host", "0.3.0"]
+        ] },
+        { title: "How it works", pages: [
+            ["native/architecture", "Architecture", "tir passes optimizer pipeline runtime abi gc coroutine", "0.3.0"],
+            ["native/why-c", "Why it generates C", "tork2c c99 il2cpp llvm jit", "0.3.0"],
+            ["native/backends", "Backends", "backend llvm native future tork2c interface", "0.3.0"]
+        ] },
+        { title: "Reference", pages: [
+            ["native/reference", "Flags, messages and differences", "options flags errors environment variables limits differences vm", "0.3.0"]
+        ] }
     ] },
     { title: "Embedding", pages: [
         ["embedding/index", "Overview", "embedding libtork host"],

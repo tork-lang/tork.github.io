@@ -2,10 +2,10 @@
    Each line is posted as it is printed, so output before a hang is kept; the page ends this worker when a
    program runs too long. */
 "use strict";
-importScripts("tork.js?v=13");
+importScripts("tork.js?v=14");
 
 createTork({
-    locateFile: function (path, prefix) { return prefix + path + "?v=13"; },
+    locateFile: function (path, prefix) { return prefix + path + "?v=14"; },
     print: function (s) { postMessage({ type: "out", lines: [["out", s]] }); },
     printErr: function (s) { postMessage({ type: "out", lines: [["err", s]] }); }
 }).then(function (M) {

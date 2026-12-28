@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calling C, and being called · Tork docs</title>
+<meta name="description" content="Call C functions directly from native Tork code, and call Tork functions from C.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/native/c-interop.html">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../../../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="Calling C, and being called · Tork docs">
+<meta property="og:description" content="Call C functions directly from native Tork code, and call Tork functions from C.">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/native/c-interop.html">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Calling C, and being called · Tork docs">
+<meta name="twitter:description" content="Call C functions directly from native Tork code, and call Tork functions from C.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Calling C, and being called","description":"Call C functions directly from native Tork code, and call Tork functions from C.","url":"https://tork-lang.org/docs/0.3.0/native/c-interop.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Calling C, and being called","item":"https://tork-lang.org/docs/0.3.0/native/c-interop.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=46">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="native/c-interop">
+<main class="wrap docs"><article class="prose">
+<h1>Calling C, and being called</h1>
+<p class="lead">Native Tork code and C can call each other as ordinary C functions, with no stack and no conversions. Two flags set this up: one reads a header, the other writes one.</p>
+<h2>Call Tork from C</h2>
+<p>Mark what C may use as <code>public</code>:</p>
+<pre class="code" data-title="rules.tork">
+public struct Hit {
+    var damage: Double
+    var critical: Bool
+}
+
+public func roll(_ base: Double, _ luck: Double) -&gt; Hit {
+    let critical = luck &gt; 0.9
+    return Hit(damage: critical ? base * 2 : base, critical: critical)
+}
+</pre>
+<pre class="code" data-lang="shell">
+tork build --aot -O 2 --kind lib --emit-header rules.h rules.tork -o librules.a
+</pre>
+<p>The header declares a C struct for each <code>public struct</code>, and a function named <code>tork_&lt;module&gt;_&lt;func&gt;</code> for each <code>public func</code> with a typed version:</p>
+<pre class="code" data-lang="c" data-title="host.c">
+#include &lt;stdio.h&gt;
+#include "rules.h"
+
+int main(void)
+{
+    tork_Hit hit = tork_rules_roll(20.0, 0.95);
+    printf("%.0f %s\n", hit.damage, hit.critical ? "critical" : "normal");
+    return 0;
+}
+</pre>
+<pre class="output">
+40 critical
+</pre>
+<p>Link the host with the library, then <code>libtork_aot.a</code> and <code>libtork.a</code>, in that order, and <code>-lm</code>. A <a href="targets.html#runtime-kits">runtime kit</a> holds both, and the headers.</p>
+<p>A function that uses the module’s variables, or anything else that needs the runtime, is not in this list. Call it through the <a href="../embedding/c-api.html">C API</a>, as <a href="game-engine.html">the engine example</a> does.</p>
+<h2>Call C from Tork</h2>
+<p>A host function registered through the C API works in native code as it does in the interpreter. For functions called thousands of times per frame, <code>--extern-header</code> replaces that call with a direct one:</p>
+<pre class="code" data-lang="c" data-title="host_extern.h">
+#include "tork.h"
+
+void arena_set_wave(tk_State *L, double wave);
+double arena_enemy_count(tk_State *L);
+double fast_noise(double x, double y);
+</pre>
+<pre class="code" data-lang="shell">
+tork build --aot -O 2 --extern-header host_extern.h game.tork -o game
+</pre>
+<p>Names follow C and Tork conventions:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>C</th><th>Tork</th></tr></thead>
+<tbody>
+<tr><td><code>arena_set_wave</code></td><td><code>Arena.setWave</code></td></tr>
+<tr><td><code>arena_enemy_count</code></td><td><code>Arena.enemyCount</code></td></tr>
+<tr><td><code>fast_noise</code></td><td><code>fastNoise</code></td></tr>
+</tbody></table></div>
+<p>A first parameter of type <code>tk_State *</code> is passed for you. When the C name does not fit, name the Tork function in the header:</p>
+<pre class="code" data-lang="c">
+TORK_HOST(Arena, shake) void engine_camera_shake(tk_State *L, double amount);
+</pre>
+<h3>Types that can cross</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>C</th><th>Tork</th></tr></thead>
+<tbody>
+<tr><td><code>double</code></td><td><code>Double</code></td></tr>
+<tr><td><code>int64_t</code></td><td><code>Int</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td></tr>
+<tr><td><code>int</code></td><td>a number, unless <code>types.tork</code> says <code>Bool</code> or <code>Int</code></td></tr>
+<tr><td><code>const char *</code></td><td><code>String</code></td></tr>
+<tr><td><code>tka_Vec3</code></td><td><code>Vector</code></td></tr>
+</tbody></table></div>
+<p>Any other function keeps using the C API. If the package has a <code>types.tork</code> for the host, the build checks the header against it.</p>
+<h2>Which to use</h2>
+<ul>
+  <li><strong>Few calls, or any type:</strong> the C API. It also works in the interpreter.</li>
+  <li><strong>Many small calls:</strong> <code>--extern-header</code>. Keep the registered function as well, so that the script still runs with <code>tork run</code> and in hybrid modules.</li>
+  <li><strong>Large data:</strong> let Tork own a typed array, or pass a <a href="../library/buffer.html">Buffer</a>, instead of calling once per element.</li>
+</ul>
+<ul class="see-also">
+  <li><a href="game-engine.html">Adding Tork to a game engine →</a></li>
+  <li><a href="../embedding/c-api.html">The C API</a></li>
+  <li><a href="../embedding/userdata.html">Userdata and bindings</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=8"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=23"></script>
+</body>
+</html>

@@ -71,14 +71,25 @@
     }
     window.addEventListener("hashchange", fromHash);
 
-    var examples = document.getElementById("examples");
-    examples.addEventListener("change", function () {
-        if (samples[examples.value] != null) {
-            setCode(samples[examples.value]);
+    var examples = document.querySelectorAll("[data-example]");
+    function mark(name) {
+        examples.forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-example") === name); });
+    }
+    examples.forEach(function (b) {
+        b.addEventListener("click", function () {
+            var name = b.getAttribute("data-example");
+            setCode(samples[name]);
+            mark(name);
             history.replaceState(null, "", location.pathname);
-        }
-        examples.value = "";
-        src.focus();
+            if (ready) run();
+        });
+    });
+    document.getElementById("share").addEventListener("click", function () {
+        var btn = this;
+        history.replaceState(null, "", "#code=" + encode(src.value));
+        if (navigator.clipboard) navigator.clipboard.writeText(location.href).catch(function () {});
+        btn.textContent = "Link copied";
+        window.setTimeout(function () { btn.textContent = "Copy link"; }, 1400);
     });
 
     /* ---- Output ---- */
@@ -114,10 +125,10 @@
     });
 
     /* ---- Worker ---- */
-    var worker = null, ready = false, running = false, timer = 0;
+    var worker = null, greeted = false, ready = false, running = false, timer = 0;
     function start() {
         ready = false;
-        worker = new Worker("playground/worker.js?v=13");
+        worker = new Worker("playground/worker.js?v=14");
         worker.onmessage = function (e) {
             var m = e.data;
             if (m.type === "ready") {
@@ -125,6 +136,8 @@
                 runBtn.disabled = false;
                 status.textContent = "Ready";
                 log("Tork " + window.TORK_VERSION + " loaded (WebAssembly)");
+                if (!greeted && src.value === samples.hello) run();
+                greeted = true;
             } else if (m.type === "out") {
                 m.lines.forEach(function (l) { append(l[0], l[1]); });
             } else if (m.type === "done") {
@@ -164,6 +177,6 @@
     }
     runBtn.addEventListener("click", run);
 
-    if (!fromHash()) setCode(samples.hello || "");
+    if (!fromHash()) { setCode(samples.hello || ""); mark("hello"); }
     start();
 })();

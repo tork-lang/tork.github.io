@@ -7,28 +7,28 @@
 <meta name="description" content="Explore Tork's release bytecode hardening visually: stripping, whole-program mangling, per-build VM opcode profiles, ChaCha20 encryption at rest, sandboxing and static capability checks.">
 <!-- seo:start -->
 <link rel="canonical" href="https://tork-lang.org/features/security.html">
-<meta name="theme-color" content="#fc5b01">
+<meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Security &amp; Bytecode Hardening · Tork">
 <meta property="og:description" content="Explore Tork&#x27;s release bytecode hardening visually: stripping, whole-program mangling, per-build VM opcode profiles, ChaCha20 encryption at rest, sandboxing and static capability checks.">
 <meta property="og:url" content="https://tork-lang.org/features/security.html">
-<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=2">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Security &amp; Bytecode Hardening · Tork">
 <meta name="twitter:description" content="Explore Tork&#x27;s release bytecode hardening visually: stripping, whole-program mangling, per-build VM opcode profiles, ChaCha20 encryption at rest, sandboxing and static capability checks.">
-<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=2">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Security & Bytecode Hardening","description":"Explore Tork's release bytecode hardening visually: stripping, whole-program mangling, per-build VM opcode profiles, ChaCha20 encryption at rest, sandboxing and static capability checks.","url":"https://tork-lang.org/features/security.html","image":"https://tork-lang.org/img/og-card.png?v=2","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://tork-lang.org/features/"},{"@type":"ListItem","position":3,"name":"Security & Bytecode Hardening","item":"https://tork-lang.org/features/security.html"}]}]}</script>
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Security & Bytecode Hardening","description":"Explore Tork's release bytecode hardening visually: stripping, whole-program mangling, per-build VM opcode profiles, ChaCha20 encryption at rest, sandboxing and static capability checks.","url":"https://tork-lang.org/features/security.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://tork-lang.org/features/"},{"@type":"ListItem","position":3,"name":"Security & Bytecode Hardening","item":"https://tork-lang.org/features/security.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@700;800&display=swap">
-<link rel="stylesheet" href="../css/site.css?v=29">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../css/site.css?v=46">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -38,302 +38,85 @@
 </head>
 <body data-root="../" data-nav="features" data-subnav="security">
 <main>
+<section class="top"><div class="wrap">
+  <h1>Protect what you ship.</h1>
+  <p class="lead">These are the 512 bytes of a real game script. Turn on build flags and watch what an attacker can still read.</p>
+</div></section>
 
-<section class="sec-hero">
-  <div class="wrap sec-hero-in">
-    <p class="eyebrow">Security &amp; Release Hardening</p>
-    <h1>Protect what you ship.<br>Sandbox what you run.</h1>
-    <p class="lead">Tork compiles scripts to bytecode you can harden in layers—stripping debug info, mangling symbols, permuting VM opcodes and instruction lanes per build, and encrypting bundles at rest with ChaCha20—without an AOT compiler or runtime overhead.</p>
-    <div class="sec-hero-stats">
-      <div class="sec-stat">
-        <strong>−21%</strong>
-        <span>smaller bundle when fully hardened (512 B → 405 B)</span>
-      </div>
-      <div class="sec-stat">
-        <strong>0</strong>
-        <span>domain strings or opcodes exposed at rest</span>
-      </div>
-      <div class="sec-stat">
-        <strong>0%</strong>
-        <span>VM runtime penalty for per-build opcode &amp; lane profiles</span>
-      </div>
+<section id="lab" style="padding-bottom:var(--band)"><div class="wrap lab">
+  <div class="lab-side">
+    <div class="seg" role="group" aria-label="Presets">
+      <button type="button" class="sec-preset active" data-preset="0000">Plain</button>
+      <button type="button" class="sec-preset" data-preset="1100">Strip + mangle</button>
+      <button type="button" class="sec-preset" data-preset="1111">Everything</button>
     </div>
+    <div class="flags">
+      <label class="flag"><code>--strip</code><input type="checkbox" id="opt-strip"><span>Drops line tables, names, locals and source paths.</span></label>
+      <label class="flag"><code>--mangle</code><input type="checkbox" id="opt-mangle"><span>Renames classes, fields, methods and labels across the whole program. Public and host names stay.</span></label>
+      <label class="flag"><code>--profile</code><input type="checkbox" id="opt-profile"><span>Permutes opcodes, constant tags, magic bytes and instruction lanes from a build seed.</span></label>
+      <label class="flag"><code>--encrypt</code><input type="checkbox" id="opt-encrypt"><span>Encrypts records and chunks at rest with ChaCha20. Turns on <code>--profile</code>.</span></label>
+    </div>
+    <div class="cmd"><code id="sec-cli-cmd">tork build</code><button type="button" id="sec-cli-copy">Copy</button></div>
   </div>
-</section>
-
-<section class="band sec-lab-band" id="lab">
-  <div class="wrap">
-    <div class="sec-section-head">
-      <div>
-        <p class="eyebrow">Interactive Bytecode Inspector</p>
-        <h2>Watch every flag transform real bytecode.</h2>
-        <p class="muted">Toggle any combination of <code>tork build</code> release-hardening flags below. Every byte, disassembly line, string extraction and entropy score is generated from a real <code>Game.tkb</code> bundle compiled from the Tork script on the left.</p>
-      </div>
-      <div class="sec-presets" role="group" aria-label="Hardening presets">
-        <button type="button" class="sec-preset active" data-preset="0000">Plain</button>
-        <button type="button" class="sec-preset" data-preset="1000">+ Strip</button>
-        <button type="button" class="sec-preset" data-preset="1100">+ Mangle</button>
-        <button type="button" class="sec-preset" data-preset="1110">+ Profile</button>
-        <button type="button" class="sec-preset sec-preset-full" data-preset="1111">Full Protection</button>
-      </div>
+  <div style="min-width:0">
+    <div class="hex" id="sec-hex" role="img"></div>
+    <div class="byte-under"><div class="key" id="sec-key" role="group" aria-label="Isolate a region"></div></div>
+    <p class="byte-read" id="sec-read" style="margin:16px 0 32px"></p>
+    <div class="stats">
+      <p><strong id="m-size"></strong><span id="m-size-sub"></span></p>
+      <p><strong id="m-leaked"></strong><span>of your names readable</span></p>
+      <p><strong id="m-entropy"></strong><span>bits of entropy per byte</span></p>
+      <p><strong id="m-vm"></strong><span id="m-vm-sub"></span></p>
     </div>
-
-    <p class="lab-cue">Toggle any flags below or click a segment of the byte-composition bar to isolate bytes in the hex inspector</p>
-
-    <div class="sec-toggles">
-      <label class="sec-toggle" data-toggle="strip">
-        <input type="checkbox" id="opt-strip">
-        <span class="sec-toggle-top">
-          <code>--strip</code>
-          <span class="sec-switch" aria-hidden="true"></span>
-        </span>
-        <span class="sec-toggle-desc">Drops line tables, prototype names, locals and source paths; rewrites modules to <code>m0</code>, <code>m1</code>…</span>
-      </label>
-
-      <label class="sec-toggle" data-toggle="mangle">
-        <input type="checkbox" id="opt-mangle">
-        <span class="sec-toggle-top">
-          <code>--mangle</code>
-          <span class="sec-switch" aria-hidden="true"></span>
-        </span>
-        <span class="sec-toggle-desc">Type-aware whole-program renaming of classes, fields, methods and labels; preserves public/host boundaries.</span>
-      </label>
-
-      <label class="sec-toggle" data-toggle="profile">
-        <input type="checkbox" id="opt-profile">
-        <span class="sec-toggle-top">
-          <code>--profile</code>
-          <span class="sec-switch" aria-hidden="true"></span>
-        </span>
-        <span class="sec-toggle-desc">Permutes opcodes, constant tags, magic bytes and 32-bit <code>word 0</code> bit-lanes from a build seed.</span>
-      </label>
-
-      <label class="sec-toggle" data-toggle="encrypt">
-        <input type="checkbox" id="opt-encrypt">
-        <span class="sec-toggle-top">
-          <code>--encrypt</code>
-          <span class="sec-switch" aria-hidden="true"></span>
-        </span>
-        <span class="sec-toggle-desc">Encrypts container metadata and chunk payloads at rest with pure-C99 ChaCha20 (requires <code>--profile</code>).</span>
-      </label>
+    <div class="panes" style="margin-top:40px">
+      <div class="pane"><div class="pane-bar"><span>What a disassembler sees</span></div><pre id="sec-disasm" style="max-height:440px;overflow:auto"></pre></div>
+      <div class="pane"><div class="pane-bar"><span>What <code>strings</code> finds</span></div><div class="leaks" id="sec-strings" style="padding:8px 20px 24px"></div><div class="pane-bar"><span>Your names</span></div><div class="leaks" id="sec-names" style="padding:0 20px 24px"></div></div>
     </div>
-
-    <div class="sec-cli">
-      <span class="sec-cli-prompt" aria-hidden="true">$</span>
-      <code id="sec-cli-cmd">tork build</code>
-      <button type="button" class="btn btn-soft btn-sm" id="sec-cli-copy">Copy</button>
-    </div>
-
-    <div class="sec-metrics">
-      <div class="sec-metric">
-        <span class="metric-label">Bundle size</span>
-        <div class="metric-val-row"><strong id="m-size">512 B</strong><span id="m-size-delta" class="metric-badge badge-neutral">baseline</span></div>
-      </div>
-      <div class="sec-metric">
-        <span class="metric-label">Domain identifiers leaked</span>
-        <div class="metric-val-row"><strong id="m-leaked">8</strong><span id="m-leaked-sub" class="metric-badge badge-warn">identifiers in plaintext</span></div>
-      </div>
-      <div class="sec-metric">
-        <span class="metric-label">Shannon entropy</span>
-        <div class="metric-val-row"><strong id="m-entropy">4.49 b/B</strong><div class="ent-track" aria-hidden="true"><span id="m-entropy-bar" class="ent-fill ent-low" style="width:56%"></span></div></div>
-      </div>
-      <div class="sec-metric">
-        <span class="metric-label">VM encoding</span>
-        <div class="metric-val-row"><strong id="m-vm">Standard (L0)</strong><span id="m-vm-sub" class="metric-badge badge-warn">stock disassembler works</span></div>
-      </div>
-    </div>
-
-    <div class="sec-breakdown" id="sec-breakdown">
-      <div class="sec-breakdown-head">
-        <strong>Byte composition of <code>Game.tkb</code></strong>
-        <span class="muted">Click any segment to isolate those bytes in the hex inspector</span>
-      </div>
-      <div class="stack-bar" id="sec-stack-bar" role="group" aria-label="Bytecode region breakdown"></div>
-      <div class="stack-legend" id="sec-stack-legend"></div>
-    </div>
-
-    <div class="sec-workspace">
-      <div class="sec-col-left">
-        <div class="code-win sec-panel-win">
-          <div class="code-bar">
-            <span class="dots"><i></i><i></i><i></i></span>
-            <span class="name">Sources/Game/main.tork</span>
-            <span class="sec-bar-tag">Source input</span>
-          </div>
-          <pre><code id="sec-source-code" class="language-tork"></code></pre>
-          <div class="sec-id-bar">
-            <span class="sec-id-title">Key symbols in output:</span>
-            <div class="sec-id-list" id="sec-id-status"></div>
-          </div>
-        </div>
-
-        <div class="code-win sec-panel-win">
-          <div class="code-bar">
-            <span class="dots"><i></i><i></i><i></i></span>
-            <span class="name" id="sec-disasm-title">Disassembly — computeDamage (Plain)</span>
-            <span class="sec-bar-tag">Attacker view</span>
-          </div>
-          <pre class="sec-disasm-pre" id="sec-disasm-code"></pre>
-        </div>
-
-        <div class="sec-card sec-strings-card">
-          <div class="sec-strings-head">
-            <h3>Readable strings in <code>Game.tkb</code></h3>
-            <span class="muted">What <code>strings</code> or a quick scan recovers</span>
-          </div>
-          <div class="sec-strings-list" id="sec-strings-list"></div>
-        </div>
-      </div>
-
-      <div class="sec-col-right">
-        <div class="code-win sec-hex-win">
-          <div class="code-bar">
-            <span class="dots"><i></i><i></i><i></i></span>
-            <span class="name">Game.tkb — Annotated Hex Dump</span>
-            <span class="sec-bar-tag">Real compiled bytes</span>
-          </div>
-          <div class="sec-hex-hover" id="sec-hex-hover">Hover any byte to inspect its exact role in Game.tkb.</div>
-          <div class="sec-hex-scroll">
-            <div class="sec-hex-body" id="sec-hex-body"></div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <details style="margin-top:2px"><summary class="pane-bar" style="background:var(--panel);cursor:pointer">Show the source, Sources/Game/main.tork</summary><div class="pane"><pre id="sec-source"></pre></div></details>
   </div>
-</section>
+</div></section>
 
-<section class="sec-section" id="profile-deep-dive">
-  <div class="wrap">
-    <div class="sec-section-head">
-      <div>
-        <p class="eyebrow">Per-Build VM Diversification</p>
-        <h2>Same interpreter speed. Different instruction encoding every build.</h2>
-        <p class="muted"><code>tork build --profile &lt;seed|auto&gt;</code> emits a pure-C99 <code>TORK_PROFILE_HEADER</code> that remaps opcode numbers, constant tags, builtin IDs, magic bytes, and selects one of four zero-cost 32-bit <code>word 0</code> bit-lane layouts—while omitting disassembler tables from the shipped binary.</p>
-      </div>
-    </div>
-
-    <div class="sec-profile-grid">
-      <div class="sec-card">
-        <h3>32-bit <code>word 0</code> bit-lane shift</h3>
-        <p class="muted">Comparing the exact first instruction of <code>computeDamage</code>: <code>TGETF r6, r0, "armorPiercing"</code>.</p>
-
-        <div class="bit-diagram">
-          <div class="bit-group">
-            <div class="bit-group-head">
-              <strong>Default — Layout 0</strong>
-              <code>0x00000615</code>
-            </div>
-            <div class="bit-lanes">
-              <div class="bit-lane lane-c"><span class="lane-bits">31..24</span><strong>C = 0x00</strong><span>unused</span></div>
-              <div class="bit-lane lane-b"><span class="lane-bits">23..16</span><strong>B = 0x00</strong><span>reg r0</span></div>
-              <div class="bit-lane lane-a"><span class="lane-bits">15..8</span><strong>A = 0x06</strong><span>reg r6</span></div>
-              <div class="bit-lane lane-op"><span class="lane-bits">7..0</span><strong>OP = 0x15</strong><span>TGETF (21)</span></div>
-            </div>
-          </div>
-
-          <div class="bit-arrow" aria-hidden="true">↓ <code>--profile c0ffee1234567890</code> (Layout 2 + permuted opcode table)</div>
-
-          <div class="bit-group">
-            <div class="bit-group-head">
-              <strong>Profiled — Layout 2</strong>
-              <code>0x54000006</code>
-            </div>
-            <div class="bit-lanes">
-              <div class="bit-lane lane-op"><span class="lane-bits">31..24</span><strong>OP = 0x54</strong><span>TGETF (84)</span></div>
-              <div class="bit-lane lane-c"><span class="lane-bits">23..16</span><strong>C = 0x00</strong><span>unused</span></div>
-              <div class="bit-lane lane-b"><span class="lane-bits">15..8</span><strong>B = 0x00</strong><span>reg r0</span></div>
-              <div class="bit-lane lane-a"><span class="lane-bits">7..0</span><strong>A = 0x06</strong><span>reg r6</span></div>
-            </div>
-          </div>
-        </div>
-
-        <p class="sec-footnote">When a stock disassembler forces Layout 0 onto <code>0x54000006</code>, it reads byte 0 (<code>0x06</code>) as <code>KCONSTX</code> instead of <code>TGETF</code>. In the profiled host, the bit shifts compile down to the exact same single-cycle masks—zero runtime overhead.</p>
-      </div>
-
-      <div class="sec-card">
-        <h3>Permuted opcode table (seed <code>c0ffee1234567890</code>)</h3>
-        <p class="muted">Every build profile generates a deterministic bijection over all opcodes, constant tags (<code>TK_KTAGS</code>), and fast builtin IDs (<code>TK_BUILTINS</code>).</p>
-        <div class="sec-table-wrap">
-          <table class="sec-op-tbl">
-            <thead>
-              <tr><th>Instruction</th><th>Stock ID</th><th></th><th>Profiled ID</th></tr>
-            </thead>
-            <tbody id="sec-op-table"></tbody>
-          </table>
-        </div>
-        <div class="sec-magic-row">
-          <div><span>Chunk magic</span><code>TORK</code> → <code class="sec-op-prof" id="sec-magic-bc">A6 FD 15 3F</code></div>
-          <div><span>Bundle magic</span><code>TKBN</code> → <code class="sec-op-prof" id="sec-magic-bn">AB 34 A1 22</code></div>
-          <div><span>Fingerprint</span><code>0x00</code> → <code class="sec-op-prof" id="sec-magic-fp">0x80</code></div>
-        </div>
-      </div>
-    </div>
+<section class="band" id="profile-deep-dive" style="background:var(--panel)"><div class="wrap">
+  <div class="split">
+    <h2>A different instruction set every build.</h2>
+    <p class="lead"><code>--profile</code> writes a C header that remaps opcodes, tags and magic bytes, and picks one of four bit layouts. The shifts compile to the same single-cycle masks, so the VM runs at the same speed.</p>
   </div>
-</section>
-
-<section class="band sec-section" id="symbolication">
-  <div class="wrap">
-    <div class="sec-section-head">
-      <div>
-        <p class="eyebrow">Production Diagnostics</p>
-        <h2>Ship stripped traces. Recover exact lines off-device.</h2>
-        <p class="muted">Passing <code>--symbol-map release.map</code> writes an off-device <code>TORKMAP 1</code> file you keep in CI or your crash backend. Production clients report compact <code>=m0#1+11</code> frames, and <code>tork symbolicate</code> restores the original file, line number, and symbol.</p>
-      </div>
-    </div>
-
-    <div class="sec-sym-grid">
-      <div class="code-win">
-        <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="name">1. On-device crash report</span></div>
-        <pre class="sec-sym-pre" id="sec-sym-stripped"></pre>
-      </div>
-      <div class="code-win">
-        <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="name">2. Off-device release.map</span></div>
-        <pre class="sec-sym-pre" id="sec-sym-map"></pre>
-      </div>
-      <div class="code-win">
-        <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="name">3. tork symbolicate release.map</span></div>
-        <pre class="sec-sym-pre sec-sym-good" id="sec-sym-recovered"></pre>
-      </div>
-    </div>
+  <div class="word" style="--panel:#29231f">
+    <div><h3>Standard <code>0x00000615</code></h3><div class="word-line"><div><small>31..24</small><strong>C 00</strong><small>unused</small></div><div><small>23..16</small><strong>B 00</strong><small>reg r0</small></div><div><small>15..8</small><strong>A 06</strong><small>reg r6</small></div><div class="is-op"><small>7..0</small><strong>OP 15</strong><small>TGETF (21)</small></div></div></div>
+    <div><h3>Profile c0ffee1234567890 <code>0x54000006</code></h3><div class="word-line"><div class="is-op"><small>31..24</small><strong>OP 54</strong><small>TGETF (84)</small></div><div><small>23..16</small><strong>C 00</strong><small>unused</small></div><div><small>15..8</small><strong>B 00</strong><small>reg r0</small></div><div><small>7..0</small><strong>A 06</strong><small>reg r6</small></div></div></div>
+    <p>Both words are the same instruction, <code>TGETF r6, r0, "armorPiercing"</code>. A stock disassembler reads the second one as <code>KCONSTX</code>.</p>
+    <div class="swaps" id="sec-op-table"></div>
   </div>
-</section>
+</div></section>
 
-<section class="sec-section" id="c-host">
-  <div class="wrap">
-    <div class="sec-section-head">
-      <div>
-        <p class="eyebrow">C Host Integration</p>
-        <h2>Two steps to load hardened bytecode in your engine.</h2>
-        <p class="muted">Compile <code>libtork</code> against the generated profile header with <code>TORK_NO_COMPILER</code>, and optionally inject the 32-byte ChaCha20 key at runtime through <code>tk_Config.bytecode_key</code> instead of baking it into the header.</p>
-      </div>
-    </div>
+<section class="band" id="symbolication"><div class="wrap">
+  <div class="split">
+    <h2>Strip the trace. Keep the answer.</h2>
+    <p class="lead"><code>--symbol-map</code> writes a map you keep in CI. Players send a compact trace, and <code>tork symbolicate</code> gives you back the file, line and name.</p>
+  </div>
+  <div class="chain">
+    <div class="pane"><div class="pane-bar"><span>From the player’s machine</span></div><pre id="sec-sym-stripped"></pre></div>
+    <div class="pane"><div class="pane-bar"><span>release.map, in your CI</span></div><pre id="sec-sym-map" style="max-height:300px"></pre></div>
+    <div class="pane"><div class="pane-bar"><span>tork symbolicate release.map</span></div><pre id="sec-sym-recovered" style="color:var(--good)"></pre></div>
+  </div>
+</div></section>
 
-    <div class="sec-host-grid">
-      <div class="code-win">
-        <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="name">1. Build profiled runtime (no compiler)</span></div>
-        <pre><code class="language-shell"># Build hardened bundle + profile header + off-device symbol map
-tork build --strip --mangle --profile auto --encrypt \
+<section class="band" id="c-host" style="padding-top:0"><div class="wrap">
+  <div class="split"><h2>Two steps in your engine.</h2><p class="lead">Build the runtime against the generated profile header, without the compiler. Pass the 32-byte key at runtime if you don’t want it in the binary.</p></div>
+  <div class="panes">
+    <div class="pane"><div class="pane-bar"><span>Build</span></div><pre>tork build --strip --mangle --profile auto --encrypt \
     --profile-out build_profile.h \
     --symbol-map release.map
 
-# Or produce a two-file profiled amalgamation (tork.c + tork.h)
+# Or a profiled tork.c + tork.h
 python3 libtork/amalgamate.py --profile build_profile.h
 
-# Compile host without the compiler or disassembler tables
-cc -O2 -DTORK_NO_COMPILER -DTORK_PROFILE_HEADER='"build_profile.h"' \
-    host.c tork.c -lm -o game</code></pre>
-      </div>
-
-      <div class="code-win">
-        <div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="name">2. Load encrypted bundle in C</span></div>
-        <pre><code class="language-c">#include "tork.h"
-#include "tork_lib.h"
-
-tk_Config cfg = {0};
-/* Optional: supply or assemble the 32-byte ChaCha20 key at runtime
-   to override the key stored in build_profile.h. */
+cc -O2 -DTORK_NO_COMPILER \
+    -DTORK_PROFILE_HEADER='"build_profile.h"' \
+    host.c tork.c -lm -o game</pre></div>
+    <div class="pane"><div class="pane-bar"><span>Load</span></div><pre>tk_Config cfg = {0};
 cfg.bytecode_key = my_runtime_key_32bytes;
-cfg.heap_limit   = 16 * 1024 * 1024;   /* 16 MiB heap cap */
+cfg.heap_limit   = 16 * 1024 * 1024;
 
 tk_State *L = tk_newstate(NULL, NULL, &amp;cfg);
 tk_openlibs(L);
@@ -343,52 +126,23 @@ if (tkL_loadbundle(L, bundle_bytes, bundle_size) != TK_OK) {
     /* Rejects wrong magic, fingerprint, or header */
     fprintf(stderr, "load failed: %s\n", tk_tostring(L, -1));
 }
-tk_pcall(L, 0, 0, TK_NOHANDLER);</code></pre>
-      </div>
-    </div>
+tk_pcall(L, 0, 0, TK_NOHANDLER);</pre></div>
   </div>
-</section>
+</div></section>
 
-<section class="band sec-section" id="defense-in-depth">
-  <div class="wrap">
-    <div class="sec-section-head">
-      <div>
-        <p class="eyebrow">Defense in Depth</p>
-        <h2>Three complementary layers of security.</h2>
-        <p class="muted">Bytecode hardening raises the cost of static extraction and automated decompilation—and pairs with Tork's runtime sandbox and static capability checker.</p>
-      </div>
-    </div>
-
-    <div class="sec-pillars">
-      <div class="sec-card sec-pillar-card">
-        <div class="sec-pillar-num">01 · Static Verification</div>
-        <h3>Attributes, effects &amp; contracts</h3>
-        <p>Prove before shipping that gameplay or mod callbacks are <code>@pure</code>, <code>@bounded</code>, <code>@nothrow</code>, or <code>@forbid(IOWrite, ProcessSpawn)</code>. Enforce <code>@requires</code> / <code>@ensures</code> statically with <code>tork check</code> or at runtime with <code>--check-contracts</code>.</p>
-        <a class="link-arrow" href="../docs/0.2.0/language/attributes-effects-contracts.html">Attributes, effects &amp; contracts</a>
-      </div>
-
-      <div class="sec-card sec-pillar-card">
-        <div class="sec-pillar-num">02 · Runtime Isolation</div>
-        <h3>Sandboxed VM &amp; resource caps</h3>
-        <p>Freeze shared globals with <code>tk_sandbox</code>, isolate each script in its own <code>tk_sandboxthread</code>, enforce hard memory limits via <code>tk_Config.heap_limit</code> or a custom allocator, and preempt runaway loops with instruction interrupts—while leaving out <code>IO</code>, <code>System</code>, or the compiler entirely.</p>
-        <a class="link-arrow" href="../docs/0.2.0/embedding/sandbox.html">Sandbox and interrupts</a>
-      </div>
-
-      <div class="sec-card sec-pillar-card">
-        <div class="sec-pillar-num">03 · Release Protection</div>
-        <h3>Hardened bytecode bundles</h3>
-        <p>Combine <code>--strip</code>, whole-program <code>--mangle</code>, per-build <code>--profile</code> diversification, and ChaCha20 <code>--encrypt</code> at rest. Individual modules stay encrypted inside the bundle until lazily required, and crash traces symbolicate cleanly off-device.</p>
-        <a class="link-arrow" href="../docs/0.2.0/toolchain/build.html#release-hardening">Release hardening reference</a>
-      </div>
-    </div>
+<section class="band" id="defense-in-depth" style="padding-top:0"><div class="wrap">
+  <h2 style="margin-bottom:48px">Hardening is one layer of three.</h2>
+  <div class="rows">
+    <a class="row" href="../docs/0.3.0/language/attributes-effects-contracts.html"><h3>Before shipping: effects and contracts</h3><p>Prove that callbacks are <code>@pure</code>, <code>@bounded</code> or <code>@forbid(IOWrite, ProcessSpawn)</code> with <code>tork check</code>.</p><span class="go">Language guide</span></a>
+    <a class="row" href="../docs/0.3.0/embedding/sandbox.html"><h3>While running: sandbox and limits</h3><p>Freeze globals, isolate each script in its own thread, cap the heap, interrupt runaway loops, and leave out <code>IO</code>, <code>System</code> or the compiler.</p><span class="go">Sandbox guide</span></a>
+    <a class="row" href="../docs/0.3.0/toolchain/build.html#release-hardening"><h3>At rest: hardened bundles</h3><p>Raises the cost of extraction and decompilation. Modules stay encrypted until they are first required.</p><span class="go">Build reference</span></a>
   </div>
-</section>
-
+</div></section>
 </main>
-<script src="../js/nav.js?v=6"></script>
-<script src="../js/highlight.js"></script>
-<script src="../js/site.js?v=18"></script>
+<script src="../js/nav.js?v=8"></script>
+<script src="../js/highlight.js?v=2"></script>
+<script src="../js/site.js?v=23"></script>
 <script src="../js/security-data.js?v=2"></script>
-<script src="../js/security.js?v=3"></script>
+<script src="../js/security.js?v=5"></script>
 </body>
 </html>
