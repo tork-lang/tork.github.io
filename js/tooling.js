@@ -1,11 +1,12 @@
 /* The commands of the tork executable on features/plugins.html. */
 (function () {
     "use strict";
-    var DOCS = "../docs/0.2.0/toolchain/";
+    var DOCS = "../docs/0.3.0/toolchain/";
     var VERBS = [
         ["run", "tork run", "Runs source files, packages, or precompiled bundles with --bytecode.", "run"],
         ["check", "tork check", "Checks types, nil safety, effects and contracts. Answers in JSON with --json, --explain, --verify and --stdio.", "check"],
         ["build", "tork build", "Packages bytecode, with --strip, --mangle, --profile and --encrypt when you ship.", "build"],
+        ["build --aot", "tork build --aot", "Compiles to native code through portable C99, for desktop, mobile, WebAssembly and consoles.", "aot"],
         ["test", "tork test", "Runs your suites, and enforces contracts with --check-contracts.", "test"],
         ["fmt", "tork fmt", "Formats to one canonical style. Use --check in CI.", "fmt"],
         ["lint", "tork lint", "Finds unidiomatic code and applies the safe fixes with --fix.", "lint"],

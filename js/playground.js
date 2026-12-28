@@ -128,7 +128,7 @@
     var worker = null, greeted = false, ready = false, running = false, timer = 0;
     function start() {
         ready = false;
-        worker = new Worker("playground/worker.js?v=13");
+        worker = new Worker("playground/worker.js?v=14");
         worker.onmessage = function (e) {
             var m = e.data;
             if (m.type === "ready") {

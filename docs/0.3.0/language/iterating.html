@@ -6,14 +6,14 @@
 <title>Iterating · Tork docs</title>
 <meta name="description" content="Use for-in to iterate over arrays, table entries, ranges and strides in Tork.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/language/iterating.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/language/iterating.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Iterating · Tork docs">
 <meta property="og:description" content="Use for-in to iterate over arrays, table entries, ranges and strides in Tork.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/language/iterating.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/language/iterating.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Iterating · Tork docs">
 <meta name="twitter:description" content="Use for-in to iterate over arrays, table entries, ranges and strides in Tork.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Iterating","description":"Use for-in to iterate over arrays, table entries, ranges and strides in Tork.","url":"https://tork-lang.org/docs/0.2.0/language/iterating.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Iterating","item":"https://tork-lang.org/docs/0.2.0/language/iterating.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Iterating","description":"Use for-in to iterate over arrays, table entries, ranges and strides in Tork.","url":"https://tork-lang.org/docs/0.3.0/language/iterating.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Iterating","item":"https://tork-lang.org/docs/0.3.0/language/iterating.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -80,6 +80,8 @@ ex	2
 <h2>Keys and values</h2>
 <p>Use <code>for (key, value) in t</code> to visit a table's entries. This uses general iteration, which also supports custom iterators supplied through <a href="subscripts.html"><code>makeIterator</code></a>. You can use <code>pairs</code> as well.</p>
 <p>The order of hash keys is not guaranteed, so don't rely on the order in which dictionary entries appear.</p>
+<p>A loop variable that is a <a href="structs.html">struct</a> is a constant copy of the element. To change the elements, use their path: <code>for i in 1...#xs { xs[i].x += 1 }</code>.</p>
+
 <div class="under-hood">
 <h2>Under the hood</h2>
 <div class="table-wrap"><table>
@@ -99,8 +101,8 @@ ex	2
   <li><a href="arrays.html">Arrays</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>

@@ -25,7 +25,7 @@ STALE_RE = re.compile(r"erickjung|0\.1\.0|0\.1\.1|editors/vscode")
 SKIP_STALE_FILES = {"playground/tork.js", "demo/engine.js", "demo/swarm.js", "demo/obby.js", "scripts/check.py"}
 LINK_RE = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
 # Samples that intentionally demonstrate a lint warning (e.g., shadowing).
-CHECK_EXCEPTIONS = {"0.2.0-language-variables": "W1004"}
+CHECK_EXCEPTIONS = {"0.3.0-language-variables": "W1004"}
 
 
 def read_site_version():
@@ -80,9 +80,11 @@ def check_seo():
             errors.append("missing <title>: " + rel)
         else:
             t = mt.group(1).strip()
-            if t in titles:
-                errors.append("duplicate <title> %r: %s and %s" % (t, titles[t], rel))
-            titles[t] = rel
+            v = re.match(r"docs/([^/]+)/", rel)
+            key = (v.group(1) if v else "", t)  # versions of a page share its title
+            if key in titles:
+                errors.append("duplicate <title> %r: %s and %s" % (t, titles[key], rel))
+            titles[key] = rel
         if not md:
             errors.append("missing meta description: " + rel)
         for needle in ('rel="canonical"', 'property="og:title"', 'property="og:image"', 'name="twitter:card"'):

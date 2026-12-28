@@ -6,14 +6,14 @@
 <title>Grammar · Tork docs</title>
 <meta name="description" content="Read Tork's EBNF grammar and see its constructs in a complete program.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/language/grammar.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/language/grammar.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Grammar · Tork docs">
 <meta property="og:description" content="Read Tork&#x27;s EBNF grammar and see its constructs in a complete program.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/language/grammar.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/language/grammar.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Grammar · Tork docs">
 <meta name="twitter:description" content="Read Tork&#x27;s EBNF grammar and see its constructs in a complete program.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Grammar","description":"Read Tork's EBNF grammar and see its constructs in a complete program.","url":"https://tork-lang.org/docs/0.2.0/language/grammar.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Grammar","item":"https://tork-lang.org/docs/0.2.0/language/grammar.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Grammar","description":"Read Tork's EBNF grammar and see its constructs in a complete program.","url":"https://tork-lang.org/docs/0.3.0/language/grammar.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Grammar","item":"https://tork-lang.org/docs/0.3.0/language/grammar.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -44,16 +44,20 @@
 <h2>Grammar reference</h2>
 <pre class="code" data-lang="text" data-title="grammar.ebnf">
 chunk        = [ shebang ] { stmt sep } ;
-sep          = newline | ";" ;
+sep          = newline | &quot;;&quot; ;
 
-stmt         = decl | "return" [ exprlist ] | "break" | "continue"
-             | "throw" expr | ifstmt | guardstmt | whilestmt | repeatstmt
+stmt         = decl | &quot;return&quot; [ exprlist ] | &quot;break&quot; | &quot;continue&quot;
+             | &quot;throw&quot; expr | ifstmt | guardstmt | whilestmt | repeatstmt
              | forstmt | switchstmt | dostmt | assign | callexpr ;
 
-decl         = [ &quot;@discardableResult&quot; ] [ &quot;public&quot; | &quot;private&quot; ]
-               ( binding | funcdecl | classdecl | enumdecl | extdecl
-               | protodecl | aliasdecl | typefuncdecl )
+decl         = { attr } [ &quot;public&quot; | &quot;private&quot; ]
+               ( binding | funcdecl | classdecl | structdecl | enumdecl
+               | extdecl | protodecl | aliasdecl | typefuncdecl | effectdecl )
              | importdecl ;
+attr         = &quot;@discardableResult&quot; | &quot;@pure&quot; | &quot;@nothrow&quot; | &quot;@bounded&quot;
+             | ( &quot;@effect&quot; | &quot;@forbid&quot; ) &quot;(&quot; name { &quot;,&quot; name } &quot;)&quot;
+             | ( &quot;@requires&quot; | &quot;@ensures&quot; ) &quot;(&quot; expr [ &quot;=&gt;&quot; expr ] &quot;)&quot; ;
+effectdecl   = &quot;effect&quot; name ;
 binding      = [ &quot;async&quot; ] ( &quot;let&quot; | &quot;var&quot; ) bindtarget [ &quot;:&quot; type ] [ &quot;=&quot; exprlist ]
                { &quot;,&quot; bindtarget [ &quot;:&quot; type ] [ &quot;=&quot; exprlist ] } ;
 bindtarget   = name | &quot;(&quot; name { &quot;,&quot; name } &quot;)&quot; ;
@@ -75,75 +79,76 @@ subscriptdecl= &quot;subscript&quot; &quot;(&quot; params &quot;)&quot; [ &quot;
                &quot;{&quot; ( &quot;get&quot; block [ &quot;set&quot; block ] | &quot;set&quot; block &quot;get&quot; block ) &quot;}&quot; ;
 
 classdecl    = &quot;class&quot;  name [ generics ] [ &quot;:&quot; typelist ] &quot;{&quot; { member sep } &quot;}&quot; ;
+structdecl   = &quot;struct&quot; name [ &quot;:&quot; typelist ] &quot;{&quot; { member sep } &quot;}&quot; ;
 enumdecl     = &quot;enum&quot;   name [ &quot;:&quot; type ] [ &quot;:&quot; typelist ] &quot;{&quot; { enummember sep } &quot;}&quot; ;
 extdecl      = &quot;extension&quot; name [ &quot;:&quot; typelist ] &quot;{&quot; { member sep } &quot;}&quot; ;
 protodecl    = &quot;protocol&quot; name [ generics ] [ &quot;:&quot; typelist ] &quot;{&quot; { protomember sep } &quot;}&quot; ;
-member       = [ &quot;@discardableResult&quot; ] [ &quot;private&quot; ]
-               ( [ &quot;static&quot; ] binding | funcdecl | initdecl | deinitdecl | opdecl | subscriptdecl ) ;
+member       = { attr } [ &quot;private&quot; ]
+               ( [ &quot;static&quot; ] binding | [ &quot;mutating&quot; ] funcdecl | initdecl | deinitdecl | opdecl | subscriptdecl ) ;
 deinitdecl   = &quot;deinit&quot; block ;
 enummember   = &quot;case&quot; enumcase { &quot;,&quot; enumcase } | member ;
 enumcase     = name [ &quot;(&quot; [ label &quot;:&quot; ] type { &quot;,&quot; [ label &quot;:&quot; ] type } &quot;)&quot; ]
                [ &quot;=&quot; literal ] ;
-protomember  = [ &quot;static&quot; ] [ &quot;async&quot; ] &quot;func&quot; name [ generics ] &quot;(&quot; [ params ] &quot;)&quot; [ &quot;async&quot; ] [ &quot;throws&quot; ] [ &quot;-&gt;&quot; type ]
+protomember  = [ &quot;static&quot; | &quot;mutating&quot; ] [ &quot;async&quot; ] &quot;func&quot; name [ generics ] &quot;(&quot; [ params ] &quot;)&quot; [ &quot;async&quot; ] [ &quot;throws&quot; ] [ &quot;-&gt;&quot; type ]
              | &quot;static&quot; [ &quot;prefix&quot; ] &quot;func&quot; operator &quot;(&quot; [ params ] &quot;)&quot; [ &quot;-&gt;&quot; type ]
              | &quot;init&quot; &quot;(&quot; [ params ] &quot;)&quot; [ &quot;throws&quot; ]
              | [ &quot;static&quot; ] ( &quot;var&quot; | &quot;let&quot; ) name &quot;:&quot; type ;
 
-ifstmt       = "if" conds block [ "else" ( ifstmt | block ) ] ;
-guardstmt    = "guard" conds "else" block ;
-conds        = cond { "," cond } ;
-cond         = expr | "let" name [ ":" type ] "=" expr ;
-whilestmt    = "while" conds block ;
-repeatstmt   = "repeat" block "while" expr ;
-forstmt      = "for" forvars "in" forsource block ;
-forvars      = name | "(" name "," name ")" | "_" ;
-forsource    = expr ( "..." | "..&lt;" ) expr
-             | "stride" "(" "from" ":" expr "," ( "to" | "through" ) ":" expr "," "by" ":" expr ")"
-             | expr [ "." "enumerated" "(" ")" ] ;
-switchstmt   = "switch" expr "{" { caseclause } [ "default" ":" stmts ] "}" ;
-caseclause   = "case" pattern { "," pattern } [ "where" expr ] ":" stmts ;
-pattern      = expr [ ( "..." | "..&lt;" ) expr ]
-             | "let" name
-             | "." name [ "(" patbind { "," patbind } ")" ]
-             | "is" type ;
-patbind      = "let" name | "_" | expr ;
-dostmt       = "do" block { "catch" [ "let" name [ "as" type ] ] block } ;
+ifstmt       = &quot;if&quot; conds block [ &quot;else&quot; ( ifstmt | block ) ] ;
+guardstmt    = &quot;guard&quot; conds &quot;else&quot; block ;
+conds        = cond { &quot;,&quot; cond } ;
+cond         = expr | &quot;let&quot; name [ &quot;:&quot; type ] &quot;=&quot; expr ;
+whilestmt    = &quot;while&quot; conds block ;
+repeatstmt   = &quot;repeat&quot; block &quot;while&quot; expr ;
+forstmt      = &quot;for&quot; forvars &quot;in&quot; forsource block ;
+forvars      = name | &quot;(&quot; name &quot;,&quot; name &quot;)&quot; | &quot;_&quot; ;
+forsource    = expr ( &quot;...&quot; | &quot;..&lt;&quot; ) expr
+             | &quot;stride&quot; &quot;(&quot; &quot;from&quot; &quot;:&quot; expr &quot;,&quot; ( &quot;to&quot; | &quot;through&quot; ) &quot;:&quot; expr &quot;,&quot; &quot;by&quot; &quot;:&quot; expr &quot;)&quot;
+             | expr [ &quot;.&quot; &quot;enumerated&quot; &quot;(&quot; &quot;)&quot; ] ;
+switchstmt   = &quot;switch&quot; expr &quot;{&quot; { caseclause } [ &quot;default&quot; &quot;:&quot; stmts ] &quot;}&quot; ;
+caseclause   = &quot;case&quot; pattern { &quot;,&quot; pattern } [ &quot;where&quot; expr ] &quot;:&quot; stmts ;
+pattern      = expr [ ( &quot;...&quot; | &quot;..&lt;&quot; ) expr ]
+             | &quot;let&quot; name
+             | &quot;.&quot; name [ &quot;(&quot; patbind { &quot;,&quot; patbind } &quot;)&quot; ]
+             | &quot;is&quot; type ;
+patbind      = &quot;let&quot; name | &quot;_&quot; | expr ;
+dostmt       = &quot;do&quot; block { &quot;catch&quot; [ &quot;let&quot; name [ &quot;as&quot; type ] ] block } ;
 
-assign       = target { "," target } assignop exprlist ;
-assignop     = "=" | "+=" | "-=" | "*=" | "/=" | "~/=" | "%=" | "^=" | "..=" | "??=" ;
-target       = name | postfix "." name | postfix "[" expr "]" ;
+assign       = target { &quot;,&quot; target } assignop exprlist ;
+assignop     = &quot;=&quot; | &quot;+=&quot; | &quot;-=&quot; | &quot;*=&quot; | &quot;/=&quot; | &quot;~/=&quot; | &quot;%=&quot; | &quot;^=&quot; | &quot;..=&quot; | &quot;??=&quot; ;
+target       = name | postfix &quot;.&quot; name | postfix &quot;[&quot; expr &quot;]&quot; ;
 
-exprlist     = expr { "," expr } ;
-expr         = ( "try" | "try?" | "await" ) expr | ternary ;
-ternary      = binary [ "?" expr ":" expr ] ;
+exprlist     = expr { &quot;,&quot; expr } ;
+expr         = ( &quot;try&quot; | &quot;try?&quot; | &quot;await&quot; ) expr | ternary ;
+ternary      = binary [ &quot;?&quot; expr &quot;:&quot; expr ] ;
 (* binary levels follow the precedence table in language/lexical.md *)
-unary        = ( "-" | "!" | "#" ) unary | postfix ;
-postfix      = primary { "." name | "?." name | "[" expr "]" | call | "!" | "as" type } ;
-call         = "(" [ arg { "," arg } ] ")" [ closure ] | closure ;
-arg          = [ name ":" ] expr ;
-primary      = literal | name | "self" | "super" "." name | "(" expr ")" | "..."
-             | "." name [ call ]
+unary        = ( &quot;-&quot; | &quot;!&quot; | &quot;#&quot; ) unary | postfix ;
+postfix      = primary { &quot;.&quot; name | &quot;?.&quot; name | &quot;[&quot; expr &quot;]&quot; | call | &quot;!&quot; | &quot;as&quot; type } ;
+call         = &quot;(&quot; [ arg { &quot;,&quot; arg } ] &quot;)&quot; [ closure ] | closure ;
+arg          = [ name &quot;:&quot; ] expr ;
+primary      = literal | name | &quot;self&quot; | &quot;super&quot; &quot;.&quot; name | &quot;(&quot; expr &quot;)&quot; | &quot;...&quot;
+             | &quot;.&quot; name [ call ]
              | arraylit | tablelit | closure | interp ;
-arraylit     = "[" [ expr { "," expr } [ "," ] ] "]" ;
-tablelit     = "[" ":" "]" | "[" entry { "," entry } [ "," ] "]" ;
-entry        = ( name | "(" expr ")" | literal ) ":" expr ;
-closure      = "{" [ closureparams "in" ] stmts "}" ;
-closureparams= name { "," name } | "(" [ params ] ")" [ "async" ] [ "throws" ] [ "-&gt;" type ] ;
+arraylit     = &quot;[&quot; [ expr { &quot;,&quot; expr } [ &quot;,&quot; ] ] &quot;]&quot; ;
+tablelit     = &quot;[&quot; &quot;:&quot; &quot;]&quot; | &quot;[&quot; entry { &quot;,&quot; entry } [ &quot;,&quot; ] &quot;]&quot; ;
+entry        = ( name | &quot;(&quot; expr &quot;)&quot; | literal ) &quot;:&quot; expr ;
+closure      = &quot;{&quot; [ closureparams &quot;in&quot; ] stmts &quot;}&quot; ;
+closureparams= name { &quot;,&quot; name } | &quot;(&quot; [ params ] &quot;)&quot; [ &quot;async&quot; ] [ &quot;throws&quot; ] [ &quot;-&gt;&quot; type ] ;
 
 type         = uniontype ;
-uniontype    = intertype { "|" intertype } ;
-intertype    = opttype { "&amp;" opttype } ;
-opttype      = basetype [ "?" ] ;
-basetype     = name [ "&lt;" typelist "&gt;" ] [ "." "Type" ] | "[" type "]" | "[" type ":" type "]"
-             | "{" [ field { "," field } ] "}"
-             | "(" [ typelist ] ")"
-             | [ generics ] "(" [ ftparam { "," ftparam } ] ")" [ "async" ] [ "throws" ] "-&gt;" type
-             | "typeof" "(" expr ")" | literal | "each" name ;
-ftparam      = [ name ":" ] type [ "..." ] [ "=" "nil" ] | "..." name ;
-field        = [ "let" | "var" | "set" ] name ":" type ;
-typelist     = type { "," type } ;
-generics     = "&lt;" gparam { "," gparam } "&gt;" ;
-gparam       = [ "each" ] name [ ":" type ] ;
+uniontype    = intertype { &quot;|&quot; intertype } ;
+intertype    = opttype { &quot;&amp;&quot; opttype } ;
+opttype      = basetype [ &quot;?&quot; ] ;
+basetype     = name [ &quot;&lt;&quot; typelist &quot;&gt;&quot; ] [ &quot;.&quot; &quot;Type&quot; ] | &quot;[&quot; type &quot;]&quot; | &quot;[&quot; type &quot;:&quot; type &quot;]&quot;
+             | &quot;{&quot; [ field { &quot;,&quot; field } ] &quot;}&quot;
+             | &quot;(&quot; [ typelist ] &quot;)&quot;
+             | [ generics ] &quot;(&quot; [ ftparam { &quot;,&quot; ftparam } ] &quot;)&quot; [ &quot;async&quot; ] [ &quot;throws&quot; ] &quot;-&gt;&quot; type
+             | &quot;typeof&quot; &quot;(&quot; expr &quot;)&quot; | literal | &quot;each&quot; name ;
+ftparam      = [ name &quot;:&quot; ] type [ &quot;...&quot; ] [ &quot;=&quot; &quot;nil&quot; ] | &quot;...&quot; name ;
+field        = [ &quot;let&quot; | &quot;var&quot; | &quot;set&quot; ] name &quot;:&quot; type ;
+typelist     = type { &quot;,&quot; type } ;
+generics     = &quot;&lt;&quot; gparam { &quot;,&quot; gparam } &quot;&gt;&quot; ;
+gparam       = [ &quot;each&quot; ] name [ &quot;:&quot; type ] ;
 </pre>
 
 <h2>A complete program</h2>
@@ -202,8 +207,8 @@ running
   <li><a href="https://github.com/tork-lang/tork/blob/main/docs/contributing.md">Contributing</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>

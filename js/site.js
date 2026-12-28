@@ -11,6 +11,9 @@
     var GH = "https://github.com/tork-lang/tork";
     var DOC_VERSION_KEY = "tork-docs-version";
 
+    /* The version this page belongs to: a docs page's folder, or the newest. */
+    var pageVersion = (doc && (location.pathname.match(/\/docs\/(\d[^/]*)\//) || [])[1]) || window.TORK_VERSION;
+
     function docVersions() {
         return window.TORK_VERSIONS || [{ version: window.TORK_VERSION, root: null }];
     }
@@ -18,6 +21,18 @@
         var list = docVersions();
         for (var i = 0; i < list.length; i++) if (list[i].version === name) return list[i];
         return null;
+    }
+    /* Whether a version has a page of nav.js: versions are listed newest first. */
+    function hasPage(version, page) {
+        var names = docVersions().map(function (v) { return v.version; }), found = false;
+        window.TORK_DOCS.forEach(function (sec) {
+            (sec.groups || [sec]).forEach(function (g) {
+                g.pages.forEach(function (p) {
+                    if (p[0] === page) found = !p[3] || names.indexOf(version) <= names.indexOf(p[3]);
+                });
+            });
+        });
+        return found;
     }
     function docVersionBase(v) {
         return v && v.root ? v.root.replace(/\/?$/, "/") : "";
@@ -37,7 +52,7 @@
     if (doc) {
         try {
             var chosen = docVersion(localStorage.getItem(DOC_VERSION_KEY));
-            if (chosen && chosen.version !== window.TORK_VERSION) location.replace(docVersionUrl(chosen, doc));
+            if (chosen && chosen.version !== pageVersion && hasPage(chosen.version, doc)) location.replace(docVersionUrl(chosen, doc));
         } catch (e) { /* storage blocked: the menu still switches this visit */ }
     }
 
@@ -46,7 +61,7 @@
     }
     /* One choice for every docs page, remembered in localStorage. */
     function versionMenu() {
-        var current = window.TORK_VERSION || "";
+        var current = pageVersion || "";
         var items = docVersions().map(function (v) {
             var here = v.version === current;
             return "<li><button type=\"button\" data-version=\"" + esc(v.version) + "\" role=\"option\" aria-selected=\"" + (here ? "true" : "false") + "\">" +
@@ -76,8 +91,8 @@
                 var name = b.getAttribute("data-version");
                 var v = docVersion(name);
                 try { localStorage.setItem(DOC_VERSION_KEY, name); } catch (e) {}
-                if (!v || v.version === window.TORK_VERSION) { verClose(); return; }
-                location.href = docVersionUrl(v, doc);
+                if (!v || v.version === pageVersion) { verClose(); return; }
+                location.href = docVersionUrl(v, hasPage(name, doc) ? doc : "index");
             });
         });
         document.addEventListener("click", function (ev) { if (!ver.contains(ev.target)) verClose(); });
@@ -148,10 +163,10 @@
     var flat = [];
     window.TORK_DOCS.forEach(function (sec) {
         (sec.groups || [{ title: null, pages: sec.pages }]).forEach(function (g) {
-            g.pages.forEach(function (p) { flat.push({ path: p[0], title: p[1], keywords: p[2] || "", section: sec.title, group: g.title }); });
+            g.pages.forEach(function (p) { if (hasPage(pageVersion, p[0])) flat.push({ path: p[0], title: p[1], keywords: p[2] || "", section: sec.title, group: g.title }); });
         });
     });
-    function docHref(path) { return root + "docs/" + window.TORK_VERSION + "/" + path + ".html"; }
+    function docHref(path) { return root + "docs/" + pageVersion + "/" + path + ".html"; }
     function slug(text) {
         return text.toLowerCase().replace(/[^\w\- ]/g, "").trim().replace(/\s+/g, "-");
     }
@@ -180,6 +195,7 @@
                 if (g.title) html += '<div class="side-group">' + esc(g.title) + "</div>";
                 html += "<ul>";
                 g.pages.forEach(function (p) {
+                    if (!hasPage(pageVersion, p[0])) return;
                     var on = p[0] === doc ? ' class="on" aria-current="page"' : "";
                     html += '<li><a href="' + docHref(p[0]) + '"' + on + ">" + esc(p[1]) + "</a></li>";
                 });

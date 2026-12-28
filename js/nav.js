@@ -1,13 +1,15 @@
 /* The site's navigation: the docs' table of contents, in reading order (high level to low level).
    Each page: [path under docs/<version>/ without .html, title, keywords].
    A page is docs/<version>/<path>.html, for example
-   docs/0.2.0/start/first-program.html. */
-window.TORK_VERSION = "0.2.0";
+   docs/0.3.0/start/first-program.html.
+   A fourth item is the first version that has the page. */
+window.TORK_VERSION = "0.3.0";
 /* Versions that have a docs tree. Choosing one is stored for the whole site
    and every docs URL uses that segment: docs/<version>/<page>.html.
-   Add { version: "0.3.0" } when docs/0.3.0/ exists. root is optional
+   The newest comes first. root is optional
    and only set when that version is hosted on another origin. */
 window.TORK_VERSIONS = [
+    { version: "0.3.0" },
     { version: "0.2.0" }
 ];
 window.TORK_DOCS = [
@@ -51,6 +53,7 @@ window.TORK_DOCS = [
         { title: "Types", pages: [
             ["language/types", "Types overview", "class enum overview"],
             ["language/classes", "Classes", "class record memberwise init inheritance override super"],
+            ["language/structs", "Structs", "struct value copy mutating self equality memberwise", "0.3.0"],
             ["language/enums", "Enumerations", "enum case raw value associated values"],
             ["language/extensions", "Extensions", "extension add methods"],
             ["language/protocols", "Protocols", "protocol conformance requirements"],
@@ -129,6 +132,8 @@ window.TORK_DOCS = [
         ["toolchain/run", "Running and the REPL", "tork run repl"],
         ["toolchain/packages", "Packages", "package manifest tork new types effect"],
         ["toolchain/build", "Building", "bytecode bundle c array strip symbolicate symbol-map profile encrypt mangle hardening"],
+        ["toolchain/aot", "Ahead-of-time compilation", "aot native c99 compile tork2c release extern header emit-c alloc", "0.3.0"],
+        ["toolchain/targets", "Targets and hybrid programs", "target kit doctor cross compile ios android wasm portable-c99 hybrid hot reload", "0.3.0"],
         ["toolchain/test", "Tests and benchmarks", "tork test tork bench"],
         ["toolchain/fmt", "Formatter", "tork fmt"],
         ["toolchain/lint", "Linter", "tork lint rules"],

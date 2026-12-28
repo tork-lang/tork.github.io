@@ -6,14 +6,14 @@
 <title>Defining functions · Tork docs</title>
 <meta name="description" content="Define Tork functions with argument labels, default values, return values and single-expression bodies.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/language/functions.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/language/functions.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Defining functions · Tork docs">
 <meta property="og:description" content="Define Tork functions with argument labels, default values, return values and single-expression bodies.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/language/functions.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/language/functions.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Defining functions · Tork docs">
 <meta name="twitter:description" content="Define Tork functions with argument labels, default values, return values and single-expression bodies.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Defining functions","description":"Define Tork functions with argument labels, default values, return values and single-expression bodies.","url":"https://tork-lang.org/docs/0.2.0/language/functions.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Defining functions","item":"https://tork-lang.org/docs/0.2.0/language/functions.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Defining functions","description":"Define Tork functions with argument labels, default values, return values and single-expression bodies.","url":"https://tork-lang.org/docs/0.3.0/language/functions.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Defining functions","item":"https://tork-lang.org/docs/0.3.0/language/functions.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -61,6 +61,7 @@ print(area(w: 3, h: 4))
 <p>An underscore before a parameter, as in <code>_ v</code>, means the caller writes no argument label. A function body consisting of a single expression returns that expression. A default value is used when the argument is omitted or is <code>nil</code>.</p>
 <p>The optional <a href="../toolchain/check.html"><code>tork check</code></a> tool checks argument labels against the declaration.</p>
 <p>A top-level <code>func</code> is local to its module and is visible inside functions throughout the file, regardless of declaration order.</p>
+<p>A parameter that is a <a href="structs.html">struct</a> is a constant copy of the argument. Write <code>var p = p</code> to change it.</p>
 <h2>Leaving out parameters</h2>
 <p>A labeled argument goes to the parameter with that label, so any parameter with a default value can be left out, not only the last ones. Unlabeled arguments go, in order, to the parameters without a label:</p>
 <pre class="code" data-run>
@@ -129,8 +130,8 @@ remembered ann
   <li><a href="method-calls.html">Method calls</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>

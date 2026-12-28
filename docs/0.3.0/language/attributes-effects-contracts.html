@@ -6,14 +6,14 @@
 <title>Attributes, effects and contracts · Tork docs</title>
 <meta name="description" content="Enforce purity, bounded control flow, host effect boundaries, and erased contracts statically with zero runtime cost.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/language/attributes-effects-contracts.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/language/attributes-effects-contracts.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Attributes, effects and contracts · Tork docs">
 <meta property="og:description" content="Enforce purity, bounded control flow, host effect boundaries, and erased contracts statically with zero runtime cost.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/language/attributes-effects-contracts.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/language/attributes-effects-contracts.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Attributes, effects and contracts · Tork docs">
 <meta name="twitter:description" content="Enforce purity, bounded control flow, host effect boundaries, and erased contracts statically with zero runtime cost.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Attributes, effects and contracts","description":"Enforce purity, bounded control flow, host effect boundaries, and erased contracts statically with zero runtime cost.","url":"https://tork-lang.org/docs/0.2.0/language/attributes-effects-contracts.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Attributes, effects and contracts","item":"https://tork-lang.org/docs/0.2.0/language/attributes-effects-contracts.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Attributes, effects and contracts","description":"Enforce purity, bounded control flow, host effect boundaries, and erased contracts statically with zero runtime cost.","url":"https://tork-lang.org/docs/0.3.0/language/attributes-effects-contracts.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Attributes, effects and contracts","item":"https://tork-lang.org/docs/0.3.0/language/attributes-effects-contracts.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -167,11 +167,12 @@ print(heroX)
 </ul>
 
 <h3>Built-in standard library and battery effects</h3>
-<p>Tork's standard library declares six global capability effects usable anywhere without an import, and optional batteries declare their own domain effects:</p>
+<p>Tork's standard library declares seven global capability effects usable anywhere without an import, and optional batteries declare their own domain effects:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Scope</th><th>Effect</th><th>Tagged operations</th></tr></thead>
 <tbody>
 <tr><td>Stdlib (global)</td><td><code>Console</code></td><td><code>print</code>, <code>Inspect.dump</code>, <code>Logging.StreamLogHandler</code></td></tr>
+<tr><td>Stdlib (global)</td><td><code>Alloc</code></td><td>Heap allocations: table and array literals, class construction, string concatenation and interpolation, closures, and library calls such as <code>append</code> and <code>String(...)</code>. A <code>struct</code> is not one</td></tr>
 <tr><td>Stdlib (global)</td><td><code>Clock</code></td><td><code>OS.clock</code>, <code>OS.time</code>, <code>OS.date</code>, <code>Foundation.Date.now</code>, <code>Duration.measure</code>, <code>Task.sleep</code>, <code>Task.delay</code></td></tr>
 <tr><td>Stdlib (global)</td><td><code>DynamicLoad</code></td><td><code>load</code>, <code>require</code></td></tr>
 <tr><td>Stdlib (global)</td><td><code>Debug</code></td><td><code>Debug.info</code>, <code>Debug.traceback</code></td></tr>
@@ -182,6 +183,29 @@ print(heroX)
 <tr><td><code>System</code></td><td><code>ProcessSpawn</code>, <code>EnvRead</code>, <code>EnvWrite</code>, <code>ProcessExit</code></td><td><code>Process</code>, <code>Pipe</code>, <code>Environment</code>, <code>processIdentifier</code>, <code>exit</code></td></tr>
 <tr><td><code>Logging</code></td><td><code>Log</code></td><td><code>Logger</code> level methods and <code>log(...)</code></td></tr>
 </tbody></table></div>
+
+<h3 id="forbid-alloc">Loops that never allocate</h3>
+<p><code>@forbid(Alloc)</code> keeps a function, and everything it calls, free of heap allocations. Use <a href="structs.html">structs</a> and update array elements in place:</p>
+<pre class="code" data-run data-title="zero-alloc.tork">
+struct Particle {
+    var x: Double = 0.0
+    var vx: Double = 1.0
+}
+
+@bounded
+@forbid(Alloc)
+func step(_ ps: [Particle], _ dt: Double) {
+    for i in 1...#ps { ps[i].x += ps[i].vx * dt }
+}
+
+let ps = [Particle(), Particle(vx: 4.0)]
+step(ps, 0.5)
+print(ps[1].x, ps[2].x)
+</pre>
+<pre class="output">
+0.5	2
+</pre>
+<p><code>tork check</code> reports an allocation as <code>E1179</code>, and <a href="../toolchain/aot.html"><code>tork build --aot</code></a> checks again after optimizing. In the VM a new or copied struct is still an object, so the guarantee is about native builds.</p>
 
 <h2>Lightweight contracts</h2>
 <p><code>@requires(expr)</code> specifies a precondition proved at every call site (<code>E1180</code>) and assumed inside the function body. <code>@ensures(expr)</code> specifies a postcondition proved at every <code>return</code> (<code>E1181</code>) and propagated into the caller's control-flow state.</p>
@@ -241,7 +265,7 @@ tork test --check-contracts
 <p>C hosts using <code>libtork</code> can enable the same runtime assertions by setting <code>tkc_Options.check_contracts = 1</code> (<a href="../embedding/c-api.html">C API</a>).</p>
 
 <h2>Overrides and protocols</h2>
-<p>Subclasses and protocol conformances preserve behavioral contracts (<code>E1182</code>): an override or conforming method cannot strengthen <code>@requires</code>, weaken <code>@ensures</code>, or introduce an <code>@effect</code> forbidden by the base declaration.</p>
+<p>Subclasses and protocol conformances preserve behavioral contracts (<code>E1182</code>): an override or conforming method cannot strengthen <code>@requires</code>, weaken <code>@ensures</code>, or introduce an <code>@effect</code> forbidden by the base declaration. A <code>mutating</code> method cannot implement a requirement that is not <code>mutating</code>.</p>
 <pre class="code" data-run data-title="protocol-contracts.tork">
 protocol DamageModel {
     @pure
@@ -301,8 +325,8 @@ print(model.apply(30))
   <li><a href="../toolchain/packages.html#types-of-host-modules">Host definition files</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>

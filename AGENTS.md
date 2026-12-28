@@ -1,6 +1,6 @@
 # tork.github.io: agent instructions
 
-The Tork website (`https://tork-lang.org`), as static files served directly by GitHub Pages: the home page, Features showcase, docs (`docs/0.2.0/`), the Playground (`libtork` and all 8 batteries built to WebAssembly), and the 3D Engine Demo (`embed-game-engine` in WebAssembly). Serve the folder (`python3 -m http.server`) so the Playground's worker and WebAssembly modules can load.
+The Tork website (`https://tork-lang.org`), as static files served directly by GitHub Pages: the home page, Features showcase, docs (`docs/0.3.0/`, with older versions beside it), the Playground (`libtork` and all 8 batteries built to WebAssembly), and the 3D Engine Demo (`embed-game-engine` in WebAssembly). Serve the folder (`python3 -m http.server`) so the Playground's worker and WebAssembly modules can load.
 
 Edit the HTML, CSS, and JavaScript directly; there is no static site generator or npm build step, and none is added without the owner.
 
@@ -17,7 +17,7 @@ Edit the HTML, CSS, and JavaScript directly; there is no static site generator o
 | `CNAME`, `.nojekyll` | GitHub Pages custom domain (`tork-lang.org`) and raw static serving |
 | `index.html`, `playground.html`, `demo.html` | top-level pages |
 | `features/` | visual showcase subpages (`index.html`, `agents.html`, `security.html`, `embedding.html`, `vscode.html`, `plugins.html`) |
-| `docs/<version>/` | the documentation pages for that release (`docs/0.2.0/start/first-program.html`), one topic per page, in the reading order of `js/nav.js` |
+| `docs/<version>/` | the documentation pages for that release (`docs/0.3.0/start/first-program.html`), one topic per page, in the reading order of `js/nav.js` |
 | `js/nav.js` | the docs' table of contents (sidebar, previous/next) and `TORK_VERSION` |
 | `js/site.js` | header, install band, footer, docs sidebar, breadcrumbs, outline, and code blocks |
 | `js/linked.js` | source lines linked to their `tork disasm` instructions (home and Language) |

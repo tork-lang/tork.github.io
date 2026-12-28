@@ -394,7 +394,7 @@
         }).join("");
         document.getElementById("read-say").textContent = differ + " of " + LOOT.split("\n").length + " lines are new to you.";
         var guide = document.getElementById("read-guide");
-        guide.href = "../docs/0.2.0/start/" + f.guide[0] + ".html";
+        guide.href = "../docs/0.3.0/start/" + f.guide[0] + ".html";
         guide.textContent = f.guide[1];
         document.querySelectorAll("[data-from]").forEach(function (b) {
             var on = b.getAttribute("data-from") === from;

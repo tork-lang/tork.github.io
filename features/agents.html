@@ -63,7 +63,7 @@
 <section class="band" id="contracts-grid" style="background:var(--panel)"><div class="wrap">
   <div class="split">
     <h2>Eight promises a function can make.</h2>
-    <p class="lead">Checked by <code>tork check --effects=strict</code>, or at runtime by <code>tork test --check-contracts</code>. No overhead in release bytecode. <a href="../docs/0.2.0/language/attributes-effects-contracts.html">Read the guide</a></p>
+    <p class="lead">Checked by <code>tork check --effects=strict</code>, or at runtime by <code>tork test --check-contracts</code>. No overhead in release bytecode. <a href="../docs/0.3.0/language/attributes-effects-contracts.html">Read the guide</a></p>
   </div>
   <div class="rows rows-2">
     <div class="row"><h3><code>@pure</code></h3><p>No side effects, no global mutation, no calls to functions that aren’t <code>@pure</code>. Safe for deterministic rules and memoization.</p></div>
@@ -84,7 +84,7 @@
   </div>
   <div class="panes">
     <div class="pane"><div class="pane-bar"><span>skills/tork/SKILL.md, excerpt</span></div><pre>## Critical Differences from Swift &amp; Lua
-- No `struct`: use `class` (automatic memberwise init).
+- `struct` is copied and holds only numbers, booleans, vectors and structs; use `class` for the rest.
 - `let` table literals are read-only (`E1168` on mutation).
 - 1-based indexing for arrays/strings; 0-based for Buffers.
 - `Int` literals end in `i` (`42i`); Int &amp; Double do not mix.
@@ -99,9 +99,9 @@ tork test --check-contracts --json</pre></div>
   </div>
 </div></section>
 </main>
-<script src="../js/nav.js?v=6"></script>
-<script src="../js/highlight.js"></script>
-<script src="../js/site.js?v=20"></script>
+<script src="../js/nav.js?v=7"></script>
+<script src="../js/highlight.js?v=2"></script>
+<script src="../js/site.js?v=21"></script>
 <script src="../js/features-agents.js?v=2"></script>
 </body>
 </html>

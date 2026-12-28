@@ -6,14 +6,14 @@
 <title>Lexical structure · Tork docs</title>
 <meta name="description" content="Explore Tork source files, identifiers, keywords, attributes and literals.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/language/lexical.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/language/lexical.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Lexical structure · Tork docs">
 <meta property="og:description" content="Explore Tork source files, identifiers, keywords, attributes and literals.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/language/lexical.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/language/lexical.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Lexical structure · Tork docs">
 <meta name="twitter:description" content="Explore Tork source files, identifiers, keywords, attributes and literals.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Lexical structure","description":"Explore Tork source files, identifiers, keywords, attributes and literals.","url":"https://tork-lang.org/docs/0.2.0/language/lexical.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Lexical structure","item":"https://tork-lang.org/docs/0.2.0/language/lexical.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Lexical structure","description":"Explore Tork source files, identifiers, keywords, attributes and literals.","url":"https://tork-lang.org/docs/0.3.0/language/lexical.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Lexical structure","item":"https://tork-lang.org/docs/0.3.0/language/lexical.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -44,13 +44,13 @@
 <pre class="code" data-lang="text" data-title="keywords">
 as async await break case catch class continue default deinit do else enum
 extension false for func guard if import in init is let nil override prefix
-private protocol public repeat return self static subscript super switch
+private protocol public repeat return self static struct subscript super switch
 throw true try typealias var where while
 </pre>
 
 <p><code>get</code> and <code>set</code> are contextual keywords inside <code>subscript</code>; <code>type</code> is contextual before <code>func</code>, and <code>each</code> in a generic parameter list. Outside those contexts, they can be used as ordinary names.</p>
 <h2>Attributes</h2>
-<p>An attribute is written as <code>@</code> followed immediately by its name. The supported attribute is <code>@discardableResult</code>, which marks a function or method whose result may be ignored. See <a href="functions.html#discarding-a-result">Discarding a result</a>.</p>
+<p>An attribute is written as <code>@</code> followed immediately by its name. <code>@discardableResult</code> marks a function or method whose result may be ignored (<a href="functions.html#discarding-a-result">Discarding a result</a>). The others, such as <code>@pure</code> and <code>@requires</code>, are described in <a href="attributes-effects-contracts.html">Attributes, effects and contracts</a>. <code>mutating</code> and <code>effect</code> are words only where a declaration expects them, not keywords.</p>
 <h2>Literals</h2>
 <p>Literals write values directly in source code. Unsuffixed numeric literals are doubles; add an <code>i</code> suffix for a 64-bit integer:</p>
 <pre class="code" data-run>
@@ -96,8 +96,8 @@ true	false	nil
   <li><a href="numbers.html">Numbers</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>

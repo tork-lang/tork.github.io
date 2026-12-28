@@ -6,14 +6,14 @@
 <title>Disassembler · Tork docs</title>
 <meta name="description" content="Bytecode listings.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/toolchain/disasm.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/toolchain/disasm.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Disassembler · Tork docs">
 <meta property="og:description" content="Bytecode listings.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/toolchain/disasm.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/toolchain/disasm.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Disassembler · Tork docs">
 <meta name="twitter:description" content="Bytecode listings.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Disassembler","description":"Bytecode listings.","url":"https://tork-lang.org/docs/0.2.0/toolchain/disasm.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Disassembler","item":"https://tork-lang.org/docs/0.2.0/toolchain/disasm.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Disassembler","description":"Bytecode listings.","url":"https://tork-lang.org/docs/0.3.0/toolchain/disasm.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Disassembler","item":"https://tork-lang.org/docs/0.3.0/toolchain/disasm.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -61,6 +61,12 @@ tork disasm hello.tork -O 1
 tork disasm first.tork second.tork
 </pre>
 
+<h2>Inspect the native compiler's input</h2>
+<p><code>--tir</code> prints the typed form that <a href="aot.html"><code>tork build --aot</code></a> compiles, with the types it inferred, direct calls and struct layouts:</p>
+<pre class="code" data-lang="shell">
+tork disasm --tir hello.tork
+</pre>
+
 <div class="under-hood">
 <h2>Under the hood</h2>
 <p>The command compiles the source and prints a listing. The text listing is intended for inspection and is not loaded by the runtime.</p>
@@ -71,8 +77,8 @@ tork disasm first.tork second.tork
   <li><a href="../internals/instructions.html">Instruction set</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>

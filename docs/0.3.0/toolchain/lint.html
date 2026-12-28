@@ -6,14 +6,14 @@
 <title>Linter · Tork docs</title>
 <meta name="description" content="Warnings from .torkrc, reported as file:line:col.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/toolchain/lint.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/toolchain/lint.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Linter · Tork docs">
 <meta property="og:description" content="Warnings from .torkrc, reported as file:line:col.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/toolchain/lint.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/toolchain/lint.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Linter · Tork docs">
 <meta name="twitter:description" content="Warnings from .torkrc, reported as file:line:col.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Linter","description":"Warnings from .torkrc, reported as file:line:col.","url":"https://tork-lang.org/docs/0.2.0/toolchain/lint.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Linter","item":"https://tork-lang.org/docs/0.2.0/toolchain/lint.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Linter","description":"Warnings from .torkrc, reported as file:line:col.","url":"https://tork-lang.org/docs/0.3.0/toolchain/lint.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Linter","item":"https://tork-lang.org/docs/0.3.0/toolchain/lint.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -38,13 +38,14 @@
 <main class="wrap docs"><article class="prose">
 <h1>Linter</h1>
 <p class="lead">Use <code>tork lint</code> to find potential problems in source files, such as unused locals and imports. Rules can be configured in <code>.torkrc</code>.</p>
-<p>The <code>lint</code> key of <code>.torkrc</code> sets each rule to <code>"off"</code>, <code>"warning"</code> or <code>"error"</code>. Files merge from the root down, and the nearest file wins. An unknown rule name is an error. Most rules are warnings by default; <code>UndocumentedPublic</code> and <code>UnusedParameter</code> are off until enabled. Comments cannot silence a rule.</p>
+<p>The <code>lint</code> key of <code>.torkrc</code> sets each rule to <code>"off"</code>, <code>"warning"</code> or <code>"error"</code>. Files merge from the root down, and the nearest file wins. An unknown rule name is an error. Most rules are warnings by default; <code>UndocumentedPublic</code>, <code>UnusedParameter</code> and <code>AllocInLoop</code> are off until enabled. Comments cannot silence a rule.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Rule</th><th>Reports</th></tr></thead>
 <tbody>
 <tr><td><code>UnusedLocal</code> (<code>W1006</code>)</td><td>a <code>let</code> or <code>var</code> that is never read</td></tr>
 <tr><td><code>ShadowedLocal</code> (<code>W1004</code>)</td><td>a local that hides another in the same function. Not <code>if let x = x</code></td></tr>
 <tr><td><code>UnusedImport</code> (<code>W1008</code>)</td><td>an <code>import</code> whose name is never used</td></tr>
+<tr><td><code>AllocInLoop</code> (<code>W1032</code>)</td><td>off by default: a table, string, closure or class instance made inside a loop</td></tr>
 </tbody></table></div>
 
 <p><code>UnusedResult</code> (<code>W1001</code>) comes from <code>tork check</code> and the language server: a call statement that throws away a known result, unless the function is <code>@discardableResult</code>.</p>
@@ -81,8 +82,8 @@ tork lint lint-example.tork
   <li><a href="../language/torkrc.html">.torkrc</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>

@@ -6,14 +6,14 @@
 <title>Coming from Swift · Tork docs</title>
 <meta name="description" content="A guide to familiar Swift syntax, Tork's dynamic semantics, and the differences to know.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/start/from-swift.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/start/from-swift.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Coming from Swift · Tork docs">
 <meta property="og:description" content="A guide to familiar Swift syntax, Tork&#x27;s dynamic semantics, and the differences to know.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/start/from-swift.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/start/from-swift.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Coming from Swift · Tork docs">
 <meta name="twitter:description" content="A guide to familiar Swift syntax, Tork&#x27;s dynamic semantics, and the differences to know.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Coming from Swift","description":"A guide to familiar Swift syntax, Tork's dynamic semantics, and the differences to know.","url":"https://tork-lang.org/docs/0.2.0/start/from-swift.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Coming from Swift","item":"https://tork-lang.org/docs/0.2.0/start/from-swift.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Coming from Swift","description":"A guide to familiar Swift syntax, Tork's dynamic semantics, and the differences to know.","url":"https://tork-lang.org/docs/0.3.0/start/from-swift.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Coming from Swift","item":"https://tork-lang.org/docs/0.3.0/start/from-swift.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -46,7 +46,7 @@
 <tbody>
 <tr><td>Variables</td><td><code>let</code>, <code>var</code>, blocks and shadowing.</td></tr>
 <tr><td>Functions and closures</td><td><code>func</code>, argument labels, <code>_</code>, default values, single-expression bodies, trailing closures and <code>$0</code> shorthand.</td></tr>
-<tr><td>Types</td><td><code>class</code>, single inheritance, <code>override</code>, <code>super</code>, <code>enum</code> with raw and associated values, <code>extension</code>, <code>protocol</code> and <code>static</code>.</td></tr>
+<tr><td>Types</td><td><code>struct</code> with <code>mutating</code> methods, <code>class</code>, single inheritance, <code>override</code>, <code>super</code>, <code>enum</code> with raw and associated values, <code>extension</code>, <code>protocol</code> and <code>static</code>.</td></tr>
 <tr><td>Control flow</td><td><code>if</code>, <code>guard</code>, loops, <code>...</code> and <code>..&lt;</code> ranges, <code>stride(from:to:by:)</code>, and <code>switch</code> with patterns, bindings and <code>where</code>.</td></tr>
 <tr><td>Optionals</td><td><code>?.</code>, <code>??</code>, <code>if let</code>, <code>guard let</code> and <code>!</code>.</td></tr>
 <tr><td>Strings</td><td>Interpolation with <code>"\(x)"</code>, multiline <code>"""</code> strings and raw <code>#"…"#</code> strings.</td></tr>
@@ -81,7 +81,8 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Swift feature</th><th>In Tork</th></tr></thead>
 <tbody>
-<tr><td>Value semantics</td><td>Tables, including class instances, are references; assignment does not copy them.</td></tr>
+<tr><td>Copy-on-write collections</td><td>Arrays, dictionaries and class instances are references; assignment does not copy them. A <a href="../language/structs.html"><code>struct</code></a> is copied, as in Swift.</td></tr>
+<tr><td>Structs with text, arrays or objects</td><td>A struct's stored properties are numbers, booleans, vectors and other structs. Use a class for the rest.</td></tr>
 <tr><td>Computed properties, <code>willSet</code>/<code>didSet</code></td><td>These are not available. A <a href="../language/subscripts.html"><code>subscript</code></a> can provide explicit <code>__index</code> and <code>__newindex</code> behavior.</td></tr>
 <tr><td><code>defer</code></td><td>Not available; cleanup during error unwinding would require additional scope bookkeeping.</td></tr>
 <tr><td>String <code>+</code></td><td>Use <code>..</code> for concatenation; a chain such as <code>a .. b .. c</code> compiles to one concatenation.</td></tr>
@@ -127,8 +128,8 @@ first: 10
   <li><a href="../language/numbers.html">Numbers</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>

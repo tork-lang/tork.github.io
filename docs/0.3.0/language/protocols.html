@@ -6,14 +6,14 @@
 <title>Protocols · Tork docs</title>
 <meta name="description" content="Describe shared requirements with Tork protocols and check conforming types.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/language/protocols.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/language/protocols.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Protocols · Tork docs">
 <meta property="og:description" content="Describe shared requirements with Tork protocols and check conforming types.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/language/protocols.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/language/protocols.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Protocols · Tork docs">
 <meta name="twitter:description" content="Describe shared requirements with Tork protocols and check conforming types.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Protocols","description":"Describe shared requirements with Tork protocols and check conforming types.","url":"https://tork-lang.org/docs/0.2.0/language/protocols.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Protocols","item":"https://tork-lang.org/docs/0.2.0/language/protocols.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Protocols","description":"Describe shared requirements with Tork protocols and check conforming types.","url":"https://tork-lang.org/docs/0.3.0/language/protocols.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Protocols","item":"https://tork-lang.org/docs/0.3.0/language/protocols.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -93,6 +93,34 @@ Player: Ada
 Tool: pick
 </pre>
 
+<h2>Require a mutating method</h2>
+<p>Mark a requirement <code>mutating</code> when a <a href="structs.html">struct</a> may change itself in it. The value passed is a copy, so change a <code>var</code>:</p>
+<pre class="code" data-run>
+protocol Movable {
+    mutating func move(_ d: Double)
+    func position() -&gt; Double
+}
+
+struct Marker: Movable {
+    var x: Double = 0.0
+    mutating func move(_ d: Double) { x += d }
+    func position() -&gt; Double { x }
+}
+
+func moved(_ m: Movable) -&gt; Double {
+    var m = m
+    m.move(2.5)
+    return m.position()
+}
+
+let marker = Marker(x: 1.0)
+print(moved(marker), marker.x)
+</pre>
+<pre class="output">
+3.5	1
+</pre>
+<p>A class meets such a requirement with an ordinary method. <code>tork check</code> reports a <code>mutating</code> method that implements a requirement without the word (<code>E1182</code>), and a <code>mutating</code> call on a constant (<code>E1183</code>).</p>
+
 <h2>Check conformance</h2>
 <p>Run <code>tork check</code> to check requirements. For example, the checker reports <code>E1037</code> for this class because it does not implement <code>describe()</code>:</p>
 <pre class="code" data-title="missing-requirement.tork" data-fragment>
@@ -124,8 +152,8 @@ class Tool: Named {
   <li><a href="annotations.html">Type annotations</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>

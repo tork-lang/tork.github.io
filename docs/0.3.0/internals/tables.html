@@ -6,14 +6,14 @@
 <title>Tables · Tork docs</title>
 <meta name="description" content="An array part for 1...n, and a hash part for everything else.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/internals/tables.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/internals/tables.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Tables · Tork docs">
 <meta property="og:description" content="An array part for 1...n, and a hash part for everything else.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/internals/tables.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/internals/tables.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Tables · Tork docs">
 <meta name="twitter:description" content="An array part for 1...n, and a hash part for everything else.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Tables","description":"An array part for 1...n, and a hash part for everything else.","url":"https://tork-lang.org/docs/0.2.0/internals/tables.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Tables","item":"https://tork-lang.org/docs/0.2.0/internals/tables.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Tables","description":"An array part for 1...n, and a hash part for everything else.","url":"https://tork-lang.org/docs/0.3.0/internals/tables.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Tables","item":"https://tork-lang.org/docs/0.3.0/internals/tables.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -60,7 +60,6 @@ print(player.score, rawGet(player, &quot;score&quot;))
 <pre class="output">
 0	nil
 </pre>
-<div class="callout note"><p><strong>Playground support</strong>The current Playground build does not yet provide <code>setMetatable</code> or <code>rawGet</code>. Run this example with the Tork command.</p></div>
 <h2>Read a string field</h2>
 <p>A field can be read by name or with its string key.</p>
 <pre class="code" data-run>
@@ -74,6 +73,9 @@ print(inventory.lamp, inventory[&quot;rope&quot;])
 <h2>Array and hash storage</h2>
 <p>Array storage is based on capacity, not a promise that every positive key is present. Key <code>0</code>, non-whole keys, <code>Int</code> keys and other values use the hash part. <code>#table</code> describes an array border, not the count of all dictionary keys.</p>
 
+<h2>Structs are tables with fixed keys</h2>
+<p>A <a href="../language/structs.html">struct</a> value is a table marked by one bit in its header. The <code>COPY</code> instruction tests that bit and copies the table, with the structs in it. A new key in a struct is an error, <code>==</code> compares two of one type property by property, and a struct cannot be a key itself.</p>
+
 <div class="under-hood">
 <h2>Under the hood</h2>
 <p>A table keeps its array and hash storage separately. Constant string-field accesses can cache a slot and fall back to a normal lookup on a miss.</p>
@@ -84,8 +86,8 @@ print(inventory.lamp, inventory[&quot;rope&quot;])
   <li><a href="../language/dictionaries.html">Dictionaries</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>

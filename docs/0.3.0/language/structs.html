@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structs · Tork docs</title>
+<meta name="description" content="Define Tork structs: values that are copied, with mutating methods, operators and equality.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/language/structs.html">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../../../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="Structs · Tork docs">
+<meta property="og:description" content="Define Tork structs: values that are copied, with mutating methods, operators and equality.">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/language/structs.html">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Structs · Tork docs">
+<meta name="twitter:description" content="Define Tork structs: values that are copied, with mutating methods, operators and equality.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Structs","description":"Define Tork structs: values that are copied, with mutating methods, operators and equality.","url":"https://tork-lang.org/docs/0.3.0/language/structs.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Structs","item":"https://tork-lang.org/docs/0.3.0/language/structs.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=41">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="language/structs">
+<main class="wrap docs"><article class="prose">
+<h1>Structs</h1>
+<p class="lead">A <code>struct</code> is a value: it is copied where a class instance would be shared. Use one for small groups of numbers, such as positions, colors or particles.</p>
+<p>Assigning a struct to another variable makes a copy, so changing <code>b</code> leaves <code>a</code> as it was:</p>
+<pre class="code" data-run>
+struct Bullet {
+    var x: Double = 0.0
+    var y: Double = 0.0
+    var vx: Double = 1.0
+}
+
+var a = Bullet(x: 1.0, y: 2.0, vx: 3.0)
+var b = a
+b.x += b.vx
+print(a.x, b.x)
+print(a == Bullet(x: 1.0, y: 2.0, vx: 3.0))
+</pre>
+<pre class="output">
+1	4
+true
+</pre>
+<p>Stored properties are <code>Double</code>, <code>Int</code>, <code>Bool</code>, <code>Vector</code> or other structs. For a <code>String</code>, an array or a class instance, use a <a href="classes.html">class</a>. A struct cannot inherit, has no <code>deinit</code> and no <code>subscript</code>.</p>
+
+<h2>Copies and paths</h2>
+<p>A struct is copied whenever it gets a new home: an assignment, an argument, a returned value, or a store in a property or a collection. A <strong>path</strong> such as <code>bullets[1].x</code> changes the original in place:</p>
+<pre class="code" data-run>
+struct Point { var x: Double = 0.0 }
+struct Ship { var pos: Point = Point() }
+
+var ship = Ship()
+var p = ship.pos
+p.x = 5.0
+print(ship.pos.x)
+ship.pos.x = 7.0
+print(ship.pos.x)
+
+let points = [Point(), Point()]
+points[2].x += 1.5
+print(points[1].x, points[2].x)
+</pre>
+<pre class="output">
+0
+7
+0	1.5
+</pre>
+<div class="callout note"><p><strong>Collections are still shared</strong>Arrays, dictionaries and class instances are references, also when they hold structs. After <code>let ys = xs</code>, <code>ys[1].x = 5</code> changes the element both names see.</p></div>
+
+<h2>Constants</h2>
+<p>A struct in a <code>let</code>, a parameter, or a variable of <code>for</code>, <code>if let</code> or <code>guard let</code> is constant. Changing one is the error <code>E1183</code>, which stops you from editing a copy that is about to be thrown away. Copy it into a <code>var</code>, or change the element through its path:</p>
+<pre class="code" data-run>
+struct Bullet {
+    var x: Double = 0.0
+    var vx: Double = 1.0
+}
+
+func moved(_ b: Bullet) -&gt; Bullet {
+    var b = b
+    b.x += b.vx
+    return b
+}
+
+func step(_ bullets: [Bullet]) {
+    for i in 1...#bullets { bullets[i].x += bullets[i].vx }
+}
+
+let start = Bullet()
+print(moved(start).x, start.x)
+let all = [Bullet(), Bullet(vx: 2.0)]
+step(all)
+print(all[1].x, all[2].x)
+</pre>
+<pre class="output">
+1	0
+1	2
+</pre>
+
+<h2>Mutating methods</h2>
+<p>Mark a method that changes <code>self</code> as <code>mutating</code>. It cannot be called on a constant struct. Assigning <code>self</code> replaces every property at once:</p>
+<pre class="code" data-run>
+struct Counter {
+    var n: Int = 0i
+
+    mutating func bump() { n += 1i }
+    mutating func reset() { self = Counter() }
+}
+
+var c = Counter()
+c.bump()
+c.bump()
+print(c.n)
+c.reset()
+print(c.n)
+</pre>
+<pre class="output">
+2
+0
+</pre>
+<p>A <a href="protocols.html">protocol</a> can require a <code>mutating func</code>. <code>mutating</code> is a word only before a method, so it can still name a variable.</p>
+
+<h2>Initializers, operators and extensions</h2>
+<p>These work as in a class. Without an <code>init</code>, a struct gets a memberwise initializer in which every property with a default can be left out:</p>
+<pre class="code" data-run>
+struct Money {
+    var cents: Double
+
+    init(_ amount: Double) { self.cents = amount * 100 }
+
+    static let zero = Money(0)
+    static func + (a: Money, b: Money) -&gt; Money { Money((a.cents + b.cents) / 100) }
+    static func &lt; (a: Money, b: Money) -&gt; Bool { a.cents &lt; b.cents }
+    func description() -&gt; String { "$\(cents / 100)" }
+}
+
+extension Money {
+    func isFree() -&gt; Bool { self == Money.zero }
+}
+
+print(Money(1.5) + Money(2.25), Money(1) &lt; Money(2), Money(0).isFree())
+</pre>
+<pre class="output">
+$3.75	true	true
+</pre>
+
+<h2>Equality</h2>
+<p><code>==</code> compares the properties, nested structs included, unless the struct declares its own. Structs of different types are never equal. <code>contains</code> and <code>firstIndex</code> compare the same way:</p>
+<pre class="code" data-run>
+struct Cell {
+    var row: Int = 0i
+    var column: Int = 0i
+}
+
+let path = [Cell(row: 1i), Cell(row: 1i, column: 2i)]
+print(path.contains(Cell(row: 1i, column: 2i)), path[1] == path[2])
+let key = path[2]
+var visited: [String: Bool] = [:]
+visited["\(key.row),\(key.column)"] = true
+print(visited["1,2"])
+</pre>
+<pre class="output">
+true	false
+true
+</pre>
+<p>A struct cannot be a dictionary key: storing under one is an error. Use one of its properties or a string made from them, as above.</p>
+
+<h2>Struct or class?</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th><code>struct</code></th><th><code>class</code></th></tr></thead>
+<tbody>
+<tr><td>Assignment</td><td>copies the value</td><td>shares the instance</td></tr>
+<tr><td>Stored properties</td><td>numbers, booleans, vectors and structs</td><td>anything</td></tr>
+<tr><td>Inheritance, <code>deinit</code>, <code>subscript</code></td><td>no</td><td>yes</td></tr>
+<tr><td><code>==</code></td><td>compares properties</td><td>compares identity, unless declared</td></tr>
+<tr><td>Best for</td><td>small values, and arrays of many of them</td><td>objects with identity, text or collections</td></tr>
+</tbody></table></div>
+<div class="under-hood">
+<h2>Under the hood</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Construct</th><th>In the VM</th><th>With <a href="../toolchain/aot.html"><code>tork build --aot</code></a></th></tr></thead>
+<tbody>
+<tr><td><code>Bullet(x: 1.0)</code></td><td>Clones the field template, then stores the fields</td><td>A C struct on the stack, no allocation</td></tr>
+<tr><td><code>var b = a</code></td><td>One allocation, and one for each nested struct</td><td>A C struct assignment</td></tr>
+<tr><td><code>a.pos.x += 1</code></td><td>Field reads and a store, no copy</td><td>A store to a C field</td></tr>
+<tr><td><code>[Bullet]</code></td><td>An array of tables</td><td>One contiguous buffer</td></tr>
+<tr><td><code>a == b</code></td><td>A comparison of each property</td><td>The same</td></tr>
+</tbody></table></div>
+<p>Copies cost an allocation in the VM, so update elements through their path in hot code, and keep structs at or below 64 bytes.</p>
+</div>
+<ul class="see-also">
+  <li><a href="enums.html">Enumerations →</a></li>
+  <li><a href="classes.html">Classes</a></li>
+  <li><a href="../toolchain/aot.html">Ahead-of-time compilation</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
+</body>
+</html>

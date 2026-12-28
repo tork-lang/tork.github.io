@@ -335,7 +335,7 @@
     }
 
     window.createTorkEngine({
-        locateFile: function (path, prefix) { return prefix + path + "?v=3"; },
+        locateFile: function (path, prefix) { return prefix + path + "?v=4"; },
         print: function (s) { appendConsole(s); },
         printErr: function (s) { appendConsole(s); }
     }).then(function (mod) {

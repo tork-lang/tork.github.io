@@ -6,14 +6,14 @@
 <title>Instruction set · Tork docs</title>
 <meta name="description" content="32-bit words. The interpreter is a switch, or computed goto.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/internals/instructions.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/internals/instructions.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Instruction set · Tork docs">
 <meta property="og:description" content="32-bit words. The interpreter is a switch, or computed goto.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/internals/instructions.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/internals/instructions.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Instruction set · Tork docs">
 <meta name="twitter:description" content="32-bit words. The interpreter is a switch, or computed goto.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Instruction set","description":"32-bit words. The interpreter is a switch, or computed goto.","url":"https://tork-lang.org/docs/0.2.0/internals/instructions.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Instruction set","item":"https://tork-lang.org/docs/0.2.0/internals/instructions.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Instruction set","description":"32-bit words. The interpreter is a switch, or computed goto.","url":"https://tork-lang.org/docs/0.3.0/internals/instructions.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Instruction set","item":"https://tork-lang.org/docs/0.3.0/internals/instructions.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -73,6 +73,9 @@ tork disasm protected.tork -O 0
 </pre>
 <p>The current listing includes <code>TRY</code>, <code>THROW</code> and <code>ENDTRY</code>. The error transfers control to the catch block.</p>
 
+<h2>Copy a struct</h2>
+<p><code>COPY A B</code> is a <code>MOV</code> that copies a <a href="../language/structs.html">struct</a>. The compiler emits it where a value gets a new home and could be one. <code>TGETC</code>, <code>TGETNC</code> and <code>TGETFC</code> read a table and copy in one instruction; loops and <code>...</code> copy the structs they produce.</p>
+
 <div class="under-hood">
 <h2>Under the hood</h2>
 <p>A call with argument labels is a plain <code>CALL</code>. When the compiler knows the function, it places the arguments itself. Otherwise it keeps the labels beside the code, and a function that binds by label reads them on entry; the match is cached per call site, so later calls only move values. Other functions take their arguments in order and pay nothing.</p>
@@ -84,8 +87,8 @@ tork disasm protected.tork -O 0
   <li><a href="../language/index.html">The language</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>

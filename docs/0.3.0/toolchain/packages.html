@@ -6,14 +6,14 @@
 <title>Packages · Tork docs</title>
 <meta name="description" content="Package.tork, targets, dependencies, the types of a host's modules, and tork new.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/toolchain/packages.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/toolchain/packages.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Packages · Tork docs">
 <meta property="og:description" content="Package.tork, targets, dependencies, the types of a host&#x27;s modules, and tork new.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/toolchain/packages.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/toolchain/packages.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Packages · Tork docs">
 <meta name="twitter:description" content="Package.tork, targets, dependencies, the types of a host&#x27;s modules, and tork new.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Packages","description":"Package.tork, targets, dependencies, the types of a host's modules, and tork new.","url":"https://tork-lang.org/docs/0.2.0/toolchain/packages.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Packages","item":"https://tork-lang.org/docs/0.2.0/toolchain/packages.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Packages","description":"Package.tork, targets, dependencies, the types of a host's modules, and tork new.","url":"https://tork-lang.org/docs/0.3.0/toolchain/packages.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Packages","item":"https://tork-lang.org/docs/0.3.0/toolchain/packages.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -65,7 +65,7 @@ let package = Package(
 )
 </pre>
 
-<p>An executable target lives in <code>Sources/&lt;name&gt;/</code> and has a <code>main.tork</code>. A library target is <code>Sources/&lt;name&gt;/</code>. A test target is <code>Tests/&lt;name&gt;/</code>. <code>tork</code> writes its own files under <code>.build/</code>. In a package, <code>tork run</code> with no file runs the executable product.</p>
+<p>An executable target lives in <code>Sources/&lt;name&gt;/</code> and has a <code>main.tork</code>. A library target is <code>Sources/&lt;name&gt;/</code>. A test target is <code>Tests/&lt;name&gt;/</code>. In <a href="targets.html#hybrid-programs">native builds</a>, <code>mode: .hybrid</code> on an executable or library target keeps it reloadable while debugging. <code>tork</code> writes its own files under <code>.build/</code>. In a package, <code>tork run</code> with no file runs the executable product.</p>
 <h2>Create and run a package</h2>
 <p>The generated executable imports the library target. Run the default product, pass it a name, and run its test:</p>
 <pre class="code" data-lang="shell">
@@ -123,8 +123,8 @@ let package = Package(
   <li><a href="../language/modules.html">Modules</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>

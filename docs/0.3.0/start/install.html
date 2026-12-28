@@ -6,14 +6,14 @@
 <title>Installing Tork · Tork docs</title>
 <meta name="description" content="Build Tork from source, make the tork command available in your shell, and set up your editor.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/start/install.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/start/install.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Installing Tork · Tork docs">
 <meta property="og:description" content="Build Tork from source, make the tork command available in your shell, and set up your editor.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/start/install.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/start/install.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Installing Tork · Tork docs">
 <meta name="twitter:description" content="Build Tork from source, make the tork command available in your shell, and set up your editor.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Installing Tork","description":"Build Tork from source, make the tork command available in your shell, and set up your editor.","url":"https://tork-lang.org/docs/0.2.0/start/install.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Installing Tork","item":"https://tork-lang.org/docs/0.2.0/start/install.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Installing Tork","description":"Build Tork from source, make the tork command available in your shell, and set up your editor.","url":"https://tork-lang.org/docs/0.3.0/start/install.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Installing Tork","item":"https://tork-lang.org/docs/0.3.0/start/install.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -53,7 +53,9 @@ irm https://raw.githubusercontent.com/tork-lang/tork/main/scripts/install.ps1 | 
 <pre class="code" data-lang="shell">
 tork --version
 </pre>
-<p>You can pin a release with <code>TORK_VERSION=v0.2.0</code> or choose a custom target folder with <code>TORK_INSTALL_DIR</code>. GitHub Releases also include the two-file <code>libtork</code> amalgamation (<code>tork.c</code> + <code>tork.h</code>).</p>
+<p>You can pin a release with <code>TORK_VERSION=v0.3.0</code> or choose a custom target folder with <code>TORK_INSTALL_DIR</code>. GitHub Releases also include the two-file <code>libtork</code> amalgamation (<code>tork.c</code> + <code>tork.h</code>).</p>
+
+<p>The binary has everything it needs to run programs. To compile them to native code with <a href="../toolchain/aot.html"><code>tork build --aot</code></a>, you also need a C compiler.</p>
 
 <h2>Requirements (building from source)</h2>
 <ul>
@@ -74,7 +76,7 @@ make
 <pre class="code" data-lang="shell">
 build/make/toolchain/tork --version
 </pre>
-<p>The command prints its version, for example <code>tork 0.2.0</code>.</p>
+<p>The command prints its version, for example <code>tork 0.3.0</code>.</p>
 
 <h2>Put tork on your PATH</h2>
 <p>There is no install step yet. From the repository directory, add the command's build folder to your <code>PATH</code> for the current shell session:</p>
@@ -119,8 +121,8 @@ make dist        # writes build/dist/tork.c and build/dist/tork.h
   <li><a href="../toolchain/index.html">The tork command</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>

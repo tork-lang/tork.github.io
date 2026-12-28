@@ -10,7 +10,7 @@
             cmd: "tork lsp",
             winTitle: "score.tork — Visual Studio Code (Tork)",
             shortcut: "Cmd+. Quick Fix · Tork: Explain",
-            statusLeft: "Tork LSP: Ready (0.2.0)",
+            statusLeft: "Tork LSP: Ready (0.3.0)",
             statusRight: "1 Error · Semantic Tokens · UTF-8 · Tork",
             sidebar:
                 '<div class="vscode-side-hd">Explorer</div>' +

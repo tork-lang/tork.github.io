@@ -6,14 +6,14 @@
 <title>Inspect · Tork docs</title>
 <meta name="description" content="Readable value descriptions and display summaries.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/batteries/inspect.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/batteries/inspect.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Inspect · Tork docs">
 <meta property="og:description" content="Readable value descriptions and display summaries.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/batteries/inspect.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/batteries/inspect.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Inspect · Tork docs">
 <meta name="twitter:description" content="Readable value descriptions and display summaries.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Inspect","description":"Readable value descriptions and display summaries.","url":"https://tork-lang.org/docs/0.2.0/batteries/inspect.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Inspect","item":"https://tork-lang.org/docs/0.2.0/batteries/inspect.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Inspect","description":"Readable value descriptions and display summaries.","url":"https://tork-lang.org/docs/0.3.0/batteries/inspect.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Inspect","item":"https://tork-lang.org/docs/0.3.0/batteries/inspect.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -84,7 +84,6 @@ print(Inspect.describe(node))
 </tbody></table></div>
 <p>C reads the same text with <code>tork_inspect_describe(L, first, last, &amp;len)</code> (<code>tork_inspect.h</code>), which pushes it.</p>
 <h2>The text</h2>
-<div class="callout note"><p><strong>Playground support</strong>The current Playground build does not yet provide the global <code>Buffer</code> type shown below. Buffers are available in the Tork command.</p></div>
 <ul><li>Strings are quoted, with <code>\\</code>, <code>\&quot;</code>, <code>\n</code>, <code>\t</code>, <code>\r</code> and <code>\u{X}</code> for the other control characters.</li><li>A table is displayed as an array only when every stored key is an integer in <code>1...count</code> (no holes, no mixed keys); sparse or mixed tables display every key/value pair sorted by key, or <code>[:]</code> when empty. Tables nest to depth 4, <code>[...]</code> beyond; an ancestor is <code>&lt;cycle&gt;</code>.</li><li>A value with a <code>__tostring</code> metamethod generally uses <code>String(x)</code> (throwing <code>__tostring</code> metamethods fall back safely so <code>describe</code> is <code>@nothrow</code>); vectors appear as <code>Vector(...)</code>.</li><li>Numbers as Tork reads them back: <code>42</code>, <code>0.1</code>, <code>0/0</code> for NaN, <code>Math.infinity</code> and <code>-Math.infinity</code> (these two representations require <code>import Math</code> when read back); integers with their suffix, <code>42i</code>; vectors as <code>Vector(1, 2, 3)</code>, the callable standard constructor for finite components. Non-finite vector components and host-defined descriptions remain display-only.</li><li>A buffer as its size and its first 64 bytes in hex: <code>Buffer(4) [41 00 00 00]</code>, then <code>…</code> when there are more. This is a display-only preview.</li><li>A function as <code>func add (game.tork:12)</code>, its name (none for a closure), file and the line it is defined on, or <code>func print [C]</code> for a C function, from <code>Debug.info</code>; a thread with its status, <code>thread (suspended)</code>, from <code>Coroutine.status</code>. Without those libraries, as <code>String(x)</code> gives them.</li><li>A userdata with its type name, as <code>typeName(of:)</code> gives it: <code>FileHandle: 0x…</code>.</li></ul>
 
 <h2>More examples</h2>
@@ -118,8 +117,8 @@ print(Inspect.describe(&quot;Line\nTwo&quot;))
   <li><a href="logging.html">Logging</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>

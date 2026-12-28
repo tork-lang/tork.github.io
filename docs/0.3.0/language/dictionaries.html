@@ -6,14 +6,14 @@
 <title>Dictionaries · Tork docs</title>
 <meta name="description" content="Create Tork dictionaries and work with string, numeric and computed table keys.">
 <!-- seo:start -->
-<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/language/dictionaries.html">
+<link rel="canonical" href="https://tork-lang.org/docs/0.3.0/language/dictionaries.html">
 <meta name="theme-color" content="#100e0d">
 <link rel="apple-touch-icon" href="../../../img/gear.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Tork">
 <meta property="og:title" content="Dictionaries · Tork docs">
 <meta property="og:description" content="Create Tork dictionaries and work with string, numeric and computed table keys.">
-<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/language/dictionaries.html">
+<meta property="og:url" content="https://tork-lang.org/docs/0.3.0/language/dictionaries.html">
 <meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Dictionaries · Tork docs">
 <meta name="twitter:description" content="Create Tork dictionaries and work with string, numeric and computed table keys.">
 <meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Dictionaries","description":"Create Tork dictionaries and work with string, numeric and computed table keys.","url":"https://tork-lang.org/docs/0.2.0/language/dictionaries.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Dictionaries","item":"https://tork-lang.org/docs/0.2.0/language/dictionaries.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Dictionaries","description":"Create Tork dictionaries and work with string, numeric and computed table keys.","url":"https://tork-lang.org/docs/0.3.0/language/dictionaries.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.3.0","item":"https://tork-lang.org/docs/0.3.0/"},{"@type":"ListItem","position":3,"name":"Dictionaries","item":"https://tork-lang.org/docs/0.3.0/language/dictionaries.html"}]}]}</script>
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="../../../img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
@@ -77,6 +77,8 @@ table
 <div class="callout important"><p><strong>Use brackets for tables</strong>Braces denote a block or closure. Use <code>[:]</code> for an empty dictionary or <code>[]</code> for an empty array; both create tables.</p></div>
 <p>To visit a table's entries, use <code>for (key, value) in table</code>. The order of hash keys is not guaranteed; see <a href="iterating.html">Iterating</a>.</p>
 
+<p>Any value but <code>nil</code> and NaN can be a key, except a <a href="structs.html">struct</a>: storing under one is an error.</p>
+
 <div class="under-hood">
 <h2>Under the hood</h2>
 <div class="table-wrap"><table>
@@ -94,8 +96,8 @@ table
   <li><a href="../internals/tables.html">Tables</a></li>
 </ul>
 </article></main>
-<script src="../../../js/nav.js?v=6"></script>
-<script src="../../../js/highlight.js"></script>
-<script src="../../../js/site.js?v=20"></script>
+<script src="../../../js/nav.js?v=7"></script>
+<script src="../../../js/highlight.js?v=2"></script>
+<script src="../../../js/site.js?v=21"></script>
 </body>
 </html>
