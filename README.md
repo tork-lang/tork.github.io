@@ -53,7 +53,7 @@ python3 scripts/check.py --tork ../tork/build/make/toolchain/tork
 ## Related repositories
 
 - Core language, `libtork`, batteries & toolchain: [tork-lang/tork](https://github.com/tork-lang/tork)
-- VS Code extension: [tork-lang/tork-vscode](https://github.com/tork-lang/tork-vscode)
+- VS Code extension: [Marketplace](https://marketplace.visualstudio.com/items?itemName=tork.tork), [source](https://github.com/tork-lang/tork-vscode)
 - Benchmarks: [tork-lang/tork-benchmarks](https://github.com/tork-lang/tork-benchmarks)
 
 ## License

@@ -101,12 +101,11 @@ make test
 </pre>
 
 <h2>Set up your editor</h2>
-<p>The official VS Code extension (<a href="https://github.com/tork-lang/tork-vscode"><code>tork-lang/tork-vscode</code></a>) adds syntax highlighting, diagnostics, completion, formatting, debugging, test discovery and more:</p>
+<p>The official VS Code extension (<a href="https://github.com/tork-lang/tork-vscode"><code>tork-lang/tork-vscode</code></a>) adds syntax highlighting, diagnostics, completion, formatting, debugging, test discovery and more. Install it from the <a href="https://marketplace.visualstudio.com/items?itemName=tork.tork">Visual Studio Marketplace</a>, search for <strong>Tork</strong> in the Extensions view, or run:</p>
 <pre class="code" data-lang="shell">
-git clone https://github.com/tork-lang/tork-vscode.git
-cd tork-vscode
-./install.sh
+code --install-extension tork.tork
 </pre>
+<p>To build the extension from source, clone its repository and run <code>./install.sh</code>.</p>
 <p>The extension uses the <code>tork</code> executable on your <code>PATH</code> (or configured via <code>tork.path</code>). Other editors can use <code>tork lsp</code>; see <a href="../toolchain/editors.html">Editors and the LSP</a>.</p>
 
 <h2>Embed Tork</h2>
