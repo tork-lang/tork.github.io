@@ -94,7 +94,7 @@
             winTitle: "scratch.tork — Inline Evaluation (Tork)",
             shortcut: "Ctrl+Enter Eval · Ctrl+Alt+Enter File · Esc Clear",
             statusLeft: "Tork REPL: Active (folder session)",
-            statusRight: "2 inline results · UTF-8 · Tork",
+            statusRight: "3 inline results · UTF-8 · Tork",
             sidebar:
                 '<div class="vscode-side-hd">REPL Session</div>' +
                 '<div class="vscode-test-row"><span class="vscode-pass">●</span> Warm per folder</div>' +
@@ -109,9 +109,9 @@
                 '<div class="vs-ln"><span>1</span><div><span class="vs-kw">import</span> Math</div></div>' +
                 '<div class="vs-ln"><span>2</span><div><span class="vs-kw">class</span> <span class="vs-ty">Player</span> { <span class="vs-kw">var</span> hp: <span class="vs-ty">Double</span> }</div></div>' +
                 '<div class="vs-ln"><span>3</span><div></div></div>' +
-                '<div class="vs-ln"><span>4</span><div><span class="vs-kw">let</span> hero = Player(hp: 100)<span class="vscode-inline-val">⇒ [hp: 100]</span></div></div>' +
+                '<div class="vs-ln"><span>4</span><div><span class="vs-kw">let</span> hero = Player(hp: 100)<span class="vscode-inline-val">⇒ ✓</span></div></div>' +
                 '<div class="vs-ln vs-ln-focus"><span>5</span><div>Math.hypot(3, 4) * 15<span class="vscode-inline-val">⇒ 75</span></div></div>' +
-                '<div class="vs-ln"><span>6</span><div>hero.hp / 0<span class="vscode-inline-val">⚠ inf</span></div></div>' +
+                '<div class="vs-ln"><span>6</span><div>hero.mp + 1<span class="vscode-inline-val">⚠ attempt to perform arithmetic (add) on nil and number</span></div></div>' +
                 '<div class="vscode-hover">' +
                 '<div class="vh-sig">Hover inline result for full value &amp; printed stdout</div>' +
                 '<div class="vh-doc">Before each evaluation, modified imports, <code>func</code>, <code>class</code>, <code>enum</code>, <code>protocol</code>, and <code>extension</code> declarations are synced automatically into the REPL session.</div>' +

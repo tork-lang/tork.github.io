@@ -49,7 +49,9 @@
   "tork.path": "/path/to/tork"
 }
 </pre>
-<p>Replace the path with the location of your installed command. The extension otherwise uses its bundled command when present, or <code>tork</code> on <code>PATH</code>.</p>
+<p>Replace the path with the location of your installed command. Without this setting, the extension runs <code>tork</code> from your <code>PATH</code>.</p>
+<h2>Build native code</h2>
+<p>“Tork: Build AOT” compiles the open package, or the current file, with <a href="../native/index.html"><code>tork build --aot</code></a>. The <code>tork.aot.*</code> settings choose the C compiler, optimization level, target and C header. Syntax errors and <code>@forbid(Alloc)</code> violations appear in Problems. “Tork: Audit AOT Allocations” marks the lines that still allocate in native code, and “Tork: Disassemble TIR” shows the typed code the C comes from.</p>
 <h2>Evaluate code in the editor</h2>
 <p>With a Tork file open, select an expression such as <code>2 + 3</code> and press Ctrl+Enter. The extension evaluates the selection in its REPL session and displays the result inline. Use “Tork: Restart REPL” to start a new session.</p>
 

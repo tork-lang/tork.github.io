@@ -40,7 +40,7 @@
 <main>
 <section class="top"><div class="wrap">
   <h1>The whole toolchain, inside VS Code.</h1>
-  <p class="lead">Every feature below is the <code>tork</code> command doing the work. Each <code>.vsix</code> bundles it, so there is nothing else to set up.</p>
+  <p class="lead">Every feature below is the <code>tork</code> command doing the work. <a href="../docs/0.3.0/start/install.html">Install Tork</a>, add the extension, and there is nothing else to set up.</p>
 </div></section>
 
 <section id="workbench"><div class="wrap">
@@ -67,6 +67,9 @@
     <div class="row"><h3>Tork: Explain</h3><p>Inferred and expected types, source facts, assumptions and fixes for whatever is at the cursor.</p></div>
     <div class="row"><h3>Tork: Fix All</h3><p>Applies every safe lint fix and formats with your <code>.torkrc</code>. Also on save, with <code>source.fixAll.tork</code>.</p></div>
     <div class="row"><h3>Tork: Disassemble File</h3><p>A read-only bytecode view at <code>-O0</code>, <code>-O1</code> or <code>-O2</code>.</p></div>
+    <div class="row"><h3>Tork: Build AOT</h3><p>Compiles the file or package to native code with <code>tork build --aot</code>. Errors land in Problems. Not on Windows yet.</p></div>
+    <div class="row"><h3>Tork: Audit AOT Allocations</h3><p>Marks every line where native code still allocates in a loop or puts a struct on the heap.</p></div>
+    <div class="row"><h3>Tork: Disassemble TIR</h3><p>The typed code between your script and the generated C, updated on every save.</p></div>
     <div class="row"><h3>Tork: Preview Documentation</h3><p>The file’s <code>tork doc</code> reference, updated on every save.</p></div>
     <div class="row"><h3>Tork: Symbolicate Crash Trace</h3><p>Turns a stripped trace and its <code>release.map</code> back into files, lines and names.</p></div>
     <div class="row"><h3>Tork: Run / Debug File</h3><p>Launches <code>tork run</code> or <code>tork debug --dap</code>, with contracts checked if you want them.</p></div>
@@ -79,7 +82,7 @@
   <h2 style="margin-bottom:48px">Nothing to configure. Everything configurable.</h2>
   <div class="panes" style="--panel:#100e0d;gap:16px">
     <div class="pane"><div class="pane-bar"><span>.vscode/settings.json</span></div><pre>{
-  // Leave empty to use the bundled tork inside the .vsix
+  // Leave empty to use the tork on your PATH
   "tork.path": "",
   "tork.languageServer": true,
 
@@ -96,18 +99,18 @@
     "game": "./Sources/Game"
   },
   "lint": {
-    "W1007": "warn"
+    "UnusedFunction": "off"
   },
   "format": {
     "indent": 4,
-    "lineWidth": 100
+    "tabs": false
   }
 }</pre></div>
   </div>
 </div></section>
 
 <section class="band" id="install"><div class="wrap">
-  <div class="split"><h2>Install the extension.</h2><p class="lead">It lives in <a href="https://github.com/tork-lang/tork-vscode">tork-lang/tork-vscode</a>, for macOS (arm64, x64), Linux (x64, arm64) and Windows (x64).</p></div>
+  <div class="split"><h2>Install the extension.</h2><p class="lead">It lives in <a href="https://github.com/tork-lang/tork-vscode">tork-lang/tork-vscode</a>: one small package for macOS, Linux and Windows. It runs the <code>tork</code> on your <code>PATH</code>.</p></div>
   <div class="pane"><pre style="padding-top:20px">git clone https://github.com/tork-lang/tork-vscode.git
 cd tork-vscode
 ./install.sh</pre></div>
@@ -116,6 +119,6 @@ cd tork-vscode
 <script src="../js/nav.js?v=8"></script>
 <script src="../js/highlight.js?v=2"></script>
 <script src="../js/site.js?v=23"></script>
-<script src="../js/features-vscode.js?v=3"></script>
+<script src="../js/features-vscode.js?v=4"></script>
 </body>
 </html>
