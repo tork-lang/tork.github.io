@@ -155,7 +155,7 @@ a.row:hover h3, a.row:hover .go { color: var(--amber); }
 .pick button:hover { color: var(--ink); }
 .pick button.active { color: var(--amber); }
 .rotors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 5vw, 96px); padding-block: clamp(28px, 4vw, 56px) 24px; overflow: clip; }
-.rotor .gear { animation: turn calc(var(--ms) * 20ms) linear infinite; }
+.rotor .gear { width: min(100%, 300px); margin-inline: auto; animation: turn calc(var(--ms) * 20ms) linear infinite; }
 .is-luau .gear { background: var(--steel); }
 .is-lua .gear { background: var(--iron); }
 .is-paused .gear { animation-play-state: paused; }
@@ -166,7 +166,7 @@ a.row:hover h3, a.row:hover .go { color: var(--amber); }
 .is-tork .rotor-read strong { color: var(--orange); }
 .rotors-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .rotors-2 .rotor { display: grid; grid-template-columns: minmax(0, 340px); justify-content: center; }
-.rotors-2 .rotor .gear { animation-duration: calc(var(--ms) * 100ms); }
+.rotors-2 .rotor .gear { width: min(100%, 260px); animation-duration: calc(var(--ms) * 100ms); }
 .rotor-read code { font-weight: 500; font-size: .8em; color: var(--muted); }
 .field { margin-top: 28px; }
 .field div { display: grid; grid-template-columns: 196px minmax(0, 1fr) 96px; gap: 16px; align-items: center; line-height: 36px; }
