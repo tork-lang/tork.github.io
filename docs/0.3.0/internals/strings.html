@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strings (Runtime Internals) · Tork docs</title>
+<meta name="description" content="Every string is interned. Equality is pointer equality.">
+<!-- seo:start -->
+<link rel="canonical" href="https://tork-lang.org/docs/0.2.0/internals/strings.html">
+<meta name="theme-color" content="#100e0d">
+<link rel="apple-touch-icon" href="../../../img/gear.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tork">
+<meta property="og:title" content="Strings (Runtime Internals) · Tork docs">
+<meta property="og:description" content="Every string is interned. Equality is pointer equality.">
+<meta property="og:url" content="https://tork-lang.org/docs/0.2.0/internals/strings.html">
+<meta property="og:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tork programming language — embeddable C99 scripting with Swift-like syntax">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Strings (Runtime Internals) · Tork docs">
+<meta name="twitter:description" content="Every string is interned. Equality is pointer equality.">
+<meta name="twitter:image" content="https://tork-lang.org/img/og-card.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Strings (Runtime Internals)","description":"Every string is interned. Equality is pointer equality.","url":"https://tork-lang.org/docs/0.2.0/internals/strings.html","image":"https://tork-lang.org/img/og-card.png?v=3","isPartOf":{"@type":"WebSite","name":"Tork","url":"https://tork-lang.org/"},"publisher":{"@type":"Organization","name":"Tork","url":"https://tork-lang.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tork","item":"https://tork-lang.org/"},{"@type":"ListItem","position":2,"name":"Docs 0.2.0","item":"https://tork-lang.org/docs/0.2.0/"},{"@type":"ListItem","position":3,"name":"Strings (Runtime Internals)","item":"https://tork-lang.org/docs/0.2.0/internals/strings.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" type="image/png" href="../../../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@800&family=Saira:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../../css/site.css?v=41">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS88TLFQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body data-root="../../../" data-doc="internals/strings">
+<main class="wrap docs"><article class="prose">
+<h1>Strings</h1>
+<p class="lead">Tork strings are immutable byte sequences. The runtime interns them, so equal strings in a state share a string object.</p>
+<p>Each string stores its byte length and hash. The hash uses a seed supplied by the host; the intern table maps equal byte sequences to the same object. Unreachable strings are removed during sweeping.</p>
+<h2>Bytes and characters</h2>
+<p>A string’s length operator counts bytes; <code>count()</code> counts UTF-8 scalars.</p>
+<pre class="code" data-lang="tork">
+let word = &quot;café&quot;
+print(#word, word.count())
+</pre>
+<pre class="output">
+5	4
+</pre>
+<div class="callout note"><p><strong>Playground support</strong>The current Playground build does not yet provide the core string <code>count()</code> method. Run this example with the Tork command.</p></div>
+<h2>Compare constructed strings</h2>
+<p>Concatenation creates a string value that can be compared with another string.</p>
+<pre class="code" data-run>
+let parts = [&quot;ge&quot;, &quot;ar&quot;]
+let name = parts[1] .. parts[2]
+print(name == &quot;gear&quot;)
+</pre>
+<pre class="output">
+true
+</pre>
+<h2>Interning and equality</h2>
+<p>Within a state, string equality can compare interned object identities. Building a string still requires work to produce its bytes and find or create the interned value; the examples above show language behavior, not a measurement of that work.</p>
+
+<div class="under-hood">
+<h2>Under the hood</h2>
+<p>String data includes a terminating zero after its recorded bytes. The terminator is not part of the Tork string’s length.</p>
+</div>
+
+<ul class="see-also">
+  <li><a href="gc.html">Garbage collector →</a></li>
+  <li><a href="../language/strings.html">Strings</a></li>
+</ul>
+</article></main>
+<script src="../../../js/nav.js?v=6"></script>
+<script src="../../../js/highlight.js"></script>
+<script src="../../../js/site.js?v=20"></script>
+</body>
+</html>
